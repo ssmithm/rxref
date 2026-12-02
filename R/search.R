@@ -639,12 +639,12 @@ products_for_ingredients <- function(ingredient_rxcui,
 
       active_ids <- prods |>
         dplyr::filter(.data$concept_status == "Active") |>
-        dplyr::pull(.data$product_rxcui) |>
+        dplyr::pull("product_rxcui") |>
         unique()
 
       historical_ids <- prods |>
         dplyr::filter(.data$concept_status != "Active") |>
-        dplyr::pull(.data$product_rxcui) |>
+        dplyr::pull("product_rxcui") |>
         unique()
 
       chk_active <- purrr::map_dfr(
@@ -745,6 +745,10 @@ products_for_ingredients <- function(ingredient_rxcui,
 #' @param show_progress Logical. Show a progress bar in interactive sessions.
 #'   Progress is shown only when at least 5 inputs are supplied.
 #' @param ... Passed to `products_for_ingredients()` (e.g., include_combos = FALSE)
+#' @param status_method Method for retrieving NDC status, passed by name to
+#'   [map_rxcui_to_ndc()]. One of `"individual"` (default), `"bulk"`,
+#'   `"none"`, or `"auto"`. `"none"` cannot be combined with a non-NULL
+#'   `ndc_status` filter. Ignored when `return = "rxcui"`.
 #' @return If `return="rxcui"`: tibble of products.
 #'   If `"ndc"`: tibble of NDCs with `ingredient_rxcui`, `product_rxcui`, `ndc11`, `ndc_status`.
 #'   If `"both"`: list(products=…, ndcs=…).
@@ -755,8 +759,16 @@ search_drug <- function(term,
                         ttys = .rxref_default_ttys,
                         route = NULL,
                         show_progress = interactive(),
-                        ...) {
+                        ...,
+                        status_method = c("individual", "bulk", "none", "auto")) {
   return <- match.arg(return)
+
+  if (return != "rxcui") {
+    status_method <- match.arg(status_method)
+    .rxref_validate_status_method(status_method, ndc_status)
+  } else if (!missing(status_method)) {
+    cli::cli_warn("{.arg status_method} is only used when returning NDCs; it will be ignored.")
+  }
 
   ings <- find_ingredients(
     term,
@@ -807,16 +819,25 @@ search_drug <- function(term,
   ndcs <- map_rxcui_to_ndc(
     prod_ids,
     status = ndc_status,
-    show_progress = show_progress
+    show_progress = show_progress,
+    status_method = status_method
   ) |>
     dplyr::filter(!is.na(.data$ndc11)) |>
     dplyr::mutate(product_rxcui = .data$rxcui) |>
-    dplyr::select(.data$product_rxcui, .data$ndc11, dplyr::any_of("ndc_status")) |>
+    dplyr::select(
+      "product_rxcui",
+      "ndc11",
+      dplyr::any_of("ndc_status")
+    ) |>
     dplyr::left_join(
-      dplyr::select(prods_for_ndc, .data$product_rxcui, .data$ingredient_rxcui),
+      dplyr::select(
+        prods_for_ndc,
+        "product_rxcui",
+        "ingredient_rxcui"
+      ),
       by = "product_rxcui"
     ) |>
-    dplyr::relocate(.data$ingredient_rxcui, .before = 1L) |>
+    dplyr::relocate("ingredient_rxcui", .before = 1L) |>
     dplyr::distinct()
 
   if (return == "ndc") return(ndcs)

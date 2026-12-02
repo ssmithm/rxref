@@ -11,7 +11,8 @@ search_drug(
   ttys = .rxref_default_ttys,
   route = NULL,
   show_progress = interactive(),
-  ...
+  ...,
+  status_method = c("individual", "bulk", "none", "auto")
 )
 }
 \arguments{
@@ -36,6 +37,11 @@ Common values include \code{"ORAL"}, \code{"INJECTION"}, \code{"OPHTHALMIC"},
 Progress is shown only when at least 5 inputs are supplied.}
 
 \item{...}{Passed to \code{products_for_ingredients()} (e.g., include_combos = FALSE)}
+
+\item{status_method}{Method for retrieving NDC status, passed by name to
+\code{\link[=map_rxcui_to_ndc]{map_rxcui_to_ndc()}}. One of \code{"individual"} (default), \code{"bulk"},
+\code{"none"}, or \code{"auto"}. \code{"none"} cannot be combined with a non-NULL
+\code{ndc_status} filter. Ignored when \code{return = "rxcui"}.}
 }
 \value{
 If \code{return="rxcui"}: tibble of products.

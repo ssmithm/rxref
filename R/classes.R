@@ -210,23 +210,23 @@ get_drug_classes <- function(x,
     if (isTRUE(keep_input)) {
       out <- out |>
         dplyr::select(
-          .data$input,
-          .data$class_id,
-          .data$class_name,
-          .data$class_type,
-          .data$class_url,
-          .data$rela,
-          .data$rela_source
+          "input",
+          "class_id",
+          "class_name",
+          "class_type",
+          "class_url",
+          "rela",
+          "rela_source"
         )
     } else {
       out <- out |>
         dplyr::select(
-          .data$class_id,
-          .data$class_name,
-          .data$class_type,
-          .data$class_url,
-          .data$rela,
-          .data$rela_source
+          "class_id",
+          "class_name",
+          "class_type",
+          "class_url",
+          "rela",
+          "rela_source"
         )
     }
 

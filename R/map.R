@@ -35,6 +35,14 @@
 #'   `to = "rxcui"`.
 #' @param show_progress Logical; if `TRUE`, show a progress bar for vectorized
 #'   mapping operations. Defaults to `interactive()`.
+#' @param status_method Method for retrieving current NDC status (for
+#'   RxCUI-to-NDC mapping only). `"individual"` (default) queries each NDC;
+#'   `"bulk"` uses release-specific ACTIVE and OBSOLETE NDC lists with
+#'   individual lookups for unmatched codes; `"none"` skips status retrieval
+#'   and returns `NA_character_` in `ndc_status`; `"auto"` uses bulk retrieval
+#'   if the current bulk lists are cached or at least 100 unique nonmissing,
+#'   nonempty NDCs are mapped, and individual retrieval otherwise.
+#'   `"none"` cannot be combined with a non-NULL `status` filter.
 #'
 #' @return A tibble.
 #'
@@ -73,6 +81,12 @@
 #' by itself request historical NDCs; it only means that no status filter is
 #' applied after NDCs are retrieved.
 #'
+#' Bulk status retrieval may use substantial memory. Bulk lists are cached
+#' using the configured response cache and reported RxNorm/API versions.
+#' Bulk retrieval failures are propagated; unmatched NDCs are looked up
+#' individually. Version checks detect observed changes but do not pin
+#' the remote service to a release.
+#'
 #' @examples
 #' \dontrun{
 #' # Map an NDC to RxCUI
@@ -94,7 +108,8 @@ map_to <- function(
     to = c("rxcui", "ndc"),
     status = NULL,
     history = NULL,
-    show_progress = interactive()
+    show_progress = interactive(),
+    status_method = c("individual", "bulk", "none", "auto")
 ) {
   to <- match.arg(to)
 
@@ -106,7 +121,13 @@ map_to <- function(
     }
 
     history <- match.arg(history, c("active", "direct", "all"))
+    status_method <- match.arg(status_method)
+    .rxref_validate_status_method(status_method, status)
   } else {
+    if (!missing(status_method)) {
+      cli::cli_warn("{.arg status_method} is only used when {.code to = \"ndc\"}; it will be ignored.")
+    }
+
     if (!is.null(history)) {
       cli::cli_warn("{.arg history} is only used when {.code to = \"ndc\"}; it will be ignored.")
     }
@@ -175,8 +196,9 @@ map_to <- function(
       return(dplyr::distinct(out))
     }
 
-    out$ndc_status <- .rxref_ndc_status_individual(
+    out$ndc_status <- .rxref_ndc_status_values(
       out$ndc11,
+      status_method = status_method,
       show_progress = show_progress
     )
 
@@ -280,55 +302,6 @@ map_to <- function(
 }
 
 
-# Retrieve current NDC status for each association using individual requests.
-# Keep repeated lookups for now to preserve existing optional-error behavior.
-.rxref_ndc_status_individual <- function(ndcs, show_progress = interactive()) {
-  out <- rep(NA_character_, length(ndcs))
-  valid <- !is.na(ndcs) & nzchar(ndcs)
-
-  if (!any(valid)) {
-    return(out)
-  }
-
-  use_progress <- .rxref_show_progress(show_progress, ndcs[valid])
-
-  if (use_progress) {
-    progress_id <- cli::cli_progress_bar(
-      name = "Checking NDC status",
-      total = sum(valid),
-      type = "iterator"
-    )
-    on.exit(cli::cli_progress_done(id = progress_id), add = TRUE)
-  }
-
-  out[valid] <- purrr::map_chr(ndcs[valid], function(n) {
-    # hyphenate to 5-4-2 for the status endpoint
-    ndc_h <- hyphenate_ndc_5_4_2(n)
-
-    st <- rx_try_optional_api(
-      rx_get_json("/ndcstatus", query = list(ndc = ndc_h)),
-      fallback = NULL,
-      context = paste0("Could not retrieve NDC status for ", ndc_h)
-    )
-
-    # common JSON shape: ndcStatus$status
-    status_value <- rx_scalar_chr(rx_pluck_chr(st, "ndcStatus", "status"))
-
-    if (is.na(status_value) || !nzchar(status_value)) {
-      status_value <- NA_character_
-    }
-
-    if (use_progress) {
-      cli::cli_progress_update(id = progress_id)
-    }
-
-    status_value
-  })
-
-  out
-}
-
-
 #' Map NDCs to RxCUIs
 #'
 #' Convenience wrapper around [map_to()] for mapping National Drug Codes
@@ -389,6 +362,14 @@ map_ndc_to_rxcui <- function(x, show_progress = interactive()) {
 #'   `to = "rxcui"`.
 #' @param show_progress Logical; if `TRUE`, show a progress bar for vectorized
 #'   mapping operations. Defaults to `interactive()`.
+#' @param status_method Method for retrieving current NDC status (for
+#'   RxCUI-to-NDC mapping only). `"individual"` (default) queries each NDC;
+#'   `"bulk"` uses release-specific ACTIVE and OBSOLETE NDC lists with
+#'   individual lookups for unmatched codes; `"none"` skips status retrieval
+#'   and returns `NA_character_` in `ndc_status`; `"auto"` uses bulk retrieval
+#'   if the current bulk lists are cached or at least 100 unique nonmissing,
+#'   nonempty NDCs are mapped, and individual retrieval otherwise.
+#'   `"none"` cannot be combined with a non-NULL `status` filter.
 #'
 #' @return A tibble with one row per RxCUI/NDC mapping.
 #'
@@ -412,6 +393,7 @@ map_ndc_to_rxcui <- function(x, show_progress = interactive()) {
 #' `status = NULL` means that no status filter is applied after NDCs are
 #' retrieved. It does not, by itself, request historical NDCs. To retrieve
 #' historical NDCs, set `history = "direct"` or `history = "all"`.
+#' See [map_to()] for details of bulk status retrieval and caching.
 #'
 #' @examples
 #' \dontrun{
@@ -434,15 +416,18 @@ map_rxcui_to_ndc <- function(
     x,
     status = NULL,
     history = c("active", "direct", "all"),
-    show_progress = interactive()
+    show_progress = interactive(),
+    status_method = c("individual", "bulk", "none", "auto")
 ) {
   history <- match.arg(history)
+  status_method <- match.arg(status_method)
 
   map_to(
     x,
     to = "ndc",
     status = status,
     history = history,
-    show_progress = show_progress
+    show_progress = show_progress,
+    status_method = status_method
   )
 }

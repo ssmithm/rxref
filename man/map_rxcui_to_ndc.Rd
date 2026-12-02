@@ -8,7 +8,8 @@ map_rxcui_to_ndc(
   x,
   status = NULL,
   history = c("active", "direct", "all"),
-  show_progress = interactive()
+  show_progress = interactive(),
+  status_method = c("individual", "bulk", "none", "auto")
 )
 }
 \arguments{
@@ -37,6 +38,15 @@ If \code{NULL} and \code{to = "ndc"}, defaults to \code{"active"}. Ignored when
 
 \item{show_progress}{Logical; if \code{TRUE}, show a progress bar for vectorized
 mapping operations. Defaults to \code{interactive()}.}
+
+\item{status_method}{Method for retrieving current NDC status (for
+RxCUI-to-NDC mapping only). \code{"individual"} (default) queries each NDC;
+\code{"bulk"} uses release-specific ACTIVE and OBSOLETE NDC lists with
+individual lookups for unmatched codes; \code{"none"} skips status retrieval
+and returns \code{NA_character_} in \code{ndc_status}; \code{"auto"} uses bulk retrieval
+if the current bulk lists are cached or at least 100 unique nonmissing,
+nonempty NDCs are mapped, and individual retrieval otherwise.
+\code{"none"} cannot be combined with a non-NULL \code{status} filter.}
 }
 \value{
 A tibble with one row per RxCUI/NDC mapping.
@@ -69,6 +79,7 @@ retrieve historical NDC associations.
 \code{status = NULL} means that no status filter is applied after NDCs are
 retrieved. It does not, by itself, request historical NDCs. To retrieve
 historical NDCs, set \code{history = "direct"} or \code{history = "all"}.
+See \code{\link[=map_to]{map_to()}} for details of bulk status retrieval and caching.
 }
 \examples{
 \dontrun{

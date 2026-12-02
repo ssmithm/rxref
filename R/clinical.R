@@ -337,7 +337,7 @@ get_clinical_attributes <- function(rxcui,
         is.na(.data$route) |
         is.na(.data$ingredient_count)
     ) |>
-    dplyr::pull(.data$rxcui) |>
+    dplyr::pull("rxcui") |>
     unique()
 
   if (!length(needs_hist)) {

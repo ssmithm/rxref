@@ -1,0 +1,169 @@
+# Retrieve current NDC status for each association using individual requests.
+# Keep repeated lookups for now to preserve existing optional-error behavior.
+.rxref_ndc_status_individual <- function(ndcs, show_progress = interactive()) {
+  out <- rep(NA_character_, length(ndcs))
+  valid <- !is.na(ndcs) & nzchar(ndcs)
+
+  if (!any(valid)) {
+    return(out)
+  }
+
+  use_progress <- .rxref_show_progress(show_progress, ndcs[valid])
+
+  if (use_progress) {
+    progress_id <- cli::cli_progress_bar(
+      name = "Checking NDC status",
+      total = sum(valid),
+      type = "iterator"
+    )
+    on.exit(cli::cli_progress_done(id = progress_id), add = TRUE)
+  }
+
+  out[valid] <- purrr::map_chr(ndcs[valid], function(n) {
+    # hyphenate to 5-4-2 for the status endpoint
+    ndc_h <- hyphenate_ndc_5_4_2(n)
+
+    st <- rx_try_optional_api(
+      rx_get_json("/ndcstatus", query = list(ndc = ndc_h)),
+      fallback = NULL,
+      context = paste0("Could not retrieve NDC status for ", ndc_h)
+    )
+
+    # common JSON shape: ndcStatus$status
+    status_value <- rx_scalar_chr(rx_pluck_chr(st, "ndcStatus", "status"))
+
+    if (is.na(status_value) || !nzchar(status_value)) {
+      status_value <- NA_character_
+    }
+
+    if (use_progress) {
+      cli::cli_progress_update(id = progress_id)
+    }
+
+    status_value
+  })
+
+  out
+}
+
+# Reject contradictory requests before any mapping API calls.
+.rxref_validate_status_method <- function(status_method, status) {
+  if (identical(status_method, "none") && !is.null(status)) {
+    cli::cli_abort("{.arg status_method} = \"none\" cannot be combined with a non-NULL status filter.")
+  }
+  invisible(NULL)
+}
+
+# Cache only the compact, extracted vectors. The distinct namespace prevents
+# collisions with memoised JSON responses stored in the same cachem object.
+.rxref_ndc_bulk_key <- function(base_url, version) {
+  digest::digest(list(
+    schema = "rxref-ndc-status-bulk-v1",
+    service = "RxNorm",
+    base_url = base_url,
+    rxnorm_version = version$rxnorm_version,
+    api_version = version$api_version,
+    statuses = c("ACTIVE", "OBSOLETE")
+  ))
+}
+
+# Check for an observed change without relying on the periodic refresh interval.
+.rxref_ndc_bulk_check_version <- function(base_url, version) {
+  current <- .rxref_rxnorm_version(base_url = base_url, refresh = TRUE)
+  if (!identical(base_url, .rxref_rxnorm_url()) ||
+      !identical(current, version)) {
+    cli::cli_abort(
+      c("RxNorm version or server changed during bulk NDC status retrieval.",
+        "i" = "Restart the mapping with fresh provenance."),
+      class = "rxref_version_mismatch"
+    )
+  }
+  invisible(NULL)
+}
+
+# Request a bulk list without memoising the raw parsed JSON. A malformed or
+# empty result must not masquerade as a valid bulk status list.
+.rxref_ndc_bulk_fetch <- function(status, base_url) {
+  res <- rx_get_json_uncached(
+    "/allNDCstatus", query = list(status = status), base_url = base_url
+  )
+  ndcs <- rx_pluck_chr(res, "ndcList", "ndc")
+  if (!length(ndcs) || anyNA(ndcs) ||
+      any(!grepl("^[0-9]{11}$", ndcs))) {
+    rx_abort_api(
+      paste0("Invalid or empty bulk NDC list for status ", status, "."),
+      class = "rxref_response_error"
+    )
+  }
+  unique(ndcs)
+}
+
+# Populate a single cache entry only after both lists have been validated
+# and the reported release and API version have been checked again.
+.rxref_ndc_bulk_load <- function(cache, key, base_url, version,
+                                 show_progress = interactive()) {
+  .rxref_ndc_bulk_check_version(base_url, version)
+  if (isTRUE(show_progress)) {
+    cli::cli_inform("Retrieving bulk NDC status lists (ACTIVE and OBSOLETE).")
+  }
+  lists <- list(
+    ACTIVE = .rxref_ndc_bulk_fetch("ACTIVE", base_url),
+    OBSOLETE = .rxref_ndc_bulk_fetch("OBSOLETE", base_url)
+  )
+  .rxref_ndc_bulk_check_version(base_url, version)
+  if (any(lists$ACTIVE %in% lists$OBSOLETE)) {
+    rx_abort_api(
+      "Bulk ACTIVE and OBSOLETE NDC lists overlap; status cannot be assigned reliably.",
+      class = "rxref_response_error"
+    )
+  }
+  cache$set(key, lists)
+  lists
+}
+
+# Dispatch after all NDC associations have been collected. The individual
+# strategy retains its existing retry behavior for repeated associations.
+.rxref_ndc_status_values <- function(ndcs, status_method,
+                                     show_progress = interactive()) {
+  out <- rep(NA_character_, length(ndcs))
+  valid <- !is.na(ndcs) & nzchar(ndcs)
+  if (identical(status_method, "none") || !any(valid)) return(out)
+
+  if (identical(status_method, "individual")) {
+    return(.rxref_ndc_status_individual(ndcs, show_progress = show_progress))
+  }
+
+  base_url <- .rxref_rxnorm_url()
+  version <- .rxref_rxnorm_version(base_url = base_url)
+  cache <- .rxref_get_cache()
+  key <- .rxref_ndc_bulk_key(base_url, version)
+  lists <- cache$get(key, missing = NULL)
+
+  # The threshold counts unique NDCs, not rows or individual cache misses.
+  # A warm bulk cache can be used even for a small mapping.
+  if (identical(status_method, "auto") && is.null(lists) &&
+      length(unique(ndcs[valid])) < 100L) {
+    return(.rxref_ndc_status_individual(ndcs, show_progress = show_progress))
+  }
+
+  if (is.null(lists)) {
+    lists <- .rxref_ndc_bulk_load(cache, key, base_url, version,
+                                  show_progress = show_progress)
+  }
+
+  out[valid & ndcs %in% lists$ACTIVE] <- "ACTIVE"
+  out[valid & ndcs %in% lists$OBSOLETE] <- "OBSOLETE"
+
+  # Preserve legacy treatment of unmatched NDCs, including optional failures.
+  # Do not infer ALIEN or UNKNOWN from absence in the two bulk lists.
+  unmatched <- valid & is.na(out)
+  if (any(unmatched)) {
+    # Use the existing helper rather than changing its repeated-lookup
+    # behavior; successful requests are already individually memoised.
+    out[unmatched] <- .rxref_ndc_status_individual(
+      ndcs[unmatched], show_progress = show_progress
+    )
+    .rxref_ndc_bulk_check_version(base_url, version)
+  }
+  out
+}
