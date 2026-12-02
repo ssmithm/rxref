@@ -42,7 +42,9 @@ rxref_cache_disable()
 \value{
 \code{rxref_cache()} returns a \code{cachem} cache object.
 
-\code{rxref_cache_info()} returns a tibble with cache metadata.
+\code{rxref_cache_info()} returns a one-row tibble with the cache class
+(\code{cache_class}) and number of cached entries (\code{n_keys}).
+If the number of entries cannot be determined, \code{n_keys} is \code{NA}.
 
 \code{rxref_cache_clear()}, \code{rxref_cache_use_memory()}, \code{rxref_cache_use_disk()},
 and \code{rxref_cache_disable()} invisibly return the configured cache object.

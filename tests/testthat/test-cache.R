@@ -13,14 +13,26 @@ test_that("rxref_cache_info returns expected metadata", {
   old_cache <- getOption("rxref.cache")
   on.exit(options(rxref.cache = old_cache), add = TRUE)
 
-  rxref_cache_use_memory()
+  cache <- rxref_cache_use_memory()
 
   info <- rxref_cache_info()
 
   expect_s3_class(info, "tbl_df")
-  expect_named(info, c("cache_class", "n_keys", "size_bytes"))
+  expect_named(info, c("cache_class", "n_keys"))
   expect_equal(nrow(info), 1)
-  expect_true(is.numeric(info$n_keys))
+  expect_equal(info$n_keys, 0L)
+
+  cache$set("abc", list(value = 1))
+
+  expect_equal(rxref_cache_info()$n_keys, 1L)
+
+  cache$set("def", list(value = 2))
+
+  expect_equal(rxref_cache_info()$n_keys, 2L)
+
+  rxref_cache_clear()
+
+  expect_equal(rxref_cache_info()$n_keys, 0L)
 })
 
 
@@ -59,4 +71,24 @@ test_that("rxref_cache_disable configures an immediately expiring cache", {
 
   expect_s3_class(cache, "cachem")
   expect_identical(rxref_cache(), cache)
+})
+
+test_that("rxref_cache_info works with disk caches", {
+  withr::local_options(
+    list(rxref.cache = getOption("rxref.cache"))
+  )
+
+  dir <- withr::local_tempdir()
+  cache <- rxref_cache_use_disk(dir = dir)
+
+  expect_equal(rxref_cache_info()$n_keys, 0L)
+
+  cache$set("abc", list(value = 1))
+  cache$set("def", list(value = 2))
+
+  expect_equal(rxref_cache_info()$n_keys, 2L)
+
+  rxref_cache_clear()
+
+  expect_equal(rxref_cache_info()$n_keys, 0L)
 })

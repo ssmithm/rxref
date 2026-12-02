@@ -1,40 +1,53 @@
 #' Configure rxref
 #'
-#' Configure package-level settings used by rxref, including the RxNav base URL,
-#' API rate delay, and memoised API-response cache.
+#' Configure package-level settings used by rxref, including API base URLs,
+#' API rate delay, version-check interval, and memoised API-response cache.
 #'
-#' @param base_url Override the RxNav base URL (e.g., a local mirror)
-#' @param rate_delay Seconds to wait between HTTP calls
+#' @param base_url Override the RxNorm base URL (e.g., a local mirror).
+#' @param rate_delay Seconds to wait between HTTP calls.
 #' @param cache A `cachem` cache object used by memoised API calls. See
 #'   [rxref_cache()] for cache management helpers.
-#' @return A named list of current settings
+#' @param rxclass_base_url Override the RxClass base URL.
+#' @param version_check_interval Maximum age of in-session version metadata,
+#'   in seconds, before checking the server again. Defaults to 900 (15 minutes).
+#'   Set to zero to check before every eligible response-cache lookup.
+#'   Explicit version and provenance helpers always refresh metadata.
+#' @return A named list of current settings.
+#' @seealso [rxref_provenance()], [rxnorm_version()]
 #' @export
 rxref_conf <- function(base_url = getOption("rxref.base_url"),
                        rate_delay = getOption("rxref.rate_delay"),
-                       cache = getOption("rxref.cache")) {
-  if (!missing(base_url)) {
-    options(rxref.base_url = base_url)
-  }
-
-  if (!missing(rate_delay)) {
-    options(rxref.rate_delay = rate_delay)
-  }
-
-  if (!missing(cache)) {
-    if (!inherits(cache, "cachem")) {
-      stop(
-        "`cache` must be a cachem cache object, such as `cachem::cache_mem()`.",
-        call. = FALSE
-      )
+                       cache = getOption("rxref.cache"),
+                       rxclass_base_url = getOption("rxref.rxclass_base_url"),
+                       version_check_interval = getOption("rxref.version_check_interval")) {
+  if (!missing(version_check_interval)) {
+    if (!is.numeric(version_check_interval) ||
+        length(version_check_interval) != 1L || is.na(version_check_interval) ||
+        !is.finite(version_check_interval) || version_check_interval < 0) {
+      stop("`version_check_interval` must be a finite non-negative number.",
+           call. = FALSE)
     }
+  }
 
-    options(rxref.cache = cache)
+  if (!missing(cache) && !inherits(cache, "cachem")) {
+    stop("`cache` must be a cachem cache object, such as `cachem::cache_mem()`.",
+         call. = FALSE)
+  }
+
+  if (!missing(base_url)) options(rxref.base_url = base_url)
+  if (!missing(rate_delay)) options(rxref.rate_delay = rate_delay)
+  if (!missing(cache)) options(rxref.cache = cache)
+  if (!missing(rxclass_base_url)) options(rxref.rxclass_base_url = rxclass_base_url)
+  if (!missing(version_check_interval)) {
+    options(rxref.version_check_interval = version_check_interval)
   }
 
   list(
-    base_url = getOption("rxref.base_url"),
+    base_url = .rxref_rxnorm_url(),
     rate_delay = getOption("rxref.rate_delay"),
-    cache = getOption("rxref.cache")
+    cache = getOption("rxref.cache"),
+    rxclass_base_url = .rxref_rxclass_url(),
+    version_check_interval = .rxref_version_interval()
   )
 }
 
@@ -55,7 +68,9 @@ rxref_conf <- function(base_url = getOption("rxref.base_url"),
 #' @return
 #' `rxref_cache()` returns a `cachem` cache object.
 #'
-#' `rxref_cache_info()` returns a tibble with cache metadata.
+#' `rxref_cache_info()` returns a one-row tibble with the cache class
+#' (`cache_class`) and number of cached entries (`n_keys`).
+#' If the number of entries cannot be determined, `n_keys` is `NA`.
 #'
 #' `rxref_cache_clear()`, `rxref_cache_use_memory()`, `rxref_cache_use_disk()`,
 #' and `rxref_cache_disable()` invisibly return the configured cache object.
@@ -84,18 +99,12 @@ rxref_cache_info <- function() {
 
   keys <- tryCatch(
     cache$keys(),
-    error = function(e) character()
-  )
-
-  size <- tryCatch(
-    cache$size(),
-    error = function(e) NA_real_
+    error = function(e) NULL
   )
 
   tibble::tibble(
     cache_class = paste(class(cache), collapse = "/"),
-    n_keys = length(keys),
-    size_bytes = as.numeric(size)
+    n_keys = if (is.null(keys)) NA_integer_ else length(keys)
   )
 }
 
