@@ -7,21 +7,33 @@
 rxref_conf(
   base_url = getOption("rxref.base_url"),
   rate_delay = getOption("rxref.rate_delay"),
-  cache = getOption("rxref.cache")
+  cache = getOption("rxref.cache"),
+  rxclass_base_url = getOption("rxref.rxclass_base_url"),
+  version_check_interval = getOption("rxref.version_check_interval")
 )
 }
 \arguments{
-\item{base_url}{Override the RxNav base URL (e.g., a local mirror)}
+\item{base_url}{Override the RxNorm base URL (e.g., a local mirror).}
 
-\item{rate_delay}{Seconds to wait between HTTP calls}
+\item{rate_delay}{Seconds to wait between HTTP calls.}
 
 \item{cache}{A \code{cachem} cache object used by memoised API calls. See
 \code{\link[=rxref_cache]{rxref_cache()}} for cache management helpers.}
+
+\item{rxclass_base_url}{Override the RxClass base URL.}
+
+\item{version_check_interval}{Maximum age of in-session version metadata,
+in seconds, before checking the server again. Defaults to 900 (15 minutes).
+Set to zero to check before every eligible response-cache lookup.
+Explicit version and provenance helpers always refresh metadata.}
 }
 \value{
-A named list of current settings
+A named list of current settings.
 }
 \description{
-Configure package-level settings used by rxref, including the RxNav base URL,
-API rate delay, and memoised API-response cache.
+Configure package-level settings used by rxref, including API base URLs,
+API rate delay, version-check interval, and memoised API-response cache.
+}
+\seealso{
+\code{\link[=rxref_provenance]{rxref_provenance()}}, \code{\link[=rxnorm_version]{rxnorm_version()}}
 }

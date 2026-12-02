@@ -37,7 +37,8 @@ is_rxref_hard_api_error <- function(e) {
     "rxref_response_error",
     "rxref_empty_response_error",
     "rxref_json_error",
-    "rxref_http_error"
+    "rxref_http_error",
+    "rxref_version_error"
   ))
 }
 
@@ -46,6 +47,10 @@ is_rxref_hard_api_error <- function(e) {
 #'
 #' Optional API calls should not usually make a whole workflow fail, but
 #' infrastructure/API failures should not be silently hidden.
+#'
+#' Version verification errors are always propagated, even for optional
+#' API requests, because version verification is a prerequisite for
+#' trustworthy use of cached API responses.
 #'
 #' @param expr Expression to evaluate.
 #' @param fallback Value to return if the optional request fails.
@@ -66,6 +71,12 @@ rx_try_optional_api <- function(
       fallback
     },
     rxref_api_error = function(e) {
+      # Version checks are prerequisites for trustworthy cache lookups,
+      # not optional data enrichment requests.
+      if (inherits(e, "rxref_version_error")) {
+        stop(e)
+      }
+
       if (isTRUE(warn)) {
         cli::cli_warn(c(
           "{context}.",
