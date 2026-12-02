@@ -56,7 +56,9 @@ rxref_cache_disable()
 
 `rxref_cache()` returns a `cachem` cache object.
 
-`rxref_cache_info()` returns a tibble with cache metadata.
+`rxref_cache_info()` returns a one-row tibble with the cache class
+(`cache_class`) and number of cached entries (`n_keys`). If the number
+of entries cannot be determined, `n_keys` is `NA`.
 
 `rxref_cache_clear()`, `rxref_cache_use_memory()`,
 `rxref_cache_use_disk()`, and `rxref_cache_disable()` invisibly return
@@ -72,14 +74,15 @@ in-memory cache for the current R session.
 
 ``` r
 rxref_cache_info()
-#> # A tibble: 1 × 3
-#>   cache_class      n_keys size_bytes
-#>   <chr>             <int>      <dbl>
-#> 1 cache_mem/cachem      0          0
+#> # A tibble: 1 × 2
+#>   cache_class      n_keys
+#>   <chr>             <int>
+#> 1 cache_mem/cachem      0
 
 rxref_cache_clear()
 
 rxref_cache_use_memory()
+#> Error in .rxref_rxnorm_url(): could not find function ".rxref_rxnorm_url"
 
 if (FALSE) { # \dontrun{
 rxref_cache_use_disk()

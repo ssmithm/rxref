@@ -2,6 +2,8 @@
 
 ## rxref 0.5.1
 
+CRAN release: 2026-11-21
+
 ### Improvements
 
 - Enhanced
