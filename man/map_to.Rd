@@ -10,7 +10,7 @@ map_to(
   status = NULL,
   history = NULL,
   show_progress = interactive(),
-  status_method = c("individual", "bulk", "none", "auto")
+  status_method = NULL
 )
 }
 \arguments{
@@ -44,14 +44,19 @@ If \code{NULL} and \code{to = "ndc"}, defaults to \code{"active"}. Ignored when
 \item{show_progress}{Logical; if \code{TRUE}, show a progress bar for vectorized
 mapping operations. Defaults to \code{interactive()}.}
 
-\item{status_method}{Method for retrieving current NDC status (for
-RxCUI-to-NDC mapping only). \code{"individual"} (default) queries each NDC;
-\code{"bulk"} uses release-specific ACTIVE and OBSOLETE NDC lists with
-individual lookups for unmatched codes; \code{"none"} skips status retrieval
-and returns \code{NA_character_} in \code{ndc_status}; \code{"auto"} uses bulk retrieval
-if the current bulk lists are cached or at least 100 unique nonmissing,
-nonempty NDCs are mapped, and individual retrieval otherwise.
-\code{"none"} cannot be combined with a non-NULL \code{status} filter.}
+\item{status_method}{Method for assigning current NDC status (for
+RxCUI-to-NDC mapping only). \code{NULL} (default) uses \code{"auto"} for
+\code{history = "active"} and \code{"individual"} for historical mapping.
+\code{"individual"} queries each NDC; \code{"bulk"} uses release-specific ACTIVE
+and OBSOLETE NDC lists with individual lookups for unmatched codes;
+\code{"none"} returns \code{NA_character_} in \code{ndc_status} without status requests.
+For active-only mapping, \code{"auto"} assigns \code{"ACTIVE"} to valid 11-digit
+NDCs returned by RxNorm's active NDC endpoint without separate status
+requests; unexpected nonempty code formats are checked individually.
+For historical mapping, \code{"auto"} uses bulk retrieval if the current bulk
+lists are cached or at least 100 unique nonmissing, nonempty NDCs are
+mapped, and individual retrieval otherwise. \code{"none"} cannot be combined
+with a non-NULL \code{status} filter.}
 }
 \value{
 A tibble.
@@ -68,7 +73,8 @@ mapping with columns:
 \describe{
 \item{rxcui}{Input RxCUI.}
 \item{ndc11}{Mapped NDC.}
-\item{ndc_status}{NDC status returned by RxNorm, when available.}
+\item{ndc_status}{Current RxNorm NDC status, inferred from the active
+endpoint or retrieved separately, depending on \code{status_method}.}
 }
 
 For \code{to = "ndc"} and \code{history} equal to \code{"direct"} or \code{"all"}, the output
@@ -96,7 +102,10 @@ associations are also included.
 
 RxNorm distinguishes between currently active NDCs and historical NDC
 associations. The default behavior, \code{history = "active"}, uses RxNorm's
-active NDC endpoint and preserves the earlier behavior of \code{map_to()}.
+active NDC endpoint. By default, the returned NDCs are classified as
+ACTIVE based on that endpoint; separate status queries are not needed.
+Use \code{status_method = "individual"} or \code{"bulk"} to check current status
+independently. Missing NDCs retain missing status.
 
 To retrieve obsolete, discontinued, or otherwise historical NDCs, use
 \code{history = "direct"} or \code{history = "all"}. Setting \code{status = NULL} does not

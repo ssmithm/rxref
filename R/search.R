@@ -746,8 +746,10 @@ products_for_ingredients <- function(ingredient_rxcui,
 #'   Progress is shown only when at least 5 inputs are supplied.
 #' @param ... Passed to `products_for_ingredients()` (e.g., include_combos = FALSE)
 #' @param status_method Method for retrieving NDC status, passed by name to
-#'   [map_rxcui_to_ndc()]. One of `"individual"` (default), `"bulk"`,
-#'   `"none"`, or `"auto"`. `"none"` cannot be combined with a non-NULL
+#'   [map_rxcui_to_ndc()]. `NULL` (default) or `"auto"` assigns ACTIVE from
+#'   the active NDC endpoint without redundant status requests. Use
+#'   `"individual"` or `"bulk"` for independent status retrieval, or `"none"`
+#'   to skip status assignment. `"none"` cannot be combined with a non-NULL
 #'   `ndc_status` filter. Ignored when `return = "rxcui"`.
 #' @return If `return="rxcui"`: tibble of products.
 #'   If `"ndc"`: tibble of NDCs with `ingredient_rxcui`, `product_rxcui`, `ndc11`, `ndc_status`.
@@ -760,11 +762,11 @@ search_drug <- function(term,
                         route = NULL,
                         show_progress = interactive(),
                         ...,
-                        status_method = c("individual", "bulk", "none", "auto")) {
+                        status_method = NULL) {
   return <- match.arg(return)
 
   if (return != "rxcui") {
-    status_method <- match.arg(status_method)
+    status_method <- .rxref_resolve_status_method(status_method, "active")
     .rxref_validate_status_method(status_method, ndc_status)
   } else if (!missing(status_method)) {
     cli::cli_warn("{.arg status_method} is only used when returning NDCs; it will be ignored.")

@@ -367,7 +367,8 @@ test_that("map_rxcui_to_ndc() maps RxCUI to NDCs and retrieves NDC status", {
     .package = "rxref"
   )
 
-  out <- map_rxcui_to_ndc("860975", show_progress = FALSE)
+  out <- map_rxcui_to_ndc("860975", show_progress = FALSE,
+                         status_method = "individual")
 
   expect_s3_class(out, "tbl_df")
   expect_equal(nrow(out), 2)
@@ -415,7 +416,8 @@ test_that("map_rxcui_to_ndc() filters by requested NDC status", {
     .package = "rxref"
   )
 
-  out <- map_rxcui_to_ndc("860975", status = "ACTIVE", show_progress = FALSE)
+  out <- map_rxcui_to_ndc("860975", status = "ACTIVE", show_progress = FALSE,
+                         status_method = "individual")
 
   expect_s3_class(out, "tbl_df")
   expect_equal(nrow(out), 1)

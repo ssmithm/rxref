@@ -46,6 +46,14 @@
   out
 }
 
+# Resolve the context-sensitive default without changing explicit methods.
+.rxref_resolve_status_method <- function(status_method, history) {
+  if (is.null(status_method)) {
+    return(if (identical(history, "active")) "auto" else "individual")
+  }
+  match.arg(status_method, c("individual", "bulk", "none", "auto"))
+}
+
 # Reject contradictory requests before any mapping API calls.
 .rxref_validate_status_method <- function(status_method, status) {
   if (identical(status_method, "none") && !is.null(status)) {
@@ -124,10 +132,25 @@
 # Dispatch after all NDC associations have been collected. The individual
 # strategy retains its existing retry behavior for repeated associations.
 .rxref_ndc_status_values <- function(ndcs, status_method,
-                                     show_progress = interactive()) {
+                                     show_progress = interactive(),
+                                     history = NULL) {
   out <- rep(NA_character_, length(ndcs))
   valid <- !is.na(ndcs) & nzchar(ndcs)
   if (identical(status_method, "none") || !any(valid)) return(out)
+
+  if (identical(status_method, "auto") && identical(history, "active")) {
+    # getNDCs returns active RxNorm-curated NDCs in CMS 11-digit format.
+    # Do not infer a status for missing or unexpected code formats.
+    active <- valid & grepl("^[0-9]{11}$", ndcs)
+    out[active] <- "ACTIVE"
+    unexpected <- valid & !active
+    if (any(unexpected)) {
+      out[unexpected] <- .rxref_ndc_status_individual(
+        ndcs[unexpected], show_progress = show_progress
+      )
+    }
+    return(out)
+  }
 
   if (identical(status_method, "individual")) {
     return(.rxref_ndc_status_individual(ndcs, show_progress = show_progress))

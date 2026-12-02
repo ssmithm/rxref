@@ -36,7 +36,8 @@ test_that("NDC associations are collected before status enrichment", {
     ndc_status = c("ACTIVE", "OBSOLETE", "ACTIVE", "UNKNOWN")
   )
 
-  out <- map_rxcui_to_ndc(c("100", "200"), show_progress = FALSE)
+  out <- map_rxcui_to_ndc(c("100", "200"), show_progress = FALSE,
+                         status_method = "individual")
   expect_identical(out, expected)
   expect_identical(calls, c(
     "100", "200", "00002-0800-01", "00002-0800-02",
@@ -44,11 +45,13 @@ test_that("NDC associations are collected before status enrichment", {
   ))
 
   expect_identical(
-    map_rxcui_to_ndc(c("100", "200"), status = "active", show_progress = FALSE),
+    map_rxcui_to_ndc(c("100", "200"), status = "active", show_progress = FALSE,
+                         status_method = "individual"),
     expected[c(1, 3), ]
   )
   expect_identical(
-    map_rxcui_to_ndc(c("100", "100", "200"), show_progress = FALSE),
+    map_rxcui_to_ndc(c("100", "100", "200"), show_progress = FALSE,
+                         status_method = "individual"),
     expected
   )
 })

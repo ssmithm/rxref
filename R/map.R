@@ -35,14 +35,19 @@
 #'   `to = "rxcui"`.
 #' @param show_progress Logical; if `TRUE`, show a progress bar for vectorized
 #'   mapping operations. Defaults to `interactive()`.
-#' @param status_method Method for retrieving current NDC status (for
-#'   RxCUI-to-NDC mapping only). `"individual"` (default) queries each NDC;
-#'   `"bulk"` uses release-specific ACTIVE and OBSOLETE NDC lists with
-#'   individual lookups for unmatched codes; `"none"` skips status retrieval
-#'   and returns `NA_character_` in `ndc_status`; `"auto"` uses bulk retrieval
-#'   if the current bulk lists are cached or at least 100 unique nonmissing,
-#'   nonempty NDCs are mapped, and individual retrieval otherwise.
-#'   `"none"` cannot be combined with a non-NULL `status` filter.
+#' @param status_method Method for assigning current NDC status (for
+#'   RxCUI-to-NDC mapping only). `NULL` (default) uses `"auto"` for
+#'   `history = "active"` and `"individual"` for historical mapping.
+#'   `"individual"` queries each NDC; `"bulk"` uses release-specific ACTIVE
+#'   and OBSOLETE NDC lists with individual lookups for unmatched codes;
+#'   `"none"` returns `NA_character_` in `ndc_status` without status requests.
+#'   For active-only mapping, `"auto"` assigns `"ACTIVE"` to valid 11-digit
+#'   NDCs returned by RxNorm's active NDC endpoint without separate status
+#'   requests; unexpected nonempty code formats are checked individually.
+#'   For historical mapping, `"auto"` uses bulk retrieval if the current bulk
+#'   lists are cached or at least 100 unique nonmissing, nonempty NDCs are
+#'   mapped, and individual retrieval otherwise. `"none"` cannot be combined
+#'   with a non-NULL `status` filter.
 #'
 #' @return A tibble.
 #'
@@ -58,7 +63,8 @@
 #' \describe{
 #'   \item{rxcui}{Input RxCUI.}
 #'   \item{ndc11}{Mapped NDC.}
-#'   \item{ndc_status}{NDC status returned by RxNorm, when available.}
+#'   \item{ndc_status}{Current RxNorm NDC status, inferred from the active
+#'     endpoint or retrieved separately, depending on `status_method`.}
 #' }
 #'
 #' For `to = "ndc"` and `history` equal to `"direct"` or `"all"`, the output
@@ -74,7 +80,10 @@
 #' @details
 #' RxNorm distinguishes between currently active NDCs and historical NDC
 #' associations. The default behavior, `history = "active"`, uses RxNorm's
-#' active NDC endpoint and preserves the earlier behavior of `map_to()`.
+#' active NDC endpoint. By default, the returned NDCs are classified as
+#' ACTIVE based on that endpoint; separate status queries are not needed.
+#' Use `status_method = "individual"` or `"bulk"` to check current status
+#' independently. Missing NDCs retain missing status.
 #'
 #' To retrieve obsolete, discontinued, or otherwise historical NDCs, use
 #' `history = "direct"` or `history = "all"`. Setting `status = NULL` does not
@@ -109,7 +118,7 @@ map_to <- function(
     status = NULL,
     history = NULL,
     show_progress = interactive(),
-    status_method = c("individual", "bulk", "none", "auto")
+    status_method = NULL
 ) {
   to <- match.arg(to)
 
@@ -121,7 +130,7 @@ map_to <- function(
     }
 
     history <- match.arg(history, c("active", "direct", "all"))
-    status_method <- match.arg(status_method)
+    status_method <- .rxref_resolve_status_method(status_method, history)
     .rxref_validate_status_method(status_method, status)
   } else {
     if (!missing(status_method)) {
@@ -199,7 +208,8 @@ map_to <- function(
     out$ndc_status <- .rxref_ndc_status_values(
       out$ndc11,
       status_method = status_method,
-      show_progress = show_progress
+      show_progress = show_progress,
+      history = history
     )
 
     if (!is.null(status)) {
@@ -362,14 +372,19 @@ map_ndc_to_rxcui <- function(x, show_progress = interactive()) {
 #'   `to = "rxcui"`.
 #' @param show_progress Logical; if `TRUE`, show a progress bar for vectorized
 #'   mapping operations. Defaults to `interactive()`.
-#' @param status_method Method for retrieving current NDC status (for
-#'   RxCUI-to-NDC mapping only). `"individual"` (default) queries each NDC;
-#'   `"bulk"` uses release-specific ACTIVE and OBSOLETE NDC lists with
-#'   individual lookups for unmatched codes; `"none"` skips status retrieval
-#'   and returns `NA_character_` in `ndc_status`; `"auto"` uses bulk retrieval
-#'   if the current bulk lists are cached or at least 100 unique nonmissing,
-#'   nonempty NDCs are mapped, and individual retrieval otherwise.
-#'   `"none"` cannot be combined with a non-NULL `status` filter.
+#' @param status_method Method for assigning current NDC status (for
+#'   RxCUI-to-NDC mapping only). `NULL` (default) uses `"auto"` for
+#'   `history = "active"` and `"individual"` for historical mapping.
+#'   `"individual"` queries each NDC; `"bulk"` uses release-specific ACTIVE
+#'   and OBSOLETE NDC lists with individual lookups for unmatched codes;
+#'   `"none"` returns `NA_character_` in `ndc_status` without status requests.
+#'   For active-only mapping, `"auto"` assigns `"ACTIVE"` to valid 11-digit
+#'   NDCs returned by RxNorm's active NDC endpoint without separate status
+#'   requests; unexpected nonempty code formats are checked individually.
+#'   For historical mapping, `"auto"` uses bulk retrieval if the current bulk
+#'   lists are cached or at least 100 unique nonmissing, nonempty NDCs are
+#'   mapped, and individual retrieval otherwise. `"none"` cannot be combined
+#'   with a non-NULL `status` filter.
 #'
 #' @return A tibble with one row per RxCUI/NDC mapping.
 #'
@@ -377,7 +392,8 @@ map_ndc_to_rxcui <- function(x, show_progress = interactive()) {
 #' \describe{
 #'   \item{rxcui}{Input RxCUI.}
 #'   \item{ndc11}{Mapped NDC.}
-#'   \item{ndc_status}{NDC status returned by RxNorm, when available.}
+#'   \item{ndc_status}{Current RxNorm NDC status, inferred from the active
+#'     endpoint or retrieved separately, depending on `status_method`.}
 #' }
 #'
 #' For `history = "direct"` or `"all"`, the output may also include:
@@ -417,10 +433,9 @@ map_rxcui_to_ndc <- function(
     status = NULL,
     history = c("active", "direct", "all"),
     show_progress = interactive(),
-    status_method = c("individual", "bulk", "none", "auto")
+    status_method = NULL
 ) {
   history <- match.arg(history)
-  status_method <- match.arg(status_method)
 
   map_to(
     x,
