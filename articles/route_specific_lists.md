@@ -34,6 +34,18 @@ vignette can be built without requiring access to the live RxNorm API.
 The code shown below is the code users can run interactively to generate
 the results from the current API.
 
+The bundled results were generated using RxNorm release 02-Nov-2026 (API
+version 3.1.358), with provenance captured at 2026-12-03T00:31:32Z UTC.
+Live results may differ.
+
+If running this workflow interactively against the current API, capture
+fresh provenance before starting the queries:
+
+``` r
+
+provenance <- rxref_provenance()
+```
+
 ## Define the ingredient list
 
 We begin with a curated list of beta-blocker ingredients.
@@ -189,7 +201,7 @@ bb_attributes |>
 #> # A tibble: 3 × 3
 #>   route      dose_form_group        n
 #>   <chr>      <chr>              <int>
-#> 1 ORAL       Oral Product         176
+#> 1 ORAL       Oral Product         169
 #> 2 OPHTHALMIC Ophthalmic Product    29
 #> 3 INJECTION  Injectable Product    14
 ```
@@ -283,7 +295,7 @@ bb_oral_products |>
 #> # A tibble: 1 × 3
 #>   route dose_form_group     n
 #>   <chr> <chr>           <int>
-#> 1 ORAL  Oral Product      176
+#> 1 ORAL  Oral Product      169
 ```
 
 Route filtering depends on clinical attribute information available for
@@ -296,8 +308,18 @@ are used in an analysis.
 After restricting the RxCUI definition to oral products, map those
 products to NDCs.
 
-For a current medication list, we use current NDC associations and
-retain NDCs whose reported status is `"ACTIVE"`.
+For a current medication list, we use `history = "active"` to retrieve
+currently active NDC associations and `status = "ACTIVE"` to retain NDCs
+with active status.
+
+Because RxNorm already identifies the NDCs returned by active-only
+mapping as active, `rxref` can generally use this information directly
+without separately requesting the status of each NDC. This improves
+performance, particularly when mapping large medication lists.
+
+Later in this case study, we discuss how to retrieve historical NDC
+associations and how to control the retrieval of current NDC status
+information.
 
 ``` r
 
@@ -321,16 +343,16 @@ bb_oral_ndcs
     #> # A tibble: 30 × 8
     #>    ingredient_name product_rxcui name     tty   route dose_form ndc11 ndc_status
     #>    <chr>           <chr>         <chr>    <chr> <chr> <chr>     <chr> <chr>     
-    #>  1 acebutolol      998685        acebuto… SCD   ORAL  Oral Cap… 0037… ACTIVE    
-    #>  2 acebutolol      998685        acebuto… SCD   ORAL  Oral Cap… 1013… ACTIVE    
-    #>  3 acebutolol      998685        acebuto… SCD   ORAL  Oral Cap… 5140… ACTIVE    
+    #>  1 acebutolol      998685        acebuto… SCD   ORAL  Oral Cap… 1013… ACTIVE    
+    #>  2 acebutolol      998685        acebuto… SCD   ORAL  Oral Cap… 5140… ACTIVE    
+    #>  3 acebutolol      998685        acebuto… SCD   ORAL  Oral Cap… 5374… ACTIVE    
     #>  4 acebutolol      998685        acebuto… SCD   ORAL  Oral Cap… 5374… ACTIVE    
     #>  5 acebutolol      998685        acebuto… SCD   ORAL  Oral Cap… 5374… ACTIVE    
-    #>  6 acebutolol      998685        acebuto… SCD   ORAL  Oral Cap… 5374… ACTIVE    
-    #>  7 acebutolol      998685        acebuto… SCD   ORAL  Oral Cap… 6255… ACTIVE    
+    #>  6 acebutolol      998685        acebuto… SCD   ORAL  Oral Cap… 6255… ACTIVE    
+    #>  7 acebutolol      998685        acebuto… SCD   ORAL  Oral Cap… 6516… ACTIVE    
     #>  8 acebutolol      998685        acebuto… SCD   ORAL  Oral Cap… 6516… ACTIVE    
     #>  9 acebutolol      998685        acebuto… SCD   ORAL  Oral Cap… 6516… ACTIVE    
-    #> 10 acebutolol      998685        acebuto… SCD   ORAL  Oral Cap… 6516… ACTIVE    
+    #> 10 acebutolol      998689        acebuto… SCD   ORAL  Oral Cap… 1013… ACTIVE    
     #> # ℹ 20 more rows
 
 At this point, we have two useful study resources:
@@ -356,7 +378,7 @@ bb_oral_products |>
 #> # A tibble: 1 × 3
 #>   route dose_form_group     n
 #>   <chr> <chr>           <int>
-#> 1 ORAL  Oral Product      176
+#> 1 ORAL  Oral Product      169
 ```
 
 For this definition, every retained product should have an oral route
@@ -412,7 +434,7 @@ bb_oral_products |>
     dose_form
   ) |>
   arrange(ingredient_name, name)
-#> # A tibble: 35 × 7
+#> # A tibble: 32 × 7
 #>    ingredient_name product_rxcui name        tty   n_ingredients route dose_form
 #>    <chr>           <chr>         <chr>       <chr>         <int> <chr> <chr>    
 #>  1 acebutolol      998694        acebutolol… SCD               2 ORAL  Oral Tab…
@@ -425,7 +447,7 @@ bb_oral_products |>
 #>  8 atenolol        746030        atenolol 5… SBD               2 ORAL  Oral Tab…
 #>  9 atenolol        393275        atenolol 5… SCD               2 ORAL  Extended…
 #> 10 bisoprolol      854908        bisoprolol… SCD               2 ORAL  Oral Tab…
-#> # ℹ 25 more rows
+#> # ℹ 22 more rows
 ```
 
 For example, beta-blocker/thiazide combination products may be
@@ -492,18 +514,18 @@ bb_oral_ndcs |>
 #> # A tibble: 13 × 3
 #>    ingredient_name n_products n_ndcs
 #>    <chr>                <int>  <int>
-#>  1 acebutolol               2     21
-#>  2 atenolol                10    545
+#>  1 acebutolol               2     19
+#>  2 atenolol                10    539
 #>  3 betaxolol                2     11
-#>  4 bisoprolol               9    273
-#>  5 carvedilol              16    719
-#>  6 labetalol                7    315
-#>  7 metoprolol              31   1666
-#>  8 nadolol                  5    180
+#>  4 bisoprolol               6    260
+#>  5 carvedilol              16    723
+#>  6 labetalol                7    298
+#>  7 metoprolol              31   1683
+#>  8 nadolol                  5    173
 #>  9 nebivolol                9    278
-#> 10 pindolol                 2     21
-#> 11 propranolol             18    612
-#> 12 sotalol                 19    181
+#> 10 pindolol                 2     35
+#> 11 propranolol             18    620
+#> 12 sotalol                 15    172
 #> 13 timolol                  3     11
 ```
 
@@ -594,11 +616,11 @@ bb_oral$ndcs |>
 #> 13 1202             150750        52427042990 ACTIVE    
 #> 14 1202             152414        24979024507 ACTIVE    
 #> 15 1202             152414        52427043090 ACTIVE    
-#> 16 1202             152414        52959028030 ACTIVE    
-#> 17 1202             152414        55289025430 ACTIVE    
-#> 18 1202             197379        00093075301 ACTIVE    
-#> 19 1202             197379        00093075305 ACTIVE    
-#> 20 1202             197379        00378075701 ACTIVE
+#> 16 1202             152414        55289025430 ACTIVE    
+#> 17 1202             197379        00093075301 ACTIVE    
+#> 18 1202             197379        00093075305 ACTIVE    
+#> 19 1202             197379        00378075701 ACTIVE    
+#> 20 1202             197379        00378075710 ACTIVE
 ```
 
 The shortcut is useful when the standard workflow matches the study
@@ -653,10 +675,16 @@ apply study-specific exclusions after product expansion.
 
 ### Include historical RxNorm concepts and NDC associations
 
-For older study periods, users may need concepts that are no longer
-active in the current RxNorm release.
+When developing a medication definition for a retrospective study, users
+may need to include drug products and NDCs that are no longer active in
+the current RxNorm release.
 
-Historical RxNorm product concepts can be included with:
+There are two related but distinct considerations: whether to include
+historical RxNorm product concepts and whether to include historical NDC
+associations for those products.
+
+To include historical RxNorm product concepts, use
+`concept_status = "active_and_historical"`:
 
 ``` r
 
@@ -671,40 +699,108 @@ bb_oral_products_historical <- bb_products_historical |>
   filter_products_by_route(route = "ORAL")
 ```
 
+Note that we apply the same route restriction to the historical product
+list as we did to the active product list. Including historical concepts
+should not change the intended clinical definition of the exposure.
+
 [`filter_products_by_route()`](https://www.stevenmsmith.org/rxref/reference/filter_products_by_route.md)
 can use historical RxCUI metadata as a fallback when the product table
 contains non-active concepts. Even so, historical route assignments
 deserve careful review because clinical attribute information may be
 less complete for older concepts.
 
-Historical NDC associations are a separate choice. Retrieve them with
-the `history` argument in
+To retrieve historical NDC associations for the selected oral products,
+use the `history` argument in
 [`map_rxcui_to_ndc()`](https://www.stevenmsmith.org/rxref/reference/map_rxcui_to_ndc.md):
 
 ``` r
 
 bb_oral_ndcs_historical <- map_rxcui_to_ndc(
   unique(bb_oral_products_historical$product_rxcui),
-  history = "all"
+  history = "all",
+  status_method = "auto"
 )
 ```
 
-The distinction is important:
+Setting `history = "all"` retrieves both direct and indirect historical
+NDC associations, including associations with NDCs that are no longer
+active in RxNorm. The returned data also include information about when
+each NDC was associated with a particular RxNorm concept.
 
-- `concept_status` determines whether product expansion includes
-  historical RxNorm concepts;
-- `history` determines whether RxCUI-to-NDC mapping uses current or
-  historical NDC associations; and
-- `status` filters NDCs after those associations have been retrieved.
+Historical NDC mapping may return a large number of NDCs, particularly
+for a medication class such as beta-blockers that includes many older
+generic drugs. Retrieving the current status of each NDC individually
+can be time-consuming, so here we use `status_method = "auto"` to allow
+`rxref` to select an appropriate status retrieval strategy.
+
+However, in many retrospective studies, whether an NDC is currently
+active or obsolete may not be relevant to the medication definition. If
+this information is not needed, we can skip current status retrieval
+altogether:
+
+``` r
+
+bb_oral_ndcs_historical_no_status <- map_rxcui_to_ndc(
+  unique(bb_oral_products_historical$product_rxcui),
+  history = "all",
+  status_method = "none"
+)
+```
+
+This retrieves the historical NDC associations without determining the
+current status of each NDC. The `ndc_status` column will contain missing
+values (`NA`), but the historical association dates will still be
+returned.
+
+The distinction between these arguments is important:
+
+- `concept_status` determines whether the product search includes
+  historical RxNorm concepts.
+- `history` determines whether RxCUI-to-NDC mapping includes historical
+  NDC associations.
+- `status_method` determines how (or whether) the current status of each
+  NDC is obtained.
+- `status` optionally filters the retrieved NDCs based on their current
+  status.
+
+For example, if we specifically wanted to identify NDCs for oral
+beta-blocker products that are currently obsolete, we could use:
+
+``` r
+
+bb_oral_ndcs_obsolete <- map_rxcui_to_ndc(
+  unique(bb_oral_products_historical$product_rxcui),
+  history = "all",
+  status_method = "auto",
+  status = "OBSOLETE"
+)
+```
+
+Note that filtering on current NDC status requires status information to
+be retrieved. Therefore, `status_method = "none"` cannot be combined
+with a `status` filter.
+
+Importantly, the current status of an NDC does not necessarily reflect
+its status during a historical study period. An NDC for an oral
+beta-blocker that is currently obsolete may still appear in pharmacy
+claims from an earlier period. For retrospective research, users should
+consider the historical association dates and the intended exposure
+definition rather than relying solely on current NDC status.
+
+For additional background, see the NLM documentation on [historical NDC
+associations](https://lhncbc.nlm.nih.gov/RxNav/APIs/api-RxNorm.getAllHistoricalNDCs.html)
+and [NDC status
+classifications](https://lhncbc.nlm.nih.gov/RxNav/APIs/api-RxNorm.getNDCStatus.html).
 
 [`search_drug()`](https://www.stevenmsmith.org/rxref/reference/search_drug.md)
-is convenient for current route-specific medication lists, but it does
-not currently expose the NDC `history` argument. For studies requiring
-historical NDC associations, use the explicit
+is convenient for current route-specific medication lists and also
+supports the `status_method` argument. However, it does not currently
+expose the NDC `history` argument. For studies requiring historical NDC
+associations, use the explicit
 [`products_for_ingredients()`](https://www.stevenmsmith.org/rxref/reference/products_for_ingredients.md)
 plus
 [`map_rxcui_to_ndc()`](https://www.stevenmsmith.org/rxref/reference/map_rxcui_to_ndc.md)
-workflow.
+workflow, with appropriate route filtering before NDC mapping.
 
 ## Finalizing a route-specific medication definition
 
@@ -719,7 +815,27 @@ Before using a route-specific medication list in an analysis, consider:
 - whether the study period requires historical RxNorm concepts or NDC
   associations.
 
-For reproducible research, save the final product and NDC tables used in
-the analysis rather than rebuilding them each time. It is also useful to
-record the `rxref` version and the date on which the medication
-definition was generated.
+For reproducible research, retain the final product and NDC tables used
+in the analysis rather than rebuilding them each time. If you ran the
+live workflow above, check the reported source versions before saving
+the results together with the provenance captured at the start:
+
+``` r
+
+rxref_check_version(provenance)
+saveRDS(
+  list(
+    ingredients = bb_ingredients,
+    products = bb_oral_products,
+    ndcs = bb_oral_ndcs,
+    provenance = provenance
+  ),
+  "oral-beta-blocker-definition.rds"
+)
+```
+
+If using the historical or other adapted workflow, save the
+corresponding final tables instead. Version checks detect observed
+changes, but do not freeze the remote API. The bundled results already
+have their own captured provenance and should not be assigned newly
+queried metadata.

@@ -97,6 +97,7 @@ lisinopril_products <- products_for_ingredients(
 # Resulting table 
 lisinopril_products |> 
   dplyr::mutate(name = paste0("`", name, "`")) |> 
+  head(10) |>
   knitr::kable()
 ```
 
@@ -112,18 +113,6 @@ lisinopril_products |>
 | 29046 | 206771 | `lisinopril 40 MG Oral Tablet [Zestril]` | SBD | 1 |
 | 29046 | 213482 | `lisinopril 30 MG Oral Tablet [Zestril]` | SBD | 1 |
 | 29046 | 823971 | `hydrochlorothiazide 25 MG / lisinopril 20 MG Oral Tablet [Zestoretic]` | SBD | 2 |
-| 29046 | 823982 | `hydrochlorothiazide 12.5 MG / lisinopril 20 MG Oral Tablet [Zestoretic]` | SBD | 2 |
-| 29046 | 823986 | `hydrochlorothiazide 12.5 MG / lisinopril 10 MG Oral Tablet [Zestoretic]` | SBD | 2 |
-| 29046 | 1806884 | `lisinopril 1 MG/ML Oral Solution` | SCD | 1 |
-| 29046 | 197884 | `lisinopril 40 MG Oral Tablet` | SCD | 1 |
-| 29046 | 197885 | `hydrochlorothiazide 12.5 MG / lisinopril 10 MG Oral Tablet` | SCD | 2 |
-| 29046 | 197886 | `hydrochlorothiazide 12.5 MG / lisinopril 20 MG Oral Tablet` | SCD | 2 |
-| 29046 | 197887 | `hydrochlorothiazide 25 MG / lisinopril 20 MG Oral Tablet` | SCD | 2 |
-| 29046 | 205326 | `lisinopril 30 MG Oral Tablet` | SCD | 1 |
-| 29046 | 311353 | `lisinopril 2.5 MG Oral Tablet` | SCD | 1 |
-| 29046 | 311354 | `lisinopril 5 MG Oral Tablet` | SCD | 1 |
-| 29046 | 314076 | `lisinopril 10 MG Oral Tablet` | SCD | 1 |
-| 29046 | 314077 | `lisinopril 20 MG Oral Tablet` | SCD | 1 |
 
 ``` r
 
@@ -153,7 +142,9 @@ products_for_ingredients(
   "29046",
   ttys = product_ttys("extended_product"),
   concept_status = "active"
-) |> knitr::kable()
+) |>
+  head(10) |>
+  knitr::kable()
 ```
 
 | ingredient_rxcui | product_rxcui | name | tty | n_ingredients |
@@ -168,38 +159,6 @@ products_for_ingredients(
 | 29046 | 1806882 | lisinopril Oral Liquid Product | SCDG | 1 |
 | 29046 | 104375 | lisinopril 2.5 MG Oral Tablet \[Zestril\] | SBD | 1 |
 | 29046 | 104376 | lisinopril 5 MG Oral Tablet \[Zestril\] | SBD | 1 |
-| 29046 | 104377 | lisinopril 10 MG Oral Tablet \[Zestril\] | SBD | 1 |
-| 29046 | 104378 | lisinopril 20 MG Oral Tablet \[Zestril\] | SBD | 1 |
-| 29046 | 1806890 | lisinopril 1 MG/ML Oral Solution \[Qbrelis\] | SBD | 1 |
-| 29046 | 206765 | lisinopril 10 MG Oral Tablet \[Prinivil\] | SBD | 1 |
-| 29046 | 206766 | lisinopril 20 MG Oral Tablet \[Prinivil\] | SBD | 1 |
-| 29046 | 206771 | lisinopril 40 MG Oral Tablet \[Zestril\] | SBD | 1 |
-| 29046 | 213482 | lisinopril 30 MG Oral Tablet \[Zestril\] | SBD | 1 |
-| 29046 | 823971 | hydrochlorothiazide 25 MG / lisinopril 20 MG Oral Tablet \[Zestoretic\] | SBD | 2 |
-| 29046 | 823982 | hydrochlorothiazide 12.5 MG / lisinopril 20 MG Oral Tablet \[Zestoretic\] | SBD | 2 |
-| 29046 | 823986 | hydrochlorothiazide 12.5 MG / lisinopril 10 MG Oral Tablet \[Zestoretic\] | SBD | 2 |
-| 29046 | 1806887 | lisinopril Oral Solution \[Qbrelis\] | SBDF | 1 |
-| 29046 | 368248 | lisinopril Oral Tablet \[Zestril\] | SBDF | 1 |
-| 29046 | 368865 | lisinopril Oral Tablet \[Prinivil\] | SBDF | 1 |
-| 29046 | 823970 | hydrochlorothiazide / lisinopril Oral Tablet \[Zestoretic\] | SBDF | 2 |
-| 29046 | 1178275 | Prinivil Oral Product | SBDG | 1 |
-| 29046 | 1178276 | Prinivil Pill | SBDG | 1 |
-| 29046 | 1187277 | Zestoretic Oral Product | SBDG | 2 |
-| 29046 | 1187278 | Zestoretic Pill | SBDG | 2 |
-| 29046 | 1187283 | Zestril Oral Product | SBDG | 1 |
-| 29046 | 1187284 | Zestril Pill | SBDG | 1 |
-| 29046 | 1806888 | Qbrelis Oral Liquid Product | SBDG | 1 |
-| 29046 | 1806889 | Qbrelis Oral Product | SBDG | 1 |
-| 29046 | 1806884 | lisinopril 1 MG/ML Oral Solution | SCD | 1 |
-| 29046 | 197884 | lisinopril 40 MG Oral Tablet | SCD | 1 |
-| 29046 | 197885 | hydrochlorothiazide 12.5 MG / lisinopril 10 MG Oral Tablet | SCD | 2 |
-| 29046 | 197886 | hydrochlorothiazide 12.5 MG / lisinopril 20 MG Oral Tablet | SCD | 2 |
-| 29046 | 197887 | hydrochlorothiazide 25 MG / lisinopril 20 MG Oral Tablet | SCD | 2 |
-| 29046 | 205326 | lisinopril 30 MG Oral Tablet | SCD | 1 |
-| 29046 | 311353 | lisinopril 2.5 MG Oral Tablet | SCD | 1 |
-| 29046 | 311354 | lisinopril 5 MG Oral Tablet | SCD | 1 |
-| 29046 | 314076 | lisinopril 10 MG Oral Tablet | SCD | 1 |
-| 29046 | 314077 | lisinopril 20 MG Oral Tablet | SCD | 1 |
 
 For older prescribing (or dispensing) data, users may need products that
 are no longer active in the current RxNorm release. Set
@@ -297,7 +256,7 @@ RxCUIs can be mapped to NDCs (and vice-versa):
 ndcs <- map_rxcui_to_ndc("314077")
 
 ndcs
-#> # A tibble: 249 × 3
+#> # A tibble: 251 × 3
 #>    rxcui  ndc11       ndc_status
 #>    <chr>  <chr>       <chr>     
 #>  1 314077 00143971301 ACTIVE    
@@ -310,7 +269,7 @@ ndcs
 #>  8 314077 00591040810 ACTIVE    
 #>  9 314077 00615825505 ACTIVE    
 #> 10 314077 00615825530 ACTIVE    
-#> # ℹ 239 more rows
+#> # ℹ 241 more rows
 ```
 
 The direction-agnostic
@@ -321,7 +280,7 @@ one interface:
 ``` r
 
 map_to("314077", to = "ndc") 
-#> # A tibble: 249 × 3
+#> # A tibble: 251 × 3
 #>    rxcui  ndc11       ndc_status
 #>    <chr>  <chr>       <chr>     
 #>  1 314077 00143971301 ACTIVE    
@@ -334,8 +293,172 @@ map_to("314077", to = "ndc")
 #>  8 314077 00591040810 ACTIVE    
 #>  9 314077 00615825505 ACTIVE    
 #> 10 314077 00615825530 ACTIVE    
-#> # ℹ 239 more rows
+#> # ℹ 241 more rows
 ```
+
+### Understanding active and historical NDCs
+
+The NDCs associated with a particular drug product can change over time.
+For example, new manufacturers may begin marketing a generic drug,
+existing manufacturers may discontinue a product, or packaging
+configurations may change. Consequently, a single RxCUI may be
+associated with many different NDCs over the course of its history.
+
+RxNorm distinguishes between several NDC statuses, the most relevant of
+which for many research applications are:
+
+- **ACTIVE:** An NDC currently recognized as active by RxNorm and
+  associated with an active RxNorm concept.
+- **OBSOLETE:** An NDC previously recognized by RxNorm but no longer
+  recognized as active in the current release.
+
+RxNorm also defines ALIEN and UNKNOWN statuses. See the [NLM
+documentation on NDC
+status](https://lhncbc.nlm.nih.gov/RxNav/APIs/api-RxNorm.getNDCStatus.html)
+for more information about these classifications.
+
+When developing a medication definition for a retrospective study,
+restricting the definition to currently active NDCs may exclude codes
+that were relevant during the study period. For example, an NDC that was
+used in 2018 may no longer be active in the current RxNorm release but
+may still appear in historical pharmacy claims.
+
+The `history` argument in
+[`map_rxcui_to_ndc()`](https://www.stevenmsmith.org/rxref/reference/map_rxcui_to_ndc.md)
+controls which NDC associations are retrieved:
+
+| `history` | NDC associations retrieved |
+|----|----|
+| `"active"` (default) | Currently active NDCs associated with the input RxCUI. |
+| `"direct"` | NDCs ever directly associated with the input RxCUI. |
+| `"all"` | All direct historical associations, plus indirect associations through concepts that have been remapped to the input RxCUI. |
+
+Historical mapping also returns information about when an NDC was
+associated with a particular RxNorm concept.
+
+For additional background, see the NLM documentation on [current NDC
+associations](https://lhncbc.nlm.nih.gov/RxNav/APIs/api-RxNorm.getNDCs.html)
+and [historical NDC
+associations](https://lhncbc.nlm.nih.gov/RxNav/APIs/api-RxNorm.getAllHistoricalNDCs.html).
+
+### Choosing an NDC status retrieval method
+
+Identifying the NDCs associated with a drug product and determining the
+current status of those NDCs are two related but distinct tasks.
+
+For current medication lists (`history = "active"`), RxNorm already
+identifies the returned NDCs as active. By default, `rxref` uses this
+information directly rather than making an additional API request for
+each NDC.
+
+For historical medication lists, however, the returned NDCs may include
+both active and obsolete codes. Determining the current status of each
+NDC can require substantial additional API traffic, particularly when
+constructing large medication lists.
+
+Beginning with version 0.6.0, `rxref` provides several strategies for
+obtaining this status information through the `status_method` argument:
+
+| `status_method` | Description |
+|----|----|
+| `NULL` (default) | Uses the status information already available for active-only mapping. For historical mapping, checks each NDC individually. |
+| `"individual"` | Checks the current status of each NDC individually. |
+| `"bulk"` | Retrieves large lists of active and obsolete NDCs from RxNorm and matches the requested NDCs against those lists, checking unmatched NDCs individually. Particularly useful for large medication lists. |
+| `"auto"` | Automatically selects a retrieval strategy based on the requested history, the number of NDCs, and previously retrieved status information. |
+| `"none"` | Skips current NDC status retrieval entirely. The `ndc_status` column contains missing values (`NA`). |
+
+For users constructing current medication lists, the default behavior
+will generally be sufficient.
+
+For larger historical medication lists, we recommend considering
+`status_method = "auto"` or `status_method = "bulk"` to reduce the
+number of API requests and improve performance.
+
+For example:
+
+``` r
+
+ndcs_historical <- map_rxcui_to_ndc(
+  unique(lisinopril_products$product_rxcui),
+  history = "all",
+  status_method = "auto"
+)
+```
+
+Bulk retrieval works by downloading lists of NDCs with a particular
+status, rather than requesting the status of each NDC separately. See
+the [NLM documentation on bulk NDC status
+retrieval](https://lhncbc.nlm.nih.gov/RxNav/APIs/api-RxNorm.getAllNDCsByStatus.html)
+for more information.
+
+These lists can be stored and reused by `rxref` during subsequent
+queries, further reducing API requests. See the [API use and
+caching](#api-use-and-caching) section below for more information about
+how `rxref` stores and reuses API responses.
+
+In some research applications, the current status of an NDC may not be
+relevant at all. In these situations, users can skip status retrieval:
+
+``` r
+
+ndcs_historical <- map_rxcui_to_ndc(
+  unique(lisinopril_products$product_rxcui),
+  history = "all",
+  status_method = "none"
+)
+```
+
+Skipping status retrieval does not change which NDC associations or
+historical association dates are retrieved. However, users cannot filter
+by current NDC status when using this option.
+
+**An important distinction for retrospective research:** The current
+status of an NDC does not necessarily reflect its status during a
+historical study period. Users should consider the historical
+association dates and the intended exposure definition when constructing
+medication lists for older datasets.
+
+The
+[`search_drug()`](https://www.stevenmsmith.org/rxref/reference/search_drug.md)
+convenience function also supports the `status_method` argument, but
+retrieves only currently active NDC associations. For historical NDC
+mapping, use the explicit
+[`map_rxcui_to_ndc()`](https://www.stevenmsmith.org/rxref/reference/map_rxcui_to_ndc.md)
+workflow.
+
+### Example performance benchmarks
+
+The improvements introduced in version 0.6.0 can substantially reduce
+the time required to construct medication lists, particularly when
+mapping large numbers of RxCUIs to NDCs.
+
+The following examples compare execution times using identical inputs
+and equivalent outputs. Each measurement was obtained without reusing
+previously stored API responses (a “cold cache”).
+
+These are illustrative, single-run benchmarks rather than guaranteed
+execution times.
+
+| Workflow                               | Reference (s) | Optimized (s) | Speedup |
+|----------------------------------------|--------------:|--------------:|--------:|
+| Active mapping, 10 RxCUIs              |          5.97 |          1.95 |    3.1x |
+| Historical mapping, 10 RxCUIs (bulk)   |          62.7 |          7.31 |    8.6x |
+| Oral lisinopril product and NDC search |        336.36 |         25.33 |   13.3x |
+
+A larger historical mapping workload of 153 product RxCUIs returned
+12,353 distinct nonmissing NDCs in 46.7 seconds using bulk status
+retrieval. Repeating the same query with previously stored API responses
+(a “warm cache”) took 7.45 seconds.
+
+All nonmissing NDCs received a status classification, although
+individual verification was not performed for the full workload.
+
+Actual execution times will depend on the number of drug concepts and
+NDCs being queried, network conditions, API response times, and whether
+previously retrieved information can be reused.
+
+The developer benchmark script is available in
+`data-raw/benchmark_ndc_mapping.R` in the GitHub repository.
 
 ## Drug class relationships
 
@@ -404,6 +527,11 @@ rxref_conf()
 #>     prune()
 #>     size()
 #>     info()
+#> $rxclass_base_url
+#> [1] "https://rxnav.nlm.nih.gov/REST/rxclass"
+#> 
+#> $version_check_interval
+#> [1] 900
 rxref_conf(rate_delay = 0.1)
 #> $base_url
 #> [1] "https://rxnav.nlm.nih.gov/REST"
@@ -423,13 +551,63 @@ rxref_conf(rate_delay = 0.1)
 #>     prune()
 #>     size()
 #>     info()
+#> $rxclass_base_url
+#> [1] "https://rxnav.nlm.nih.gov/REST/rxclass"
+#> 
+#> $version_check_interval
+#> [1] 900
 ```
 
-## Notes
+The default in-memory response cache is version-aware: cache keys
+incorporate reported release identifiers and server URLs where
+supported. Version metadata is refreshed every 15 minutes by default;
+explicit provenance checks always refresh it. RxClass requests without
+identifiable cache versions are not reused from the response cache. Bulk
+lists share the configured cache and may use substantial memory. Use the
+cache management helpers to inspect, clear or persist responses:
 
-RxNorm concepts and NDC mappings can change over time. For reproducible
-research, consider recording the date of API access and retaining
-intermediate drug-definition outputs used in analyses.
+``` r
+
+rxref_cache_info()
+rxref_cache_use_disk()  # Optional: retain eligible responses across sessions
+rxref_cache_clear()     # Clear the currently configured cache, when needed
+```
+
+## Reproducibility and data provenance
+
+RxNorm concepts and NDC mappings can change over time. Capture
+provenance before querying the API, check the observed versions before
+saving, and retain both the provenance and the medication-definition
+tables.
+
+``` r
+
+provenance <- rxref_provenance()
+
+ndcs <- map_rxcui_to_ndc(
+  "314077",
+  history = "all",
+  status_method = "auto"
+)
+
+rxref_check_version(provenance)
+saveRDS(list(ndcs = ndcs, provenance = provenance), "medication-list.rds")
+```
+
+Use
+[`rxnorm_version()`](https://www.stevenmsmith.org/rxref/reference/rxnorm_version.md)
+and
+[`rxclass_version()`](https://www.stevenmsmith.org/rxref/reference/rxclass_version.md)
+to inspect reported versions independently. For a class-based workflow,
+pass all relevant RxClass sources (e.g.,
+`rela_sources = c("ATC", "MEDRT")`) to
+[`rxref_provenance()`](https://www.stevenmsmith.org/rxref/reference/rxref_provenance.md).
+Sources without a comparable version identifier cannot be verified. A
+successful check is not a guarantee of a frozen API release or
+reproducible future queries; retain the actual study inputs, settings
+and outputs.
+
+## Notes
 
 `rxref` is intended to support research workflows and
 medication-definition development. Users should review outputs carefully
@@ -564,7 +742,9 @@ extended product-level term type sets.
 ## RxClass metadata
 
 Inspect available RxClass relationship sources, relationship names, and
-source-relationship combinations.
+source-relationship combinations. For source-specific data release
+information, see rxclass_version() under Data versions and
+reproducibility.
 
 - [`rxclass_rela_sources()`](https://www.stevenmsmith.org/rxref/reference/rxclass_rela_sources.md)
   : Get RxClass relationship sources
@@ -573,9 +753,24 @@ source-relationship combinations.
 - [`rxclass_relationships()`](https://www.stevenmsmith.org/rxref/reference/rxclass_relationships.md)
   : Summarize RxClass relationship types for drugs
 
+## Data versions and reproducibility
+
+Inspect reported RxNorm and RxClass release identifiers, capture
+medication-definition provenance, and check for observed version
+changes.
+
+- [`rxnorm_version()`](https://www.stevenmsmith.org/rxref/reference/rxnorm_version.md)
+  : Get the current RxNorm release and API versions
+- [`rxclass_version()`](https://www.stevenmsmith.org/rxref/reference/rxclass_version.md)
+  : Get RxClass relationship-source versions
+- [`rxref_provenance()`](https://www.stevenmsmith.org/rxref/reference/rxref_provenance.md)
+  : Capture rxref data-source provenance
+- [`rxref_check_version()`](https://www.stevenmsmith.org/rxref/reference/rxref_check_version.md)
+  : Check whether observed API versions match captured provenance
+
 ## Package configuration
 
-Configure rxref behavior, including API settings and memoised
+Configure API settings, version-check intervals, and version-aware
 API-response caching.
 
 - [`rxref_conf()`](https://www.stevenmsmith.org/rxref/reference/rxref_conf.md)

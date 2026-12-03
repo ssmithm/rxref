@@ -267,6 +267,12 @@ ndcs
 Because multiple NDCs may correspond to the same RxNorm product concept,
 NDC mapping commonly increases the number of rows substantially.
 
+With `history = "active"` (the default), `rxref` derives `ACTIVE` status
+for valid 11-digit NDCs directly from the active mapping endpoint. This
+avoids separate status queries. Use `status_method = "individual"` if
+you need independent status verification, or `"none"` if status
+information is not needed.
+
 ## Use `search_drug()` for a compact workflow
 
 The preceding sections show the individual steps so that users can
@@ -350,8 +356,9 @@ the `history` argument to
 ``` r
 
 ndcs_historical <- map_rxcui_to_ndc(
-  products_historical$product_rxcui,
-  history = "all"
+  unique(products_historical$product_rxcui),
+  history = "all",
+  status_method = "auto"
 )
 
 ndcs_historical
@@ -367,6 +374,45 @@ Historical concepts and NDCs can be important when reconstructing
 exposure in older study periods. They also require additional review
 because historical concepts may have less complete route, dose-form, or
 other clinical metadata than current concepts.
+
+### Choose how to retrieve NDC status
+
+The `history` argument controls which NDC associations are retrieved;
+`status_method` controls how their current status is obtained. These are
+independent choices.
+
+| Method | Active history | Direct or all history |
+|----|----|----|
+| `NULL` (default) | Endpoint-derived ACTIVE | Individual lookup |
+| `"individual"` | Individual lookup | Individual lookup |
+| `"bulk"` | Bulk lists and individual fallback | Bulk lists and individual fallback |
+| `"auto"` | Endpoint-derived ACTIVE | Bulk if cached or at least 100 distinct nonmissing, nonempty NDCs; individual otherwise |
+| `"none"` | Missing status | Missing status |
+
+Bulk retrieval downloads the ACTIVE and OBSOLETE status lists, caches
+both together for the reported release, and uses individual lookup for
+unmatched NDCs. It may require substantial cache memory, but can be much
+faster for large historical lists. Explicit bulk and individual lookup
+remain useful when independent status verification is desired.
+
+For retrospective studies in which current status is not relevant:
+
+``` r
+
+ndcs_historical <- map_rxcui_to_ndc(
+  unique(products_historical$product_rxcui),
+  history = "all",
+  status_method = "none"
+)
+```
+
+`"none"` retains the `ndc_status` column with missing values and cannot
+be combined with a non-NULL `status` filter. Review the historical
+association dates against the study period rather than filtering on
+current status alone.
+[`search_drug()`](https://www.stevenmsmith.org/rxref/reference/search_drug.md)
+accepts `status_method`, but does not expose historical NDC
+associations; use the explicit workflow above when those are required.
 
 ## Query drug classes with RxClass
 
@@ -405,14 +451,35 @@ and the dedicated RxClass helpers.
 
 ## Configure API behavior
 
-`rxref` uses an in-memory cache by default so repeated identical
-requests within a session do not need to be sent to the API again.
-Current package settings can be inspected with:
+`rxref` uses an in-memory response cache by default. Cache keys for
+RxNorm and supported source-specific RxClass requests incorporate the
+configured server and reported data versions (and the RxNorm API version
+for RxNorm requests). RxClass requests without identifiable cache
+versions bypass the response cache. Metadata is refreshed periodically,
+by default every 15 minutes. Previously cached responses for other
+reported versions are not reused for new versions.
+
+Current package settings and cache entry counts can be inspected with:
 
 ``` r
 
 rxref_conf()
+rxref_cache_info()
 ```
+
+For repeated research workflows, you can choose a disk cache, or clear
+or disable the currently configured response cache if needed:
+
+``` r
+
+rxref_cache_use_disk()
+# rxref_cache_clear()
+# rxref_cache_disable()
+# rxref_cache_use_memory()
+```
+
+Bulk status lists share the configured cache. Cache entry counts are not
+byte sizes or exact HTTP request counts.
 
 You can also adjust the delay between API requests:
 
@@ -429,14 +496,57 @@ Terms of Service](https://lhncbc.nlm.nih.gov/RxNav/TermsofService.html).
 ## Reproducibility
 
 The public RxNorm and RxClass APIs reflect source data that change as
-new releases are published. For analyses that require a reproducible
-medication definition, save the final ingredient list, product concepts,
-NDC mappings, and other API-derived metadata used in the analytic
-workflow.
+new releases are published. Inspect the reported source versions with:
 
+``` r
+
+rxnorm_version()
+rxclass_version(c("ATC", "MEDRT"))
+```
+
+For an actual medication-definition workflow, capture provenance before
+the first data query. Check the reported versions before saving the
+results. For example, the following is a small self-contained workflow:
+
+``` r
+
+provenance <- rxref_provenance()
+
+result <- search_drug(
+  "metformin",
+  return = "both",
+  route = "ORAL"
+)
+
+rxref_check_version(provenance)
+saveRDS(
+  list(medications = result, provenance = provenance),
+  "metformin-definition.rds"
+)
+```
+
+For a class-based workflow, specify all RxClass sources used:
+
+``` r
+
+class_provenance <- rxref_provenance(rela_sources = c("ATC", "MEDRT"))
+# Run the class-based workflow here, then check before saving.
+rxref_check_version(class_provenance)
+```
+
+Provenance records the reported data versions, API version, configured
+servers, package and R versions, and time of capture. The version check
+raises an error on an observed mismatch; restart the workflow with fresh
+provenance if this occurs. For sources without comparable release
+identifiers (e.g., rolling DailyMed data), the check warns and returns
+`NA` rather than claiming consistency.
+
+These are point-in-time observations, not a frozen release or a
+guarantee of query-level consistency. Save the final ingredient list,
+product concepts, NDC mappings, study-specific settings and any other
+API-derived metadata used in the analysis, along with the provenance.
 This is especially important for studies tied to historical calendar
-periods, because the concepts and mappings returned by the current APIs
-may differ from those available when the original data were generated.
+periods.
 
 ## Summary
 

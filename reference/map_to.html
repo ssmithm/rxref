@@ -9,7 +9,7 @@ Concept Unique Identifiers (RxCUIs)."><meta property="og:image" content="https:/
 
     <a class="navbar-brand me-2" href="../index.html">rxref</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -52,7 +52,8 @@ Concept Unique Identifiers (RxCUIs).</p>
 <span>  to <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"rxcui"</span>, <span class="st">"ndc"</span><span class="op">)</span>,</span>
 <span>  status <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  history <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  show_progress <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/interactive.html" class="external-link">interactive</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  show_progress <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/interactive.html" class="external-link">interactive</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  status_method <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -95,6 +96,22 @@ concepts.</p></li>
 <dd><p>Logical; if <code>TRUE</code>, show a progress bar for vectorized
 mapping operations. Defaults to <code><a href="https://rdrr.io/r/base/interactive.html" class="external-link">interactive()</a></code>.</p></dd>
 
+
+<dt id="arg-status-method">status_method<a class="anchor" aria-label="anchor" href="#arg-status-method"></a></dt>
+<dd><p>Method for assigning current NDC status (for
+RxCUI-to-NDC mapping only). <code>NULL</code> (default) uses <code>"auto"</code> for
+<code>history = "active"</code> and <code>"individual"</code> for historical mapping.
+<code>"individual"</code> queries each NDC; <code>"bulk"</code> uses release-specific ACTIVE
+and OBSOLETE NDC lists with individual lookups for unmatched codes;
+<code>"none"</code> returns <code>NA_character_</code> in <code>ndc_status</code> without status requests.
+For active-only mapping, <code>"auto"</code> assigns <code>"ACTIVE"</code> to valid 11-digit
+NDCs returned by RxNorm's active NDC endpoint without separate status
+requests; unexpected nonempty code formats are checked individually.
+For historical mapping, <code>"auto"</code> uses bulk retrieval if the current bulk
+lists are cached or at least 100 unique nonmissing, nonempty NDCs are
+mapped, and individual retrieval otherwise. <code>"none"</code> cannot be combined
+with a non-NULL <code>status</code> filter.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -117,7 +134,8 @@ mapping with columns:</p><dl><dt>rxcui</dt>
 <dd><p>Mapped NDC.</p></dd>
 
 <dt>ndc_status</dt>
-<dd><p>NDC status returned by RxNorm, when available.</p></dd>
+<dd><p>Current RxNorm NDC status, inferred from the active
+endpoint or retrieved separately, depending on <code>status_method</code>.</p></dd>
 
 
 </dl><p>For <code>to = "ndc"</code> and <code>history</code> equal to <code>"direct"</code> or <code>"all"</code>, the output
@@ -144,11 +162,19 @@ only currently active NDCs are retrieved or whether historical NDC
 associations are also included.</p>
 <p>RxNorm distinguishes between currently active NDCs and historical NDC
 associations. The default behavior, <code>history = "active"</code>, uses RxNorm's
-active NDC endpoint and preserves the earlier behavior of <code>map_to()</code>.</p>
+active NDC endpoint. By default, the returned NDCs are classified as
+ACTIVE based on that endpoint; separate status queries are not needed.
+Use <code>status_method = "individual"</code> or <code>"bulk"</code> to check current status
+independently. Missing NDCs retain missing status.</p>
 <p>To retrieve obsolete, discontinued, or otherwise historical NDCs, use
 <code>history = "direct"</code> or <code>history = "all"</code>. Setting <code>status = NULL</code> does not
 by itself request historical NDCs; it only means that no status filter is
 applied after NDCs are retrieved.</p>
+<p>Bulk status retrieval may use substantial memory. Bulk lists are cached
+using the configured response cache and reported RxNorm/API versions.
+Bulk retrieval failures are propagated; unmatched NDCs are looked up
+individually. Version checks detect observed changes but do not pin
+the remote service to a release.</p>
     </div>
 
     <div class="section level2">

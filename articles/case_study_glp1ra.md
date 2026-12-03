@@ -24,6 +24,18 @@ vignette can be built without requiring access to the live RxNorm API.
 The code shown below is the code users can run interactively to generate
 the results from the current API.
 
+The bundled results were generated using RxNorm release 02-Nov-2026 (API
+version 3.1.358), with provenance captured at 2026-12-03T00:31:32Z UTC.
+Live results may differ.
+
+If running this workflow interactively against the current API, capture
+fresh provenance before starting the queries:
+
+``` r
+
+provenance <- rxref_provenance()
+```
+
 ## Define the ingredient list
 
 For this example, we start with a list of GLP-1 receptor agonists and
@@ -191,7 +203,9 @@ If the exposure data contain NDCs, the next step is to map the selected
 product RxCUIs to corresponding NDCs.
 
 Here we request currently active NDC associations and retain NDCs whose
-reported status is `"ACTIVE"`.
+status is `"ACTIVE"`. With the default status method, valid 11-digit
+NDCs are assigned ACTIVE directly from the active mapping endpoint
+without separate status requests.
 
 ``` r
 
@@ -283,10 +297,10 @@ glp1_ndcs |>
 #>   <chr>                <int>  <int>
 #> 1 dulaglutide              4     19
 #> 2 exenatide                5      7
-#> 3 liraglutide              5     51
+#> 3 liraglutide              5     52
 #> 4 lixisenatide             1      4
-#> 5 semaglutide             23     53
-#> 6 tirzepatide             48     94
+#> 5 semaglutide             23     54
+#> 6 tirzepatide             48    100
 ```
 
 We can also identify product concepts for which no active NDC was found:
@@ -411,8 +425,13 @@ that not all of the additional concept types will map directly to NDCs.
 
 ### Include historical RxNorm concepts and NDC associations
 
-Historical RxNorm concepts and historical NDC associations are related
-but distinct choices.
+When developing a medication definition for a retrospective study, users
+may need to include drug products and NDCs that are no longer active in
+the current RxNorm release.
+
+There are two related but distinct considerations: whether to include
+historical RxNorm product concepts and whether to include historical NDC
+associations for those products.
 
 To include historical RxNorm product concepts, use
 `concept_status = "active_and_historical"`:
@@ -435,25 +454,83 @@ To retrieve historical NDC associations for those products, use the
 
 glp1_ndcs_historical <- map_rxcui_to_ndc(
   unique(glp1_products_historical$product_rxcui),
-  history = "all"
+  history = "all",
+  status_method = "auto"
 )
 ```
 
-The distinction is important:
+Setting `history = "all"` retrieves both direct and indirect historical
+NDC associations, including associations with NDCs that are no longer
+active in RxNorm. The returned data also include information about when
+each NDC was associated with a particular RxNorm concept.
+
+Historical NDC mapping may return a large number of NDCs. Retrieving the
+current status of each NDC individually can be time-consuming, so here
+we use `status_method = "auto"` to allow `rxref` to select an
+appropriate status retrieval strategy.
+
+However, in many retrospective studies, whether an NDC is currently
+active or obsolete may not be relevant to the medication definition. If
+this information is not needed, we can skip current status retrieval
+altogether:
+
+``` r
+
+glp1_ndcs_historical_no_status <- map_rxcui_to_ndc(
+  unique(glp1_products_historical$product_rxcui),
+  history = "all",
+  status_method = "none"
+)
+```
+
+This retrieves the historical NDC associations without determining the
+current status of each NDC. The `ndc_status` column will contain missing
+values (`NA`), but the historical association dates will still be
+returned.
+
+The distinction between these arguments is important:
 
 - `concept_status` determines whether the product search includes
   historical RxNorm concepts.
-- `history` determines whether RxCUI-to-NDC mapping uses current or
-  historical NDC associations.
-- `status` filters NDCs after those associations have been retrieved.
+- `history` determines whether RxCUI-to-NDC mapping includes historical
+  NDC associations.
+- `status_method` determines how (or whether) the current status of each
+  NDC is obtained.
+- `status` optionally filters the retrieved NDCs based on their current
+  status.
 
-For example, `history = "all", status = "OBSOLETE"` requests historical
-NDC associations and then retains NDCs currently reported as obsolete.
+For example, if we specifically wanted to identify NDCs that are
+currently obsolete, we could use:
+
+``` r
+
+glp1_ndcs_obsolete <- map_rxcui_to_ndc(
+  unique(glp1_products_historical$product_rxcui),
+  history = "all",
+  status_method = "auto",
+  status = "OBSOLETE"
+)
+```
+
+Note that filtering on current NDC status requires status information to
+be retrieved. Therefore, `status_method = "none"` cannot be combined
+with a `status` filter.
+
+Importantly, the current status of an NDC does not necessarily reflect
+its status during a historical study period. For retrospective research,
+users should consider the historical association dates and the intended
+exposure definition rather than relying solely on current NDC status.
+
+For additional background, see the NLM documentation on [historical NDC
+associations](https://lhncbc.nlm.nih.gov/RxNav/APIs/api-RxNorm.getAllHistoricalNDCs.html)
+and [NDC status
+classifications](https://lhncbc.nlm.nih.gov/RxNav/APIs/api-RxNorm.getNDCStatus.html).
 
 [`search_drug()`](https://www.stevenmsmith.org/rxref/reference/search_drug.md)
-is convenient for current medication-list construction, but it does not
-currently expose the NDC `history` argument. For studies that require
-historical NDC associations, the explicit
+is convenient for current medication-list construction and also supports
+the `status_method` argument. However, it does not currently expose the
+NDC `history` argument. For studies requiring historical NDC
+associations, the explicit
 [`products_for_ingredients()`](https://www.stevenmsmith.org/rxref/reference/products_for_ingredients.md)
 plus
 [`map_rxcui_to_ndc()`](https://www.stevenmsmith.org/rxref/reference/map_rxcui_to_ndc.md)
@@ -472,7 +549,27 @@ Before using a medication list in an analysis, users should consider:
 - whether the final product and NDC lists should undergo clinical
   review.
 
-For reproducible research, save the final medication tables used in the
-analysis rather than rebuilding them each time the analysis is run. It
-is also useful to record the `rxref` version and the date on which the
-medication definition was generated.
+For reproducible research, retain the final medication tables used in
+the analysis rather than rebuilding them each time. If you ran the live
+workflow above, check the reported source versions before saving the
+results together with the provenance captured at the start:
+
+``` r
+
+rxref_check_version(provenance)
+saveRDS(
+  list(
+    ingredients = glp1_ingredients,
+    products = glp1_products,
+    ndcs = glp1_ndcs,
+    provenance = provenance
+  ),
+  "glp1-medication-definition.rds"
+)
+```
+
+If using the historical or other adapted workflow, save the
+corresponding final tables instead. Version checks detect observed
+changes, but do not freeze the remote API. The bundled results already
+have their own captured provenance and should not be assigned newly
+queried metadata.

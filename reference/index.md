@@ -118,7 +118,9 @@ extended product-level term type sets.
 ## RxClass metadata
 
 Inspect available RxClass relationship sources, relationship names, and
-source-relationship combinations.
+source-relationship combinations. For source-specific data release
+information, see rxclass_version() under Data versions and
+reproducibility.
 
 - [`rxclass_rela_sources()`](https://www.stevenmsmith.org/rxref/reference/rxclass_rela_sources.md)
   : Get RxClass relationship sources
@@ -127,9 +129,24 @@ source-relationship combinations.
 - [`rxclass_relationships()`](https://www.stevenmsmith.org/rxref/reference/rxclass_relationships.md)
   : Summarize RxClass relationship types for drugs
 
+## Data versions and reproducibility
+
+Inspect reported RxNorm and RxClass release identifiers, capture
+medication-definition provenance, and check for observed version
+changes.
+
+- [`rxnorm_version()`](https://www.stevenmsmith.org/rxref/reference/rxnorm_version.md)
+  : Get the current RxNorm release and API versions
+- [`rxclass_version()`](https://www.stevenmsmith.org/rxref/reference/rxclass_version.md)
+  : Get RxClass relationship-source versions
+- [`rxref_provenance()`](https://www.stevenmsmith.org/rxref/reference/rxref_provenance.md)
+  : Capture rxref data-source provenance
+- [`rxref_check_version()`](https://www.stevenmsmith.org/rxref/reference/rxref_check_version.md)
+  : Check whether observed API versions match captured provenance
+
 ## Package configuration
 
-Configure rxref behavior, including API settings and memoised
+Configure API settings, version-check intervals, and version-aware
 API-response caching.
 
 - [`rxref_conf()`](https://www.stevenmsmith.org/rxref/reference/rxref_conf.md)

@@ -11,7 +11,8 @@ map_to(
   to = c("rxcui", "ndc"),
   status = NULL,
   history = NULL,
-  show_progress = interactive()
+  show_progress = interactive(),
+  status_method = NULL
 )
 ```
 
@@ -59,6 +60,22 @@ map_to(
   operations. Defaults to
   [`interactive()`](https://rdrr.io/r/base/interactive.html).
 
+- status_method:
+
+  Method for assigning current NDC status (for RxCUI-to-NDC mapping
+  only). `NULL` (default) uses `"auto"` for `history = "active"` and
+  `"individual"` for historical mapping. `"individual"` queries each
+  NDC; `"bulk"` uses release-specific ACTIVE and OBSOLETE NDC lists with
+  individual lookups for unmatched codes; `"none"` returns
+  `NA_character_` in `ndc_status` without status requests. For
+  active-only mapping, `"auto"` assigns `"ACTIVE"` to valid 11-digit
+  NDCs returned by RxNorm's active NDC endpoint without separate status
+  requests; unexpected nonempty code formats are checked individually.
+  For historical mapping, `"auto"` uses bulk retrieval if the current
+  bulk lists are cached or at least 100 unique nonmissing, nonempty NDCs
+  are mapped, and individual retrieval otherwise. `"none"` cannot be
+  combined with a non-NULL `status` filter.
+
 ## Value
 
 A tibble.
@@ -91,7 +108,8 @@ mapping with columns:
 
 - ndc_status:
 
-  NDC status returned by RxNorm, when available.
+  Current RxNorm NDC status, inferred from the active endpoint or
+  retrieved separately, depending on `status_method`.
 
 For `to = "ndc"` and `history` equal to `"direct"` or `"all"`, the
 output may also include:
@@ -122,12 +140,21 @@ associations are also included.
 
 RxNorm distinguishes between currently active NDCs and historical NDC
 associations. The default behavior, `history = "active"`, uses RxNorm's
-active NDC endpoint and preserves the earlier behavior of `map_to()`.
+active NDC endpoint. By default, the returned NDCs are classified as
+ACTIVE based on that endpoint; separate status queries are not needed.
+Use `status_method = "individual"` or `"bulk"` to check current status
+independently. Missing NDCs retain missing status.
 
 To retrieve obsolete, discontinued, or otherwise historical NDCs, use
 `history = "direct"` or `history = "all"`. Setting `status = NULL` does
 not by itself request historical NDCs; it only means that no status
 filter is applied after NDCs are retrieved.
+
+Bulk status retrieval may use substantial memory. Bulk lists are cached
+using the configured response cache and reported RxNorm/API versions.
+Bulk retrieval failures are propagated; unmatched NDCs are looked up
+individually. Version checks detect observed changes but do not pin the
+remote service to a release.
 
 ## Examples
 

@@ -12,7 +12,8 @@ map_rxcui_to_ndc(
   x,
   status = NULL,
   history = c("active", "direct", "all"),
-  show_progress = interactive()
+  show_progress = interactive(),
+  status_method = NULL
 )
 ```
 
@@ -54,6 +55,22 @@ map_rxcui_to_ndc(
   operations. Defaults to
   [`interactive()`](https://rdrr.io/r/base/interactive.html).
 
+- status_method:
+
+  Method for assigning current NDC status (for RxCUI-to-NDC mapping
+  only). `NULL` (default) uses `"auto"` for `history = "active"` and
+  `"individual"` for historical mapping. `"individual"` queries each
+  NDC; `"bulk"` uses release-specific ACTIVE and OBSOLETE NDC lists with
+  individual lookups for unmatched codes; `"none"` returns
+  `NA_character_` in `ndc_status` without status requests. For
+  active-only mapping, `"auto"` assigns `"ACTIVE"` to valid 11-digit
+  NDCs returned by RxNorm's active NDC endpoint without separate status
+  requests; unexpected nonempty code formats are checked individually.
+  For historical mapping, `"auto"` uses bulk retrieval if the current
+  bulk lists are cached or at least 100 unique nonmissing, nonempty NDCs
+  are mapped, and individual retrieval otherwise. `"none"` cannot be
+  combined with a non-NULL `status` filter.
+
 ## Value
 
 A tibble with one row per RxCUI/NDC mapping.
@@ -70,7 +87,8 @@ For `history = "active"`, returns columns:
 
 - ndc_status:
 
-  NDC status returned by RxNorm, when available.
+  Current RxNorm NDC status, inferred from the active endpoint or
+  retrieved separately, depending on `status_method`.
 
 For `history = "direct"` or `"all"`, the output may also include:
 
@@ -96,7 +114,9 @@ to retrieve historical NDC associations.
 
 `status = NULL` means that no status filter is applied after NDCs are
 retrieved. It does not, by itself, request historical NDCs. To retrieve
-historical NDCs, set `history = "direct"` or `history = "all"`.
+historical NDCs, set `history = "direct"` or `history = "all"`. See
+[`map_to()`](https://www.stevenmsmith.org/rxref/reference/map_to.md) for
+details of bulk status retrieval and caching.
 
 ## Examples
 

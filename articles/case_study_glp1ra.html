@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rxref</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -94,6 +94,13 @@ same common workflow.</p>
 <code>rxref</code>, so the vignette can be built without requiring
 access to the live RxNorm API. The code shown below is the code users
 can run interactively to generate the results from the current API.</p>
+<p>The bundled results were generated using RxNorm release 02-Nov-2026
+(API version 3.1.358), with provenance captured at 2026-12-03T00:31:32Z
+UTC. Live results may differ.</p>
+<p>If running this workflow interactively against the current API,
+capture fresh provenance before starting the queries:</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">provenance</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/rxref_provenance.html">rxref_provenance</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="define-the-ingredient-list">Define the ingredient list<a class="anchor" aria-label="anchor" href="#define-the-ingredient-list"></a>
@@ -113,7 +120,7 @@ related incretin-based therapies:</p>
 GLP-1-based incretin therapies, even though it is technically a dual
 GIP/GLP-1 receptor agonist rather than a standalone GLP-1 receptor
 agonist.</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">glp1_names</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"semaglutide"</span>,</span>
 <span>  <span class="st">"exenatide"</span>,</span>
@@ -135,7 +142,7 @@ agonist.</p>
 ingredient-level RxNorm concepts. For this medication definition, we
 retain TTY = <code>"IN"</code>, which represents the base RxNorm
 ingredient concept.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">glp1_ingredients</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/find_ingredients.html">find_ingredients</a></span><span class="op">(</span><span class="va">glp1_names</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">tty</span> <span class="op">==</span> <span class="st">"IN"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span></span>
@@ -170,12 +177,12 @@ concepts that contain the selected ingredients.</p>
 product-focused TTYs SCD, SBD, GPCK, and BPCK. These are generally the
 most useful concepts when the goal is to identify prescribable or
 dispensable products and eventually map them to NDCs.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/product_ttys.html">product_ttys</a></span><span class="op">(</span><span class="st">"default"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "SCD"  "SBD"  "GPCK" "BPCK"</span></span></code></pre></div>
 <p>For this example, we retain fixed-dose combination products and use
 only currently active RxNorm concepts.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">glp1_products</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/products_for_ingredients.html">products_for_ingredients</a></span><span class="op">(</span></span>
 <span>  <span class="va">glp1_ingredients</span><span class="op">$</span><span class="va">ingredient_rxcui</span>,</span>
 <span>  ttys <span class="op">=</span> <span class="fu"><a href="../reference/product_ttys.html">product_ttys</a></span><span class="op">(</span><span class="st">"default"</span><span class="op">)</span>,</span>
@@ -203,7 +210,7 @@ only currently active RxNorm concepts.</p>
 </h3>
 <p>Before mapping products to NDCs, it is useful to inspect what was
 returned. For example, we can summarize the product TTYs:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">glp1_products</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span><span class="va">tty</span>, sort <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 2 × 2</span></span></span>
@@ -214,7 +221,7 @@ returned. For example, we can summarize the product TTYs:</p>
 <p>Because <code>include_combos = TRUE</code>, the product set may also
 contain fixed-dose combination products. <code>n_ingredients</code> can
 be used to identify them:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">glp1_products</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">n_ingredients</span> <span class="op">&gt;</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">ingredient_rxcui</span>, <span class="va">product_rxcui</span>, <span class="va">name</span>, <span class="va">tty</span>, <span class="va">n_ingredients</span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -239,8 +246,10 @@ interest should automatically be retained.</p>
 <p>If the exposure data contain NDCs, the next step is to map the
 selected product RxCUIs to corresponding NDCs.</p>
 <p>Here we request currently active NDC associations and retain NDCs
-whose reported status is <code>"ACTIVE"</code>.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+whose status is <code>"ACTIVE"</code>. With the default status method,
+valid 11-digit NDCs are assigned ACTIVE directly from the active mapping
+endpoint without separate status requests.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">glp1_ndc_map</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/map_rxcui_to_ndc.html">map_rxcui_to_ndc</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">glp1_products</span><span class="op">$</span><span class="va">product_rxcui</span><span class="op">)</span>,</span>
 <span>  history <span class="op">=</span> <span class="st">"active"</span>,</span>
@@ -248,7 +257,7 @@ whose reported status is <code>"ACTIVE"</code>.</p>
 <span><span class="op">)</span></span></code></pre></div>
 <p>We can then join the NDC mapping back to the product and ingredient
 information to create a study-friendly medication list.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">glp1_ndcs</span> <span class="op">&lt;-</span> <span class="va">glp1_ndc_map</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span></span>
 <span>    <span class="va">glp1_products</span>,</span>
@@ -309,7 +318,7 @@ weird connections between ingredients and products, etc…</p>
 <p>For example, some basic QC might include a count the number of unique
 products and NDCs represented by each ingredient, to make sure these
 seem plausible:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">glp1_ndcs</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">ingredient_name</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
@@ -323,13 +332,13 @@ seem plausible:</p>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> dulaglutide              4     19</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> exenatide                5      7</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> liraglutide              5     51</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> liraglutide              5     52</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> lixisenatide             1      4</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> semaglutide             23     53</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> tirzepatide             48     94</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> semaglutide             23     54</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> tirzepatide             48    100</span></span></code></pre></div>
 <p>We can also identify product concepts for which no active NDC was
 found:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">glp1_products</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter-joins.html" class="external-link">anti_join</a></span><span class="op">(</span></span>
 <span>    <span class="va">glp1_ndcs</span> <span class="op">|&gt;</span></span>
@@ -367,7 +376,7 @@ definition.</p>
 combines ingredient resolution, product expansion, and optional NDC
 mapping.</p>
 <p>For the same current-concept/current-NDC definition used above:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">glp1_ndcs_shortcut</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/search_drug.html">search_drug</a></span><span class="op">(</span></span>
 <span>  term <span class="op">=</span> <span class="va">glp1_names</span>,</span>
 <span>  return <span class="op">=</span> <span class="st">"ndc"</span>,</span>
@@ -407,7 +416,7 @@ different needs.</p>
 </h3>
 <p>If the study should include only single-ingredient products, set
 <code>include_combos = FALSE</code> during product expansion:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">glp1_products_single</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/products_for_ingredients.html">products_for_ingredients</a></span><span class="op">(</span></span>
 <span>  <span class="va">glp1_ingredients</span><span class="op">$</span><span class="va">ingredient_rxcui</span>,</span>
 <span>  ttys <span class="op">=</span> <span class="fu"><a href="../reference/product_ttys.html">product_ttys</a></span><span class="op">(</span><span class="st">"default"</span><span class="op">)</span>,</span>
@@ -424,7 +433,7 @@ mapping to NDCs.</p>
 <p>The default TTY set is intentionally focused on product concepts that
 commonly map to NDCs. A broader product-related set is available when
 the research question requires it:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">glp1_products_extended</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/products_for_ingredients.html">products_for_ingredients</a></span><span class="op">(</span></span>
 <span>  <span class="va">glp1_ingredients</span><span class="op">$</span><span class="va">ingredient_rxcui</span>,</span>
 <span>  ttys <span class="op">=</span> <span class="fu"><a href="../reference/product_ttys.html">product_ttys</a></span><span class="op">(</span><span class="st">"extended_product"</span><span class="op">)</span>,</span>
@@ -438,11 +447,15 @@ NDCs.</p>
 <div class="section level3">
 <h3 id="include-historical-rxnorm-concepts-and-ndc-associations">Include historical RxNorm concepts and NDC associations<a class="anchor" aria-label="anchor" href="#include-historical-rxnorm-concepts-and-ndc-associations"></a>
 </h3>
-<p>Historical RxNorm concepts and historical NDC associations are
-related but distinct choices.</p>
+<p>When developing a medication definition for a retrospective study,
+users may need to include drug products and NDCs that are no longer
+active in the current RxNorm release.</p>
+<p>There are two related but distinct considerations: whether to include
+historical RxNorm product concepts and whether to include historical NDC
+associations for those products.</p>
 <p>To include historical RxNorm product concepts, use
 <code>concept_status = "active_and_historical"</code>:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">glp1_products_historical</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/products_for_ingredients.html">products_for_ingredients</a></span><span class="op">(</span></span>
 <span>  <span class="va">glp1_ingredients</span><span class="op">$</span><span class="va">ingredient_rxcui</span>,</span>
 <span>  ttys <span class="op">=</span> <span class="fu"><a href="../reference/product_ttys.html">product_ttys</a></span><span class="op">(</span><span class="st">"default"</span><span class="op">)</span>,</span>
@@ -451,30 +464,76 @@ related but distinct choices.</p>
 <span><span class="op">)</span></span></code></pre></div>
 <p>To retrieve historical NDC associations for those products, use the
 <code>history</code> argument in <code><a href="../reference/map_rxcui_to_ndc.html">map_rxcui_to_ndc()</a></code>:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">glp1_ndcs_historical</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/map_rxcui_to_ndc.html">map_rxcui_to_ndc</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">glp1_products_historical</span><span class="op">$</span><span class="va">product_rxcui</span><span class="op">)</span>,</span>
-<span>  history <span class="op">=</span> <span class="st">"all"</span></span>
+<span>  history <span class="op">=</span> <span class="st">"all"</span>,</span>
+<span>  status_method <span class="op">=</span> <span class="st">"auto"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>The distinction is important:</p>
+<p>Setting <code>history = "all"</code> retrieves both direct and
+indirect historical NDC associations, including associations with NDCs
+that are no longer active in RxNorm. The returned data also include
+information about when each NDC was associated with a particular RxNorm
+concept.</p>
+<p>Historical NDC mapping may return a large number of NDCs. Retrieving
+the current status of each NDC individually can be time-consuming, so
+here we use <code>status_method = "auto"</code> to allow
+<code>rxref</code> to select an appropriate status retrieval
+strategy.</p>
+<p>However, in many retrospective studies, whether an NDC is currently
+active or obsolete may not be relevant to the medication definition. If
+this information is not needed, we can skip current status retrieval
+altogether:</p>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">glp1_ndcs_historical_no_status</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/map_rxcui_to_ndc.html">map_rxcui_to_ndc</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">glp1_products_historical</span><span class="op">$</span><span class="va">product_rxcui</span><span class="op">)</span>,</span>
+<span>  history <span class="op">=</span> <span class="st">"all"</span>,</span>
+<span>  status_method <span class="op">=</span> <span class="st">"none"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>This retrieves the historical NDC associations without determining
+the current status of each NDC. The <code>ndc_status</code> column will
+contain missing values (<code>NA</code>), but the historical association
+dates will still be returned.</p>
+<p>The distinction between these arguments is important:</p>
 <ul>
 <li>
 <code>concept_status</code> determines whether the product search
 includes historical RxNorm concepts.</li>
 <li>
-<code>history</code> determines whether RxCUI-to-NDC mapping uses
-current or historical NDC associations.</li>
+<code>history</code> determines whether RxCUI-to-NDC mapping
+includes historical NDC associations.</li>
 <li>
-<code>status</code> filters NDCs after those associations have been
-retrieved.</li>
+<code>status_method</code> determines how (or whether) the current
+status of each NDC is obtained.</li>
+<li>
+<code>status</code> optionally filters the retrieved NDCs based on
+their current status.</li>
 </ul>
-<p>For example, <code>history = "all", status = "OBSOLETE"</code>
-requests historical NDC associations and then retains NDCs currently
-reported as obsolete.</p>
+<p>For example, if we specifically wanted to identify NDCs that are
+currently obsolete, we could use:</p>
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">glp1_ndcs_obsolete</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/map_rxcui_to_ndc.html">map_rxcui_to_ndc</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">glp1_products_historical</span><span class="op">$</span><span class="va">product_rxcui</span><span class="op">)</span>,</span>
+<span>  history <span class="op">=</span> <span class="st">"all"</span>,</span>
+<span>  status_method <span class="op">=</span> <span class="st">"auto"</span>,</span>
+<span>  status <span class="op">=</span> <span class="st">"OBSOLETE"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>Note that filtering on current NDC status requires status information
+to be retrieved. Therefore, <code>status_method = "none"</code> cannot
+be combined with a <code>status</code> filter.</p>
+<p>Importantly, the current status of an NDC does not necessarily
+reflect its status during a historical study period. For retrospective
+research, users should consider the historical association dates and the
+intended exposure definition rather than relying solely on current NDC
+status.</p>
+<p>For additional background, see the NLM documentation on <a href="https://lhncbc.nlm.nih.gov/RxNav/APIs/api-RxNorm.getAllHistoricalNDCs.html" class="external-link">historical
+NDC associations</a> and <a href="https://lhncbc.nlm.nih.gov/RxNav/APIs/api-RxNorm.getNDCStatus.html" class="external-link">NDC
+status classifications</a>.</p>
 <p><code><a href="../reference/search_drug.html">search_drug()</a></code> is convenient for current medication-list
-construction, but it does not currently expose the NDC
-<code>history</code> argument. For studies that require historical NDC
-associations, the explicit <code><a href="../reference/products_for_ingredients.html">products_for_ingredients()</a></code> plus
+construction and also supports the <code>status_method</code> argument.
+However, it does not currently expose the NDC <code>history</code>
+argument. For studies requiring historical NDC associations, the
+explicit <code><a href="../reference/products_for_ingredients.html">products_for_ingredients()</a></code> plus
 <code><a href="../reference/map_rxcui_to_ndc.html">map_rxcui_to_ndc()</a></code> workflow provides the necessary
 control.</p>
 </div>
@@ -495,10 +554,26 @@ historical NDC associations; and</li>
 <li>whether the final product and NDC lists should undergo clinical
 review.</li>
 </ul>
-<p>For reproducible research, save the final medication tables used in
-the analysis rather than rebuilding them each time the analysis is run.
-It is also useful to record the <code>rxref</code> version and the date
-on which the medication definition was generated.</p>
+<p>For reproducible research, retain the final medication tables used in
+the analysis rather than rebuilding them each time. If you ran the live
+workflow above, check the reported source versions before saving the
+results together with the provenance captured at the start:</p>
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/rxref_check_version.html">rxref_check_version</a></span><span class="op">(</span><span class="va">provenance</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    ingredients <span class="op">=</span> <span class="va">glp1_ingredients</span>,</span>
+<span>    products <span class="op">=</span> <span class="va">glp1_products</span>,</span>
+<span>    ndcs <span class="op">=</span> <span class="va">glp1_ndcs</span>,</span>
+<span>    provenance <span class="op">=</span> <span class="va">provenance</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  <span class="st">"glp1-medication-definition.rds"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>If using the historical or other adapted workflow, save the
+corresponding final tables instead. Version checks detect observed
+changes, but do not freeze the remote API. The bundled results already
+have their own captured provenance and should not be assigned newly
+queried metadata.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

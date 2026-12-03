@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rxref</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -37,6 +37,37 @@
       <small>Source: <a href="https://github.com/ssmithm/rxref/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.6.0" id="rxref-060">rxref 0.6.0<a class="anchor" aria-label="anchor" href="#rxref-060"></a></h2>
+<div class="section level3">
+<h3 id="data-provenance-and-version-aware-caching-0-6-0">Data provenance and version-aware caching<a class="anchor" aria-label="anchor" href="#data-provenance-and-version-aware-caching-0-6-0"></a></h3>
+<ul><li>Added <code><a href="../reference/rxnorm_version.html">rxnorm_version()</a></code> and <code><a href="../reference/rxclass_version.html">rxclass_version()</a></code> to retrieve the reported RxNorm data release and API version and RxClass source release identifiers.</li>
+<li>Added <code><a href="../reference/rxref_provenance.html">rxref_provenance()</a></code> to capture source versions, configured server URLs, package and R versions, and the UTC time of capture. Added <code><a href="../reference/rxref_check_version.html">rxref_check_version()</a></code> to detect observed version or server changes.</li>
+<li>RxNorm response cache keys now incorporate the configured server, data release, and API version. Supported source-specific RxClass queries use the corresponding source and RxNorm release identifiers. Queries without verifiable cache version identifiers bypass the relevant RxClass cache.</li>
+<li>Added <code>rxclass_base_url</code> and <code>version_check_interval</code> configuration options. Version metadata is refreshed periodically (15 minutes by default) and explicitly when capturing or checking provenance. Version verification failures are not silently downgraded during optional enrichment.</li>
+<li>Version checks detect observed changes; they do not pin remote services to a release. Retain the actual medication-definition tables alongside provenance for reproducibility.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="ndc-mapping-and-performance-0-6-0">NDC mapping and performance<a class="anchor" aria-label="anchor" href="#ndc-mapping-and-performance-0-6-0"></a></h3>
+<ul><li>Separated NDC association retrieval from current status enrichment.</li>
+<li>Added <code>status_method</code> to <code><a href="../reference/map_to.html">map_to()</a></code>, <code><a href="../reference/map_rxcui_to_ndc.html">map_rxcui_to_ndc()</a></code>, and <code><a href="../reference/search_drug.html">search_drug()</a></code>. Explicit methods are <code>"individual"</code>, <code>"bulk"</code>, <code>"auto"</code>, and <code>"none"</code>. Bulk retrieval uses release-specific ACTIVE and OBSOLETE lists, with individual lookup for unmatched codes. <code>"none"</code> skips status lookup, retains the <code>ndc_status</code> column with missing values, and cannot be combined with a status filter.</li>
+<li>The default <code>status_method = NULL</code> now derives ACTIVE status directly from the active NDC endpoint for valid 11-digit NDCs. Explicit individual and bulk retrieval remain available for independent status verification. Historical mapping retains individual lookup as its default.</li>
+<li>For historical associations, <code>"auto"</code> selects bulk retrieval when the current bulk lists are cached or at least 100 distinct nonmissing, nonempty NDCs are mapped; otherwise it uses individual retrieval.</li>
+<li>Bulk lists share the configured response cache and are validated before being cached. Reported version changes during bulk retrieval abort the operation rather than silently mixing releases.</li>
+<li>Added separate progress reporting for association retrieval and individual status enrichment.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="bug-fixes-and-compatibility-0-6-0">Bug fixes and compatibility<a class="anchor" aria-label="anchor" href="#bug-fixes-and-compatibility-0-6-0"></a></h3>
+<ul><li>Corrected <code><a href="../reference/rxref_cache.html">rxref_cache_info()</a></code>: it reports the number of cache entries (<code>n_keys</code>), not bytes. Removed the incorrectly named <code>size_bytes</code> column.</li>
+<li>Replaced deprecated uses of <code>.data</code> in tidyselect expressions.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="documentation-and-validation-0-6-0">Documentation and validation<a class="anchor" aria-label="anchor" href="#documentation-and-validation-0-6-0"></a></h3>
+<ul><li>Added a developer-side NDC mapping benchmark and opt-in live API regression tests; ordinary package checks do not run these live tests.</li>
+<li>Updated the introductory vignette, case studies, and README with status retrieval and provenance guidance. Bundled case-study data now include the provenance captured during regeneration.</li>
+<li>In single-run cold-response-cache benchmarks, active NDC mapping was approximately 3.1 times as fast as individual lookup (5.97 vs 1.95 s), and historical bulk mapping was approximately 8.6 times as fast (62.7 vs 7.31 s), using the same 10 product RxCUIs. An oral lisinopril search was approximately 13.3 times as fast as the earlier implementation (336.36 vs 25.33 s), with identical product and NDC tables. These are workload-specific, not general runtime guarantees.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.5.1" id="rxref-051">rxref 0.5.1<a class="anchor" aria-label="anchor" href="#rxref-051"></a></h2><p class="text-muted">CRAN release: 2026-11-21</p>
 <div class="section level3">

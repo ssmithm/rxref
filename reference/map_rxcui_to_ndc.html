@@ -9,7 +9,7 @@ Identifiers (RxCUIs) to National Drug Codes (NDCs)."><meta property="og:image" c
 
     <a class="navbar-brand me-2" href="../index.html">rxref</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,7 +51,8 @@ Identifiers (RxCUIs) to National Drug Codes (NDCs).</p>
 <span>  <span class="va">x</span>,</span>
 <span>  status <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  history <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"active"</span>, <span class="st">"direct"</span>, <span class="st">"all"</span><span class="op">)</span>,</span>
-<span>  show_progress <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/interactive.html" class="external-link">interactive</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  show_progress <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/interactive.html" class="external-link">interactive</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  status_method <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -88,6 +89,22 @@ concepts.</p></li>
 <dd><p>Logical; if <code>TRUE</code>, show a progress bar for vectorized
 mapping operations. Defaults to <code><a href="https://rdrr.io/r/base/interactive.html" class="external-link">interactive()</a></code>.</p></dd>
 
+
+<dt id="arg-status-method">status_method<a class="anchor" aria-label="anchor" href="#arg-status-method"></a></dt>
+<dd><p>Method for assigning current NDC status (for
+RxCUI-to-NDC mapping only). <code>NULL</code> (default) uses <code>"auto"</code> for
+<code>history = "active"</code> and <code>"individual"</code> for historical mapping.
+<code>"individual"</code> queries each NDC; <code>"bulk"</code> uses release-specific ACTIVE
+and OBSOLETE NDC lists with individual lookups for unmatched codes;
+<code>"none"</code> returns <code>NA_character_</code> in <code>ndc_status</code> without status requests.
+For active-only mapping, <code>"auto"</code> assigns <code>"ACTIVE"</code> to valid 11-digit
+NDCs returned by RxNorm's active NDC endpoint without separate status
+requests; unexpected nonempty code formats are checked individually.
+For historical mapping, <code>"auto"</code> uses bulk retrieval if the current bulk
+lists are cached or at least 100 unique nonmissing, nonempty NDCs are
+mapped, and individual retrieval otherwise. <code>"none"</code> cannot be combined
+with a non-NULL <code>status</code> filter.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -99,7 +116,8 @@ mapping operations. Defaults to <code><a href="https://rdrr.io/r/base/interactiv
 <dd><p>Mapped NDC.</p></dd>
 
 <dt>ndc_status</dt>
-<dd><p>NDC status returned by RxNorm, when available.</p></dd>
+<dd><p>Current RxNorm NDC status, inferred from the active
+endpoint or retrieved separately, depending on <code>status_method</code>.</p></dd>
 
 
 </dl><p>For <code>history = "direct"</code> or <code>"all"</code>, the output may also include:</p><dl><dt>related_rxcui</dt>
@@ -122,7 +140,8 @@ the supplied RxCUIs. Use <code>history = "direct"</code> or <code>history = "all
 retrieve historical NDC associations.</p>
 <p><code>status = NULL</code> means that no status filter is applied after NDCs are
 retrieved. It does not, by itself, request historical NDCs. To retrieve
-historical NDCs, set <code>history = "direct"</code> or <code>history = "all"</code>.</p>
+historical NDCs, set <code>history = "direct"</code> or <code>history = "all"</code>.
+See <code><a href="map_to.html">map_to()</a></code> for details of bulk status retrieval and caching.</p>
     </div>
 
     <div class="section level2">

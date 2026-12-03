@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rxref</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -274,6 +274,12 @@ between NDCs and RxCUIs.</p>
 <p>Because multiple NDCs may correspond to the same RxNorm product
 concept, NDC mapping commonly increases the number of rows
 substantially.</p>
+<p>With <code>history = "active"</code> (the default),
+<code>rxref</code> derives <code>ACTIVE</code> status for valid 11-digit
+NDCs directly from the active mapping endpoint. This avoids separate
+status queries. Use <code>status_method = "individual"</code> if you
+need independent status verification, or <code>"none"</code> if status
+information is not needed.</p>
 </div>
 <div class="section level2">
 <h2 id="use-search_drug-for-a-compact-workflow">Use <code>search_drug()</code> for a compact workflow<a class="anchor" aria-label="anchor" href="#use-search_drug-for-a-compact-workflow"></a>
@@ -342,8 +348,9 @@ use the <code>history</code> argument to
 <code><a href="../reference/map_rxcui_to_ndc.html">map_rxcui_to_ndc()</a></code>:</p>
 <div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ndcs_historical</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/map_rxcui_to_ndc.html">map_rxcui_to_ndc</a></span><span class="op">(</span></span>
-<span>  <span class="va">products_historical</span><span class="op">$</span><span class="va">product_rxcui</span>,</span>
-<span>  history <span class="op">=</span> <span class="st">"all"</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">products_historical</span><span class="op">$</span><span class="va">product_rxcui</span><span class="op">)</span>,</span>
+<span>  history <span class="op">=</span> <span class="st">"all"</span>,</span>
+<span>  status_method <span class="op">=</span> <span class="st">"auto"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">ndcs_historical</span></span></code></pre></div>
@@ -356,6 +363,74 @@ argument can then be used to filter the NDCs that were retrieved.</p>
 exposure in older study periods. They also require additional review
 because historical concepts may have less complete route, dose-form, or
 other clinical metadata than current concepts.</p>
+<div class="section level3">
+<h3 id="choose-how-to-retrieve-ndc-status">Choose how to retrieve NDC status<a class="anchor" aria-label="anchor" href="#choose-how-to-retrieve-ndc-status"></a>
+</h3>
+<p>The <code>history</code> argument controls which NDC associations are
+retrieved; <code>status_method</code> controls how their current status
+is obtained. These are independent choices.</p>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th>Method</th>
+<th>Active history</th>
+<th>Direct or all history</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>
+<code>NULL</code> (default)</td>
+<td>Endpoint-derived ACTIVE</td>
+<td>Individual lookup</td>
+</tr>
+<tr class="even">
+<td><code>"individual"</code></td>
+<td>Individual lookup</td>
+<td>Individual lookup</td>
+</tr>
+<tr class="odd">
+<td><code>"bulk"</code></td>
+<td>Bulk lists and individual fallback</td>
+<td>Bulk lists and individual fallback</td>
+</tr>
+<tr class="even">
+<td><code>"auto"</code></td>
+<td>Endpoint-derived ACTIVE</td>
+<td>Bulk if cached or at least 100 distinct nonmissing, nonempty NDCs;
+individual otherwise</td>
+</tr>
+<tr class="odd">
+<td><code>"none"</code></td>
+<td>Missing status</td>
+<td>Missing status</td>
+</tr>
+</tbody>
+</table>
+<p>Bulk retrieval downloads the ACTIVE and OBSOLETE status lists, caches
+both together for the reported release, and uses individual lookup for
+unmatched NDCs. It may require substantial cache memory, but can be much
+faster for large historical lists. Explicit bulk and individual lookup
+remain useful when independent status verification is desired.</p>
+<p>For retrospective studies in which current status is not
+relevant:</p>
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">ndcs_historical</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/map_rxcui_to_ndc.html">map_rxcui_to_ndc</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">products_historical</span><span class="op">$</span><span class="va">product_rxcui</span><span class="op">)</span>,</span>
+<span>  history <span class="op">=</span> <span class="st">"all"</span>,</span>
+<span>  status_method <span class="op">=</span> <span class="st">"none"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p><code>"none"</code> retains the <code>ndc_status</code> column with
+missing values and cannot be combined with a non-NULL
+<code>status</code> filter. Review the historical association dates
+against the study period rather than filtering on current status alone.
+<code><a href="../reference/search_drug.html">search_drug()</a></code> accepts <code>status_method</code>, but does
+not expose historical NDC associations; use the explicit workflow above
+when those are required.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="query-drug-classes-with-rxclass">Query drug classes with RxClass<a class="anchor" aria-label="anchor" href="#query-drug-classes-with-rxclass"></a>
@@ -366,12 +441,12 @@ differently, class source and relationship information are retained
 rather than collapsed into a single universal class definition.</p>
 <p>Source-specific convenience functions include <code><a href="../reference/get_atc.html">get_atc()</a></code>,
 <code><a href="../reference/get_epc.html">get_epc()</a></code>, and <code><a href="../reference/get_va.html">get_va()</a></code>.</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/get_atc.html">get_atc</a></span><span class="op">(</span><span class="st">"metformin"</span>, by <span class="op">=</span> <span class="st">"name"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/get_epc.html">get_epc</a></span><span class="op">(</span><span class="st">"metformin"</span>, by <span class="op">=</span> <span class="st">"name"</span><span class="op">)</span></span></code></pre></div>
 <p>For a broader class-oriented summary, <code><a href="../reference/get_drug_classes.html">get_drug_classes()</a></code>
 combines selected class-like assertions from multiple sources:</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/get_drug_classes.html">get_drug_classes</a></span><span class="op">(</span><span class="st">"metformin"</span>, by <span class="op">=</span> <span class="st">"name"</span><span class="op">)</span></span></code></pre></div>
 <p><code><a href="../reference/get_drug_classes.html">get_drug_classes()</a></code> is experimental because “drug class”
 is not a single native RxClass concept and different source vocabularies
@@ -382,13 +457,30 @@ dedicated RxClass helpers.</p>
 <div class="section level2">
 <h2 id="configure-api-behavior">Configure API behavior<a class="anchor" aria-label="anchor" href="#configure-api-behavior"></a>
 </h2>
-<p><code>rxref</code> uses an in-memory cache by default so repeated
-identical requests within a session do not need to be sent to the API
-again. Current package settings can be inspected with:</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/rxref_conf.html">rxref_conf</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p>You can also adjust the delay between API requests:</p>
+<p><code>rxref</code> uses an in-memory response cache by default. Cache
+keys for RxNorm and supported source-specific RxClass requests
+incorporate the configured server and reported data versions (and the
+RxNorm API version for RxNorm requests). RxClass requests without
+identifiable cache versions bypass the response cache. Metadata is
+refreshed periodically, by default every 15 minutes. Previously cached
+responses for other reported versions are not reused for new
+versions.</p>
+<p>Current package settings and cache entry counts can be inspected
+with:</p>
 <div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/rxref_conf.html">rxref_conf</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/rxref_cache.html">rxref_cache_info</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p>For repeated research workflows, you can choose a disk cache, or
+clear or disable the currently configured response cache if needed:</p>
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/rxref_cache.html">rxref_cache_use_disk</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="co"># rxref_cache_clear()</span></span>
+<span><span class="co"># rxref_cache_disable()</span></span>
+<span><span class="co"># rxref_cache_use_memory()</span></span></code></pre></div>
+<p>Bulk status lists share the configured cache. Cache entry counts are
+not byte sizes or exact HTTP request counts.</p>
+<p>You can also adjust the delay between API requests:</p>
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/rxref_conf.html">rxref_conf</a></span><span class="op">(</span>rate_delay <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span></span></code></pre></div>
 <p>For large batch workflows, caching and an appropriate request delay
 help reduce unnecessary API traffic. RxNav currently specifies a maximum
@@ -399,14 +491,46 @@ of Service</a>.</p>
 <h2 id="reproducibility">Reproducibility<a class="anchor" aria-label="anchor" href="#reproducibility"></a>
 </h2>
 <p>The public RxNorm and RxClass APIs reflect source data that change as
-new releases are published. For analyses that require a reproducible
-medication definition, save the final ingredient list, product concepts,
-NDC mappings, and other API-derived metadata used in the analytic
-workflow.</p>
-<p>This is especially important for studies tied to historical calendar
-periods, because the concepts and mappings returned by the current APIs
-may differ from those available when the original data were
-generated.</p>
+new releases are published. Inspect the reported source versions
+with:</p>
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/rxnorm_version.html">rxnorm_version</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/rxclass_version.html">rxclass_version</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ATC"</span>, <span class="st">"MEDRT"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>For an actual medication-definition workflow, capture provenance
+before the first data query. Check the reported versions before saving
+the results. For example, the following is a small self-contained
+workflow:</p>
+<div class="sourceCode" id="cb31"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">provenance</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/rxref_provenance.html">rxref_provenance</a></span><span class="op">(</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/search_drug.html">search_drug</a></span><span class="op">(</span></span>
+<span>  <span class="st">"metformin"</span>,</span>
+<span>  return <span class="op">=</span> <span class="st">"both"</span>,</span>
+<span>  route <span class="op">=</span> <span class="st">"ORAL"</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/rxref_check_version.html">rxref_check_version</a></span><span class="op">(</span><span class="va">provenance</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>medications <span class="op">=</span> <span class="va">result</span>, provenance <span class="op">=</span> <span class="va">provenance</span><span class="op">)</span>,</span>
+<span>  <span class="st">"metformin-definition.rds"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>For a class-based workflow, specify all RxClass sources used:</p>
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">class_provenance</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/rxref_provenance.html">rxref_provenance</a></span><span class="op">(</span>rela_sources <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ATC"</span>, <span class="st">"MEDRT"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co"># Run the class-based workflow here, then check before saving.</span></span>
+<span><span class="fu"><a href="../reference/rxref_check_version.html">rxref_check_version</a></span><span class="op">(</span><span class="va">class_provenance</span><span class="op">)</span></span></code></pre></div>
+<p>Provenance records the reported data versions, API version,
+configured servers, package and R versions, and time of capture. The
+version check raises an error on an observed mismatch; restart the
+workflow with fresh provenance if this occurs. For sources without
+comparable release identifiers (e.g., rolling DailyMed data), the check
+warns and returns <code>NA</code> rather than claiming consistency.</p>
+<p>These are point-in-time observations, not a frozen release or a
+guarantee of query-level consistency. Save the final ingredient list,
+product concepts, NDC mappings, study-specific settings and any other
+API-derived metadata used in the analysis, along with the provenance.
+This is especially important for studies tied to historical calendar
+periods.</p>
 </div>
 <div class="section level2">
 <h2 id="summary">Summary<a class="anchor" aria-label="anchor" href="#summary"></a>

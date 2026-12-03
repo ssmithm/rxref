@@ -82,7 +82,6 @@ rxref_cache_info()
 rxref_cache_clear()
 
 rxref_cache_use_memory()
-#> Error in .rxref_rxnorm_url(): could not find function ".rxref_rxnorm_url"
 
 if (FALSE) { # \dontrun{
 rxref_cache_use_disk()

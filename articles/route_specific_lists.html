@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rxref</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -106,12 +106,19 @@ steps:</p>
 <code>rxref</code>, so the vignette can be built without requiring
 access to the live RxNorm API. The code shown below is the code users
 can run interactively to generate the results from the current API.</p>
+<p>The bundled results were generated using RxNorm release 02-Nov-2026
+(API version 3.1.358), with provenance captured at 2026-12-03T00:31:32Z
+UTC. Live results may differ.</p>
+<p>If running this workflow interactively against the current API,
+capture fresh provenance before starting the queries:</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">provenance</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/rxref_provenance.html">rxref_provenance</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="define-the-ingredient-list">Define the ingredient list<a class="anchor" aria-label="anchor" href="#define-the-ingredient-list"></a>
 </h2>
 <p>We begin with a curated list of beta-blocker ingredients.</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">beta_blocker_names</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span></span>
 <span>  <span class="st">"acebutolol"</span>,</span>
 <span>  <span class="st">"atenolol"</span>,</span>
@@ -145,7 +152,7 @@ vocabulary class rather than a prespecified list.</p>
 <p>Use <code><a href="../reference/find_ingredients.html">find_ingredients()</a></code> to resolve each name to an RxNorm
 ingredient concept. Here we retain TTY = <code>"IN"</code>, representing
 the base ingredient concept.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bb_ingredients</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/find_ingredients.html">find_ingredients</a></span><span class="op">(</span><span class="va">beta_blocker_names</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">tty</span> <span class="op">==</span> <span class="st">"IN"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct</a></span><span class="op">(</span></span>
@@ -185,7 +192,7 @@ product-level RxNorm concepts containing the selected ingredients.</p>
 <p>For this example, we use the default product-focused TTYs, retain
 fixed-dose combination products, and initially keep products from all
 routes.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bb_products</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/products_for_ingredients.html">products_for_ingredients</a></span><span class="op">(</span></span>
 <span>  <span class="va">bb_ingredients</span><span class="op">$</span><span class="va">ingredient_rxcui</span>,</span>
 <span>  ttys <span class="op">=</span> <span class="fu"><a href="../reference/product_ttys.html">product_ttys</a></span><span class="op">(</span><span class="st">"default"</span><span class="op">)</span>,</span>
@@ -224,7 +231,7 @@ products may also be present. We’ll return to that later.</p>
 <p><code><a href="../reference/get_clinical_attributes.html">get_clinical_attributes()</a></code> derives clinically useful
 information from the product concepts, including route, dose form,
 dose-form group, ingredient count, and brand/generic indicators.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bb_attributes</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_clinical_attributes.html">get_clinical_attributes</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">bb_products</span><span class="op">$</span><span class="va">product_rxcui</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span></span>
@@ -232,13 +239,13 @@ dose-form group, ingredient count, and brand/generic indicators.</p>
 <span></span>
 <span><span class="va">bb_attributes</span></span></code></pre></div>
 <p>A quick summary shows why route filtering is needed:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bb_attributes</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span><span class="va">route</span>, <span class="va">dose_form_group</span>, sort <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 3 × 3</span></span></span>
 <span><span class="co">#&gt;   route      dose_form_group        n</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> ORAL       Oral Product         176</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> ORAL       Oral Product         169</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> OPHTHALMIC Ophthalmic Product    29</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> INJECTION  Injectable Product    14</span></span></code></pre></div>
 <p>The exact mix of routes depends on the current RxNorm concepts
@@ -247,7 +254,7 @@ an ingredient-based search can identify products that do not correspond
 to the intended route of exposure.</p>
 <p>It can also be useful to inspect individual products associated with
 non-oral routes:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bb_products</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate-joins.html" class="external-link">left_join</a></span><span class="op">(</span></span>
 <span>    <span class="va">bb_attributes</span> <span class="op">|&gt;</span></span>
@@ -290,7 +297,7 @@ important.</p>
 <p>Once we have confirmed that the unfiltered product set contains
 multiple routes, use <code><a href="../reference/filter_products_by_route.html">filter_products_by_route()</a></code> to retain
 only oral products.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bb_oral_products</span> <span class="op">&lt;-</span> <span class="va">bb_products</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/filter_products_by_route.html">filter_products_by_route</a></span><span class="op">(</span>route <span class="op">=</span> <span class="st">"ORAL"</span><span class="op">)</span></span>
 <span></span>
@@ -313,13 +320,13 @@ only oral products.</p>
 <span><span class="co">#&gt; <span style="color: #949494;">#   dose_form &lt;chr&gt;, dose_form_group &lt;chr&gt;</span></span></span></code></pre>
 <p>The returned table preserves the product-level information and
 appends summarized route, dose-form, and dose-form-group fields.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bb_oral_products</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span><span class="va">route</span>, <span class="va">dose_form_group</span>, sort <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 3</span></span></span>
 <span><span class="co">#&gt;   route dose_form_group     n</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> ORAL  Oral Product      176</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> ORAL  Oral Product      169</span></span></code></pre></div>
 <p>Route filtering depends on clinical attribute information available
 for a product RxCUI. A product without a route match is not retained, so
 route-specific medication lists should always be reviewed before they
@@ -330,9 +337,18 @@ are used in an analysis.</p>
 </h2>
 <p>After restricting the RxCUI definition to oral products, map those
 products to NDCs.</p>
-<p>For a current medication list, we use current NDC associations and
-retain NDCs whose reported status is <code>"ACTIVE"</code>.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<p>For a current medication list, we use <code>history = "active"</code>
+to retrieve currently active NDC associations and
+<code>status = "ACTIVE"</code> to retain NDCs with active status.</p>
+<p>Because RxNorm already identifies the NDCs returned by active-only
+mapping as active, <code>rxref</code> can generally use this information
+directly without separately requesting the status of each NDC. This
+improves performance, particularly when mapping large medication
+lists.</p>
+<p>Later in this case study, we discuss how to retrieve historical NDC
+associations and how to control the retrieval of current NDC status
+information.</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bb_oral_ndc_map</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/map_rxcui_to_ndc.html">map_rxcui_to_ndc</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">bb_oral_products</span><span class="op">$</span><span class="va">product_rxcui</span><span class="op">)</span>,</span>
 <span>  history <span class="op">=</span> <span class="st">"active"</span>,</span>
@@ -351,16 +367,16 @@ retain NDCs whose reported status is <code>"ACTIVE"</code>.</p>
 <pre><code><span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 30 × 8</span></span></span>
 <span><span class="co">#&gt;    ingredient_name product_rxcui name     tty   route dose_form ndc11 ndc_status</span></span>
 <span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> acebutolol      998685        acebuto… SCD   ORAL  Oral Cap… 0037… ACTIVE    </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> acebutolol      998685        acebuto… SCD   ORAL  Oral Cap… 1013… ACTIVE    </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> acebutolol      998685        acebuto… SCD   ORAL  Oral Cap… 5140… ACTIVE    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> acebutolol      998685        acebuto… SCD   ORAL  Oral Cap… 1013… ACTIVE    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> acebutolol      998685        acebuto… SCD   ORAL  Oral Cap… 5140… ACTIVE    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> acebutolol      998685        acebuto… SCD   ORAL  Oral Cap… 5374… ACTIVE    </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> acebutolol      998685        acebuto… SCD   ORAL  Oral Cap… 5374… ACTIVE    </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> acebutolol      998685        acebuto… SCD   ORAL  Oral Cap… 5374… ACTIVE    </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> acebutolol      998685        acebuto… SCD   ORAL  Oral Cap… 5374… ACTIVE    </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> acebutolol      998685        acebuto… SCD   ORAL  Oral Cap… 6255… ACTIVE    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> acebutolol      998685        acebuto… SCD   ORAL  Oral Cap… 6255… ACTIVE    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> acebutolol      998685        acebuto… SCD   ORAL  Oral Cap… 6516… ACTIVE    </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> acebutolol      998685        acebuto… SCD   ORAL  Oral Cap… 6516… ACTIVE    </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> acebutolol      998685        acebuto… SCD   ORAL  Oral Cap… 6516… ACTIVE    </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> acebutolol      998685        acebuto… SCD   ORAL  Oral Cap… 6516… ACTIVE    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> acebutolol      998689        acebuto… SCD   ORAL  Oral Cap… 1013… ACTIVE    </span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 20 more rows</span></span></span></code></pre>
 <p>At this point, we have two useful study resources:</p>
 <ul>
@@ -382,13 +398,13 @@ quality checks before they are finalized.</p>
 <div class="section level3">
 <h3 id="confirm-the-observed-routes">Confirm the observed routes<a class="anchor" aria-label="anchor" href="#confirm-the-observed-routes"></a>
 </h3>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bb_oral_products</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span><span class="va">route</span>, <span class="va">dose_form_group</span>, sort <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 1 × 3</span></span></span>
 <span><span class="co">#&gt;   route dose_form_group     n</span></span>
 <span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> ORAL  Oral Product      176</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> ORAL  Oral Product      169</span></span></code></pre></div>
 <p>For this definition, every retained product should have an oral route
 assignment.</p>
 </div>
@@ -397,7 +413,7 @@ assignment.</p>
 </h3>
 <p>A name-based check is not a substitute for structured route
 filtering, but it is a useful secondary screen.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bb_oral_products</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span></span>
 <span>    <span class="st">"Injection|Injectable|Ophthalmic|Topical|Transdermal|Nasal|Inhalation"</span>,</span>
@@ -425,7 +441,7 @@ eventually get corrected.</p>
 </h3>
 <p>Because this example retained combination products, inspect them
 explicitly:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bb_oral_products</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">n_ingredients</span> <span class="op">&gt;</span> <span class="fl">1</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span></span>
@@ -438,7 +454,7 @@ explicitly:</p>
 <span>    <span class="va">dose_form</span></span>
 <span>  <span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="va">ingredient_name</span>, <span class="va">name</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 35 × 7</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 32 × 7</span></span></span>
 <span><span class="co">#&gt;    ingredient_name product_rxcui name        tty   n_ingredients route dose_form</span></span>
 <span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>       <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> acebutolol      998694        acebutolol… SCD               2 ORAL  Oral Tab…</span></span>
@@ -451,7 +467,7 @@ explicitly:</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> atenolol        746030        atenolol 5… SBD               2 ORAL  Oral Tab…</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> atenolol        393275        atenolol 5… SCD               2 ORAL  Extended…</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> bisoprolol      854908        bisoprolol… SCD               2 ORAL  Oral Tab…</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 25 more rows</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 22 more rows</span></span></span></code></pre></div>
 <p>For example, beta-blocker/thiazide combination products may be
 appropriate for a broad antihypertensive exposure definition but
 inappropriate for a study specifically evaluating beta-blocker
@@ -462,7 +478,7 @@ monotherapy.</p>
 </h3>
 <p>Some valid RxNorm product concepts may not map to a current active
 NDC.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bb_oral_products</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter-joins.html" class="external-link">anti_join</a></span><span class="op">(</span></span>
 <span>    <span class="va">bb_oral_ndcs</span> <span class="op">|&gt;</span></span>
@@ -501,7 +517,7 @@ identifiers available in the study data.</p>
 </h3>
 <p>Finally, summarize the number of unique products and NDCs associated
 with each ingredient:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bb_oral_ndcs</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">ingredient_name</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
@@ -513,18 +529,18 @@ with each ingredient:</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 13 × 3</span></span></span>
 <span><span class="co">#&gt;    ingredient_name n_products n_ndcs</span></span>
 <span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>  <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> acebutolol               2     21</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> atenolol                10    545</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> acebutolol               2     19</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> atenolol                10    539</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> betaxolol                2     11</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> bisoprolol               9    273</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> carvedilol              16    719</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> labetalol                7    315</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> metoprolol              31   <span style="text-decoration: underline;">1</span>666</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> nadolol                  5    180</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> bisoprolol               6    260</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> carvedilol              16    723</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> labetalol                7    298</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> metoprolol              31   <span style="text-decoration: underline;">1</span>683</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> nadolol                  5    173</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> nebivolol                9    278</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> pindolol                 2     21</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">11</span> propranolol             18    612</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">12</span> sotalol                 19    181</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> pindolol                 2     35</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">11</span> propranolol             18    620</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">12</span> sotalol                 15    172</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">13</span> timolol                  3     11</span></span></code></pre></div>
 </div>
 </div>
@@ -536,7 +552,7 @@ can combine ingredient resolution, product expansion, route filtering,
 and NDC mapping in a single call.</p>
 <p>Using <code>return = "both"</code> is particularly useful here
 because the product table and the NDC table have different grains.</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bb_oral</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/search_drug.html">search_drug</a></span><span class="op">(</span></span>
 <span>  <span class="va">beta_blocker_names</span>,</span>
 <span>  return <span class="op">=</span> <span class="st">"both"</span>,</span>
@@ -549,10 +565,10 @@ because the product table and the NDC table have different grains.</p>
 <span><span class="va">bb_oral</span><span class="op">$</span><span class="va">products</span></span>
 <span><span class="va">bb_oral</span><span class="op">$</span><span class="va">ndcs</span></span></code></pre></div>
 <p>The result is a list with separate product and NDC tables:</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">bb_oral</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "products" "ndcs"</span></span></code></pre></div>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bb_oral</span><span class="op">$</span><span class="va">products</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="va">ingredient_rxcui</span>, <span class="va">tty</span>, <span class="va">name</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fl">20</span><span class="op">)</span></span>
@@ -580,7 +596,7 @@ because the product table and the NDC table have different grains.</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">19</span> 1202             197383        atenolol … SCD               2 ORAL  Oral Tab…</span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">20</span> 1202             393275        atenolol … SCD               2 ORAL  Extended…</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 1 more variable: dose_form_group &lt;chr&gt;</span></span></span></code></pre></div>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bb_oral</span><span class="op">$</span><span class="va">ndcs</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="va">ingredient_rxcui</span>, <span class="va">product_rxcui</span>, <span class="va">ndc11</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fl">20</span><span class="op">)</span></span>
@@ -602,11 +618,11 @@ because the product table and the NDC table have different grains.</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">13</span> 1202             150750        52427042990 ACTIVE    </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">14</span> 1202             152414        24979024507 ACTIVE    </span></span>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">15</span> 1202             152414        52427043090 ACTIVE    </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">16</span> 1202             152414        52959028030 ACTIVE    </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">17</span> 1202             152414        55289025430 ACTIVE    </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">18</span> 1202             197379        00093075301 ACTIVE    </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">19</span> 1202             197379        00093075305 ACTIVE    </span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">20</span> 1202             197379        00378075701 ACTIVE</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">16</span> 1202             152414        55289025430 ACTIVE    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">17</span> 1202             197379        00093075301 ACTIVE    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">18</span> 1202             197379        00093075305 ACTIVE    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">19</span> 1202             197379        00378075701 ACTIVE    </span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">20</span> 1202             197379        00378075710 ACTIVE</span></span></code></pre></div>
 <p>The shortcut is useful when the standard workflow matches the study
 definition. The explicit approach remains preferable when users need to
 inspect route heterogeneity before filtering, modify the product set, or
@@ -624,7 +640,7 @@ definition. Several common modifications are possible.</p>
 the unfiltered product universe first,
 <code><a href="../reference/products_for_ingredients.html">products_for_ingredients()</a></code> can apply the route restriction
 directly:</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bb_oral_products_direct</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/products_for_ingredients.html">products_for_ingredients</a></span><span class="op">(</span></span>
 <span>  <span class="va">bb_ingredients</span><span class="op">$</span><span class="va">ingredient_rxcui</span>,</span>
 <span>  ttys <span class="op">=</span> <span class="fu"><a href="../reference/product_ttys.html">product_ttys</a></span><span class="op">(</span><span class="st">"default"</span><span class="op">)</span>,</span>
@@ -641,7 +657,7 @@ compact workflow.</p>
 <p>If the study should include beta-blocker single drug entities (i.e.,
 not combination products) only, set
 <code>include_combos = FALSE</code>:</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bb_oral_single_products</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/products_for_ingredients.html">products_for_ingredients</a></span><span class="op">(</span></span>
 <span>  <span class="va">bb_ingredients</span><span class="op">$</span><span class="va">ingredient_rxcui</span>,</span>
 <span>  ttys <span class="op">=</span> <span class="fu"><a href="../reference/product_ttys.html">product_ttys</a></span><span class="op">(</span><span class="st">"default"</span><span class="op">)</span>,</span>
@@ -655,10 +671,15 @@ and apply study-specific exclusions after product expansion.</p>
 <div class="section level3">
 <h3 id="include-historical-rxnorm-concepts-and-ndc-associations">Include historical RxNorm concepts and NDC associations<a class="anchor" aria-label="anchor" href="#include-historical-rxnorm-concepts-and-ndc-associations"></a>
 </h3>
-<p>For older study periods, users may need concepts that are no longer
+<p>When developing a medication definition for a retrospective study,
+users may need to include drug products and NDCs that are no longer
 active in the current RxNorm release.</p>
-<p>Historical RxNorm product concepts can be included with:</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<p>There are two related but distinct considerations: whether to include
+historical RxNorm product concepts and whether to include historical NDC
+associations for those products.</p>
+<p>To include historical RxNorm product concepts, use
+<code>concept_status = "active_and_historical"</code>:</p>
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bb_products_historical</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/products_for_ingredients.html">products_for_ingredients</a></span><span class="op">(</span></span>
 <span>  <span class="va">bb_ingredients</span><span class="op">$</span><span class="va">ingredient_rxcui</span>,</span>
 <span>  ttys <span class="op">=</span> <span class="fu"><a href="../reference/product_ttys.html">product_ttys</a></span><span class="op">(</span><span class="st">"default"</span><span class="op">)</span>,</span>
@@ -668,36 +689,92 @@ active in the current RxNorm release.</p>
 <span></span>
 <span><span class="va">bb_oral_products_historical</span> <span class="op">&lt;-</span> <span class="va">bb_products_historical</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="../reference/filter_products_by_route.html">filter_products_by_route</a></span><span class="op">(</span>route <span class="op">=</span> <span class="st">"ORAL"</span><span class="op">)</span></span></code></pre></div>
+<p>Note that we apply the same route restriction to the historical
+product list as we did to the active product list. Including historical
+concepts should not change the intended clinical definition of the
+exposure.</p>
 <p><code><a href="../reference/filter_products_by_route.html">filter_products_by_route()</a></code> can use historical RxCUI
 metadata as a fallback when the product table contains non-active
 concepts. Even so, historical route assignments deserve careful review
 because clinical attribute information may be less complete for older
 concepts.</p>
-<p>Historical NDC associations are a separate choice. Retrieve them with
-the <code>history</code> argument in
+<p>To retrieve historical NDC associations for the selected oral
+products, use the <code>history</code> argument in
 <code><a href="../reference/map_rxcui_to_ndc.html">map_rxcui_to_ndc()</a></code>:</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">bb_oral_ndcs_historical</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/map_rxcui_to_ndc.html">map_rxcui_to_ndc</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">bb_oral_products_historical</span><span class="op">$</span><span class="va">product_rxcui</span><span class="op">)</span>,</span>
-<span>  history <span class="op">=</span> <span class="st">"all"</span></span>
+<span>  history <span class="op">=</span> <span class="st">"all"</span>,</span>
+<span>  status_method <span class="op">=</span> <span class="st">"auto"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p>The distinction is important:</p>
+<p>Setting <code>history = "all"</code> retrieves both direct and
+indirect historical NDC associations, including associations with NDCs
+that are no longer active in RxNorm. The returned data also include
+information about when each NDC was associated with a particular RxNorm
+concept.</p>
+<p>Historical NDC mapping may return a large number of NDCs,
+particularly for a medication class such as beta-blockers that includes
+many older generic drugs. Retrieving the current status of each NDC
+individually can be time-consuming, so here we use
+<code>status_method = "auto"</code> to allow <code>rxref</code> to
+select an appropriate status retrieval strategy.</p>
+<p>However, in many retrospective studies, whether an NDC is currently
+active or obsolete may not be relevant to the medication definition. If
+this information is not needed, we can skip current status retrieval
+altogether:</p>
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">bb_oral_ndcs_historical_no_status</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/map_rxcui_to_ndc.html">map_rxcui_to_ndc</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">bb_oral_products_historical</span><span class="op">$</span><span class="va">product_rxcui</span><span class="op">)</span>,</span>
+<span>  history <span class="op">=</span> <span class="st">"all"</span>,</span>
+<span>  status_method <span class="op">=</span> <span class="st">"none"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>This retrieves the historical NDC associations without determining
+the current status of each NDC. The <code>ndc_status</code> column will
+contain missing values (<code>NA</code>), but the historical association
+dates will still be returned.</p>
+<p>The distinction between these arguments is important:</p>
 <ul>
 <li>
-<code>concept_status</code> determines whether product expansion
-includes historical RxNorm concepts;</li>
+<code>concept_status</code> determines whether the product search
+includes historical RxNorm concepts.</li>
 <li>
-<code>history</code> determines whether RxCUI-to-NDC mapping uses
-current or historical NDC associations; and</li>
+<code>history</code> determines whether RxCUI-to-NDC mapping
+includes historical NDC associations.</li>
 <li>
-<code>status</code> filters NDCs after those associations have been
-retrieved.</li>
+<code>status_method</code> determines how (or whether) the current
+status of each NDC is obtained.</li>
+<li>
+<code>status</code> optionally filters the retrieved NDCs based on
+their current status.</li>
 </ul>
+<p>For example, if we specifically wanted to identify NDCs for oral
+beta-blocker products that are currently obsolete, we could use:</p>
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">bb_oral_ndcs_obsolete</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/map_rxcui_to_ndc.html">map_rxcui_to_ndc</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">bb_oral_products_historical</span><span class="op">$</span><span class="va">product_rxcui</span><span class="op">)</span>,</span>
+<span>  history <span class="op">=</span> <span class="st">"all"</span>,</span>
+<span>  status_method <span class="op">=</span> <span class="st">"auto"</span>,</span>
+<span>  status <span class="op">=</span> <span class="st">"OBSOLETE"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>Note that filtering on current NDC status requires status information
+to be retrieved. Therefore, <code>status_method = "none"</code> cannot
+be combined with a <code>status</code> filter.</p>
+<p>Importantly, the current status of an NDC does not necessarily
+reflect its status during a historical study period. An NDC for an oral
+beta-blocker that is currently obsolete may still appear in pharmacy
+claims from an earlier period. For retrospective research, users should
+consider the historical association dates and the intended exposure
+definition rather than relying solely on current NDC status.</p>
+<p>For additional background, see the NLM documentation on <a href="https://lhncbc.nlm.nih.gov/RxNav/APIs/api-RxNorm.getAllHistoricalNDCs.html" class="external-link">historical
+NDC associations</a> and <a href="https://lhncbc.nlm.nih.gov/RxNav/APIs/api-RxNorm.getNDCStatus.html" class="external-link">NDC
+status classifications</a>.</p>
 <p><code><a href="../reference/search_drug.html">search_drug()</a></code> is convenient for current route-specific
-medication lists, but it does not currently expose the NDC
+medication lists and also supports the <code>status_method</code>
+argument. However, it does not currently expose the NDC
 <code>history</code> argument. For studies requiring historical NDC
 associations, use the explicit <code><a href="../reference/products_for_ingredients.html">products_for_ingredients()</a></code>
-plus <code><a href="../reference/map_rxcui_to_ndc.html">map_rxcui_to_ndc()</a></code> workflow.</p>
+plus <code><a href="../reference/map_rxcui_to_ndc.html">map_rxcui_to_ndc()</a></code> workflow, with appropriate route
+filtering before NDC mapping.</p>
 </div>
 </div>
 <div class="section level2">
@@ -719,10 +796,27 @@ and</li>
 <li>whether the study period requires historical RxNorm concepts or NDC
 associations.</li>
 </ul>
-<p>For reproducible research, save the final product and NDC tables used
-in the analysis rather than rebuilding them each time. It is also useful
-to record the <code>rxref</code> version and the date on which the
-medication definition was generated.</p>
+<p>For reproducible research, retain the final product and NDC tables
+used in the analysis rather than rebuilding them each time. If you ran
+the live workflow above, check the reported source versions before
+saving the results together with the provenance captured at the
+start:</p>
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/rxref_check_version.html">rxref_check_version</a></span><span class="op">(</span><span class="va">provenance</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>    ingredients <span class="op">=</span> <span class="va">bb_ingredients</span>,</span>
+<span>    products <span class="op">=</span> <span class="va">bb_oral_products</span>,</span>
+<span>    ndcs <span class="op">=</span> <span class="va">bb_oral_ndcs</span>,</span>
+<span>    provenance <span class="op">=</span> <span class="va">provenance</span></span>
+<span>  <span class="op">)</span>,</span>
+<span>  <span class="st">"oral-beta-blocker-definition.rds"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>If using the historical or other adapted workflow, save the
+corresponding final tables instead. Version checks detect observed
+changes, but do not freeze the remote API. The bundled results already
+have their own captured provenance and should not be assigned newly
+queried metadata.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

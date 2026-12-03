@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="index.html">rxref</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -122,6 +122,7 @@
 <span><span class="co"># Resulting table </span></span>
 <span><span class="va">lisinopril_products</span> <span class="op">|&gt;</span> </span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>name <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"`"</span>, <span class="va">name</span>, <span class="st">"`"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span> </span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <colgroup>
@@ -209,90 +210,6 @@
 <td align="left">SBD</td>
 <td align="right">2</td>
 </tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">823982</td>
-<td align="left"><code>hydrochlorothiazide 12.5 MG / lisinopril 20 MG Oral Tablet [Zestoretic]</code></td>
-<td align="left">SBD</td>
-<td align="right">2</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">823986</td>
-<td align="left"><code>hydrochlorothiazide 12.5 MG / lisinopril 10 MG Oral Tablet [Zestoretic]</code></td>
-<td align="left">SBD</td>
-<td align="right">2</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">1806884</td>
-<td align="left"><code>lisinopril 1 MG/ML Oral Solution</code></td>
-<td align="left">SCD</td>
-<td align="right">1</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">197884</td>
-<td align="left"><code>lisinopril 40 MG Oral Tablet</code></td>
-<td align="left">SCD</td>
-<td align="right">1</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">197885</td>
-<td align="left"><code>hydrochlorothiazide 12.5 MG / lisinopril 10 MG Oral Tablet</code></td>
-<td align="left">SCD</td>
-<td align="right">2</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">197886</td>
-<td align="left"><code>hydrochlorothiazide 12.5 MG / lisinopril 20 MG Oral Tablet</code></td>
-<td align="left">SCD</td>
-<td align="right">2</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">197887</td>
-<td align="left"><code>hydrochlorothiazide 25 MG / lisinopril 20 MG Oral Tablet</code></td>
-<td align="left">SCD</td>
-<td align="right">2</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">205326</td>
-<td align="left"><code>lisinopril 30 MG Oral Tablet</code></td>
-<td align="left">SCD</td>
-<td align="right">1</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">311353</td>
-<td align="left"><code>lisinopril 2.5 MG Oral Tablet</code></td>
-<td align="left">SCD</td>
-<td align="right">1</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">311354</td>
-<td align="left"><code>lisinopril 5 MG Oral Tablet</code></td>
-<td align="left">SCD</td>
-<td align="right">1</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">314076</td>
-<td align="left"><code>lisinopril 10 MG Oral Tablet</code></td>
-<td align="left">SCD</td>
-<td align="right">1</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">314077</td>
-<td align="left"><code>lisinopril 20 MG Oral Tablet</code></td>
-<td align="left">SCD</td>
-<td align="right">1</td>
-</tr>
 </tbody>
 </table>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
@@ -318,7 +235,9 @@
 <span>  <span class="st">"29046"</span>,</span>
 <span>  ttys <span class="op">=</span> <span class="fu"><a href="reference/product_ttys.html">product_ttys</a></span><span class="op">(</span><span class="st">"extended_product"</span><span class="op">)</span>,</span>
 <span>  concept_status <span class="op">=</span> <span class="st">"active"</span></span>
-<span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fl">10</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
 <colgroup>
 <col width="20%">
@@ -403,230 +322,6 @@
 <td align="left">104376</td>
 <td align="left">lisinopril 5 MG Oral Tablet [Zestril]</td>
 <td align="left">SBD</td>
-<td align="right">1</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">104377</td>
-<td align="left">lisinopril 10 MG Oral Tablet [Zestril]</td>
-<td align="left">SBD</td>
-<td align="right">1</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">104378</td>
-<td align="left">lisinopril 20 MG Oral Tablet [Zestril]</td>
-<td align="left">SBD</td>
-<td align="right">1</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">1806890</td>
-<td align="left">lisinopril 1 MG/ML Oral Solution [Qbrelis]</td>
-<td align="left">SBD</td>
-<td align="right">1</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">206765</td>
-<td align="left">lisinopril 10 MG Oral Tablet [Prinivil]</td>
-<td align="left">SBD</td>
-<td align="right">1</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">206766</td>
-<td align="left">lisinopril 20 MG Oral Tablet [Prinivil]</td>
-<td align="left">SBD</td>
-<td align="right">1</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">206771</td>
-<td align="left">lisinopril 40 MG Oral Tablet [Zestril]</td>
-<td align="left">SBD</td>
-<td align="right">1</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">213482</td>
-<td align="left">lisinopril 30 MG Oral Tablet [Zestril]</td>
-<td align="left">SBD</td>
-<td align="right">1</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">823971</td>
-<td align="left">hydrochlorothiazide 25 MG / lisinopril 20 MG Oral Tablet [Zestoretic]</td>
-<td align="left">SBD</td>
-<td align="right">2</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">823982</td>
-<td align="left">hydrochlorothiazide 12.5 MG / lisinopril 20 MG Oral Tablet [Zestoretic]</td>
-<td align="left">SBD</td>
-<td align="right">2</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">823986</td>
-<td align="left">hydrochlorothiazide 12.5 MG / lisinopril 10 MG Oral Tablet [Zestoretic]</td>
-<td align="left">SBD</td>
-<td align="right">2</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">1806887</td>
-<td align="left">lisinopril Oral Solution [Qbrelis]</td>
-<td align="left">SBDF</td>
-<td align="right">1</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">368248</td>
-<td align="left">lisinopril Oral Tablet [Zestril]</td>
-<td align="left">SBDF</td>
-<td align="right">1</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">368865</td>
-<td align="left">lisinopril Oral Tablet [Prinivil]</td>
-<td align="left">SBDF</td>
-<td align="right">1</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">823970</td>
-<td align="left">hydrochlorothiazide / lisinopril Oral Tablet [Zestoretic]</td>
-<td align="left">SBDF</td>
-<td align="right">2</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">1178275</td>
-<td align="left">Prinivil Oral Product</td>
-<td align="left">SBDG</td>
-<td align="right">1</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">1178276</td>
-<td align="left">Prinivil Pill</td>
-<td align="left">SBDG</td>
-<td align="right">1</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">1187277</td>
-<td align="left">Zestoretic Oral Product</td>
-<td align="left">SBDG</td>
-<td align="right">2</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">1187278</td>
-<td align="left">Zestoretic Pill</td>
-<td align="left">SBDG</td>
-<td align="right">2</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">1187283</td>
-<td align="left">Zestril Oral Product</td>
-<td align="left">SBDG</td>
-<td align="right">1</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">1187284</td>
-<td align="left">Zestril Pill</td>
-<td align="left">SBDG</td>
-<td align="right">1</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">1806888</td>
-<td align="left">Qbrelis Oral Liquid Product</td>
-<td align="left">SBDG</td>
-<td align="right">1</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">1806889</td>
-<td align="left">Qbrelis Oral Product</td>
-<td align="left">SBDG</td>
-<td align="right">1</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">1806884</td>
-<td align="left">lisinopril 1 MG/ML Oral Solution</td>
-<td align="left">SCD</td>
-<td align="right">1</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">197884</td>
-<td align="left">lisinopril 40 MG Oral Tablet</td>
-<td align="left">SCD</td>
-<td align="right">1</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">197885</td>
-<td align="left">hydrochlorothiazide 12.5 MG / lisinopril 10 MG Oral Tablet</td>
-<td align="left">SCD</td>
-<td align="right">2</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">197886</td>
-<td align="left">hydrochlorothiazide 12.5 MG / lisinopril 20 MG Oral Tablet</td>
-<td align="left">SCD</td>
-<td align="right">2</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">197887</td>
-<td align="left">hydrochlorothiazide 25 MG / lisinopril 20 MG Oral Tablet</td>
-<td align="left">SCD</td>
-<td align="right">2</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">205326</td>
-<td align="left">lisinopril 30 MG Oral Tablet</td>
-<td align="left">SCD</td>
-<td align="right">1</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">311353</td>
-<td align="left">lisinopril 2.5 MG Oral Tablet</td>
-<td align="left">SCD</td>
-<td align="right">1</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">311354</td>
-<td align="left">lisinopril 5 MG Oral Tablet</td>
-<td align="left">SCD</td>
-<td align="right">1</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">314076</td>
-<td align="left">lisinopril 10 MG Oral Tablet</td>
-<td align="left">SCD</td>
-<td align="right">1</td>
-</tr>
-<tr>
-<td align="left">29046</td>
-<td align="left">314077</td>
-<td align="left">lisinopril 20 MG Oral Tablet</td>
-<td align="left">SCD</td>
 <td align="right">1</td>
 </tr>
 </tbody>
@@ -785,7 +480,7 @@
 <code class="sourceCode R"><span><span class="va">ndcs</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/map_rxcui_to_ndc.html">map_rxcui_to_ndc</a></span><span class="op">(</span><span class="st">"314077"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">ndcs</span></span>
-<span><span class="co">#&gt; # A tibble: 249 × 3</span></span>
+<span><span class="co">#&gt; # A tibble: 251 × 3</span></span>
 <span><span class="co">#&gt;    rxcui  ndc11       ndc_status</span></span>
 <span><span class="co">#&gt;    &lt;chr&gt;  &lt;chr&gt;       &lt;chr&gt;     </span></span>
 <span><span class="co">#&gt;  1 314077 00143971301 ACTIVE    </span></span>
@@ -798,11 +493,11 @@
 <span><span class="co">#&gt;  8 314077 00591040810 ACTIVE    </span></span>
 <span><span class="co">#&gt;  9 314077 00615825505 ACTIVE    </span></span>
 <span><span class="co">#&gt; 10 314077 00615825530 ACTIVE    </span></span>
-<span><span class="co">#&gt; # ℹ 239 more rows</span></span></code></pre></div>
+<span><span class="co">#&gt; # ℹ 241 more rows</span></span></code></pre></div>
 <p>The direction-agnostic <code><a href="reference/map_to.html">map_to()</a></code> function can be used when you want to map between identifier types with one interface:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/map_to.html">map_to</a></span><span class="op">(</span><span class="st">"314077"</span>, to <span class="op">=</span> <span class="st">"ndc"</span><span class="op">)</span> </span>
-<span><span class="co">#&gt; # A tibble: 249 × 3</span></span>
+<span><span class="co">#&gt; # A tibble: 251 × 3</span></span>
 <span><span class="co">#&gt;    rxcui  ndc11       ndc_status</span></span>
 <span><span class="co">#&gt;    &lt;chr&gt;  &lt;chr&gt;       &lt;chr&gt;     </span></span>
 <span><span class="co">#&gt;  1 314077 00143971301 ACTIVE    </span></span>
@@ -815,13 +510,162 @@
 <span><span class="co">#&gt;  8 314077 00591040810 ACTIVE    </span></span>
 <span><span class="co">#&gt;  9 314077 00615825505 ACTIVE    </span></span>
 <span><span class="co">#&gt; 10 314077 00615825530 ACTIVE    </span></span>
-<span><span class="co">#&gt; # ℹ 239 more rows</span></span></code></pre></div>
+<span><span class="co">#&gt; # ℹ 241 more rows</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="understanding-active-and-historical-ndcs">Understanding active and historical NDCs<a class="anchor" aria-label="anchor" href="#understanding-active-and-historical-ndcs"></a>
+</h3>
+<p>The NDCs associated with a particular drug product can change over time. For example, new manufacturers may begin marketing a generic drug, existing manufacturers may discontinue a product, or packaging configurations may change. Consequently, a single RxCUI may be associated with many different NDCs over the course of its history.</p>
+<p>RxNorm distinguishes between several NDC statuses, the most relevant of which for many research applications are:</p>
+<ul>
+<li>
+<strong>ACTIVE:</strong> An NDC currently recognized as active by RxNorm and associated with an active RxNorm concept.</li>
+<li>
+<strong>OBSOLETE:</strong> An NDC previously recognized by RxNorm but no longer recognized as active in the current release.</li>
+</ul>
+<p>RxNorm also defines ALIEN and UNKNOWN statuses. See the <a href="https://lhncbc.nlm.nih.gov/RxNav/APIs/api-RxNorm.getNDCStatus.html" class="external-link">NLM documentation on NDC status</a> for more information about these classifications.</p>
+<p>When developing a medication definition for a retrospective study, restricting the definition to currently active NDCs may exclude codes that were relevant during the study period. For example, an NDC that was used in 2018 may no longer be active in the current RxNorm release but may still appear in historical pharmacy claims.</p>
+<p>The <code>history</code> argument in <code><a href="reference/map_rxcui_to_ndc.html">map_rxcui_to_ndc()</a></code> controls which NDC associations are retrieved:</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr>
+<th><code>history</code></th>
+<th>NDC associations retrieved</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>
+<code>"active"</code> (default)</td>
+<td>Currently active NDCs associated with the input RxCUI.</td>
+</tr>
+<tr>
+<td><code>"direct"</code></td>
+<td>NDCs ever directly associated with the input RxCUI.</td>
+</tr>
+<tr>
+<td><code>"all"</code></td>
+<td>All direct historical associations, plus indirect associations through concepts that have been remapped to the input RxCUI.</td>
+</tr>
+</tbody>
+</table>
+<p>Historical mapping also returns information about when an NDC was associated with a particular RxNorm concept.</p>
+<p>For additional background, see the NLM documentation on <a href="https://lhncbc.nlm.nih.gov/RxNav/APIs/api-RxNorm.getNDCs.html" class="external-link">current NDC associations</a> and <a href="https://lhncbc.nlm.nih.gov/RxNav/APIs/api-RxNorm.getAllHistoricalNDCs.html" class="external-link">historical NDC associations</a>.</p>
+</div>
+<div class="section level3">
+<h3 id="choosing-an-ndc-status-retrieval-method">Choosing an NDC status retrieval method<a class="anchor" aria-label="anchor" href="#choosing-an-ndc-status-retrieval-method"></a>
+</h3>
+<p>Identifying the NDCs associated with a drug product and determining the current status of those NDCs are two related but distinct tasks.</p>
+<p>For current medication lists (<code>history = "active"</code>), RxNorm already identifies the returned NDCs as active. By default, <code>rxref</code> uses this information directly rather than making an additional API request for each NDC.</p>
+<p>For historical medication lists, however, the returned NDCs may include both active and obsolete codes. Determining the current status of each NDC can require substantial additional API traffic, particularly when constructing large medication lists.</p>
+<p>Beginning with version 0.6.0, <code>rxref</code> provides several strategies for obtaining this status information through the <code>status_method</code> argument:</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr>
+<th><code>status_method</code></th>
+<th>Description</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>
+<code>NULL</code> (default)</td>
+<td>Uses the status information already available for active-only mapping. For historical mapping, checks each NDC individually.</td>
+</tr>
+<tr>
+<td><code>"individual"</code></td>
+<td>Checks the current status of each NDC individually.</td>
+</tr>
+<tr>
+<td><code>"bulk"</code></td>
+<td>Retrieves large lists of active and obsolete NDCs from RxNorm and matches the requested NDCs against those lists, checking unmatched NDCs individually. Particularly useful for large medication lists.</td>
+</tr>
+<tr>
+<td><code>"auto"</code></td>
+<td>Automatically selects a retrieval strategy based on the requested history, the number of NDCs, and previously retrieved status information.</td>
+</tr>
+<tr>
+<td><code>"none"</code></td>
+<td>Skips current NDC status retrieval entirely. The <code>ndc_status</code> column contains missing values (<code>NA</code>).</td>
+</tr>
+</tbody>
+</table>
+<p>For users constructing current medication lists, the default behavior will generally be sufficient.</p>
+<p>For larger historical medication lists, we recommend considering <code>status_method = "auto"</code> or <code>status_method = "bulk"</code> to reduce the number of API requests and improve performance.</p>
+<p>For example:</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">ndcs_historical</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/map_rxcui_to_ndc.html">map_rxcui_to_ndc</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">lisinopril_products</span><span class="op">$</span><span class="va">product_rxcui</span><span class="op">)</span>,</span>
+<span>  history <span class="op">=</span> <span class="st">"all"</span>,</span>
+<span>  status_method <span class="op">=</span> <span class="st">"auto"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>Bulk retrieval works by downloading lists of NDCs with a particular status, rather than requesting the status of each NDC separately. See the <a href="https://lhncbc.nlm.nih.gov/RxNav/APIs/api-RxNorm.getAllNDCsByStatus.html" class="external-link">NLM documentation on bulk NDC status retrieval</a> for more information.</p>
+<p>These lists can be stored and reused by <code>rxref</code> during subsequent queries, further reducing API requests. See the <a href="#api-use-and-caching">API use and caching</a> section below for more information about how <code>rxref</code> stores and reuses API responses.</p>
+<p>In some research applications, the current status of an NDC may not be relevant at all. In these situations, users can skip status retrieval:</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">ndcs_historical</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/map_rxcui_to_ndc.html">map_rxcui_to_ndc</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">lisinopril_products</span><span class="op">$</span><span class="va">product_rxcui</span><span class="op">)</span>,</span>
+<span>  history <span class="op">=</span> <span class="st">"all"</span>,</span>
+<span>  status_method <span class="op">=</span> <span class="st">"none"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>Skipping status retrieval does not change which NDC associations or historical association dates are retrieved. However, users cannot filter by current NDC status when using this option.</p>
+<p><strong>An important distinction for retrospective research:</strong> The current status of an NDC does not necessarily reflect its status during a historical study period. Users should consider the historical association dates and the intended exposure definition when constructing medication lists for older datasets.</p>
+<p>The <code><a href="reference/search_drug.html">search_drug()</a></code> convenience function also supports the <code>status_method</code> argument, but retrieves only currently active NDC associations. For historical NDC mapping, use the explicit <code><a href="reference/map_rxcui_to_ndc.html">map_rxcui_to_ndc()</a></code> workflow.</p>
+</div>
+<div class="section level3">
+<h3 id="example-performance-benchmarks">Example performance benchmarks<a class="anchor" aria-label="anchor" href="#example-performance-benchmarks"></a>
+</h3>
+<p>The improvements introduced in version 0.6.0 can substantially reduce the time required to construct medication lists, particularly when mapping large numbers of RxCUIs to NDCs.</p>
+<p>The following examples compare execution times using identical inputs and equivalent outputs. Each measurement was obtained without reusing previously stored API responses (a “cold cache”).</p>
+<p>These are illustrative, single-run benchmarks rather than guaranteed execution times.</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="18%">
+<col width="18%">
+<col width="11%">
+</colgroup>
+<thead><tr>
+<th>Workflow</th>
+<th align="right">Reference (s)</th>
+<th align="right">Optimized (s)</th>
+<th align="right">Speedup</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Active mapping, 10 RxCUIs</td>
+<td align="right">5.97</td>
+<td align="right">1.95</td>
+<td align="right">3.1x</td>
+</tr>
+<tr>
+<td>Historical mapping, 10 RxCUIs (bulk)</td>
+<td align="right">62.7</td>
+<td align="right">7.31</td>
+<td align="right">8.6x</td>
+</tr>
+<tr>
+<td>Oral lisinopril product and NDC search</td>
+<td align="right">336.36</td>
+<td align="right">25.33</td>
+<td align="right">13.3x</td>
+</tr>
+</tbody>
+</table>
+<p>A larger historical mapping workload of 153 product RxCUIs returned 12,353 distinct nonmissing NDCs in 46.7 seconds using bulk status retrieval. Repeating the same query with previously stored API responses (a “warm cache”) took 7.45 seconds.</p>
+<p>All nonmissing NDCs received a status classification, although individual verification was not performed for the full workload.</p>
+<p>Actual execution times will depend on the number of drug concepts and NDCs being queried, network conditions, API response times, and whether previously retrieved information can be reused.</p>
+<p>The developer benchmark script is available in <code>data-raw/benchmark_ndc_mapping.R</code> in the GitHub repository.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="drug-class-relationships">Drug class relationships<a class="anchor" aria-label="anchor" href="#drug-class-relationships"></a>
 </h2>
 <p><code>rxref</code> includes selected helpers for querying RxClass relationships, including ATC, EPC, and MED-RT classes.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/get_atc.html">get_atc</a></span><span class="op">(</span><span class="st">"29046"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; # A tibble: 1 × 10</span></span>
 <span><span class="co">#&gt;   input rxcui drug_name  drug_tty class_id class_name class_type class_url rela </span></span>
@@ -856,7 +700,7 @@
 <h2 id="api-use-and-caching">API use and caching<a class="anchor" aria-label="anchor" href="#api-use-and-caching"></a>
 </h2>
 <p><code>rxref</code> queries public RxNorm and RxClass APIs. The package includes configurable rate-delay and caching behavior to reduce repeated API requests and to support longer medication-definition workflows. Note that RxNorm indicates a rate of <a href="https://lhncbc.nlm.nih.gov/RxNav/TermsofService.html" class="external-link">no more than 20 API requests per second per IP</a>.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/rxref_conf.html">rxref_conf</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="co">#&gt; $base_url</span></span>
 <span><span class="co">#&gt; [1] "https://rxnav.nlm.nih.gov/REST"</span></span>
@@ -876,6 +720,11 @@
 <span><span class="co">#&gt;     prune()</span></span>
 <span><span class="co">#&gt;     size()</span></span>
 <span><span class="co">#&gt;     info()</span></span>
+<span><span class="co">#&gt; $rxclass_base_url</span></span>
+<span><span class="co">#&gt; [1] "https://rxnav.nlm.nih.gov/REST/rxclass"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $version_check_interval</span></span>
+<span><span class="co">#&gt; [1] 900</span></span>
 <span><span class="fu"><a href="reference/rxref_conf.html">rxref_conf</a></span><span class="op">(</span>rate_delay <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span>
 <span><span class="co">#&gt; $base_url</span></span>
 <span><span class="co">#&gt; [1] "https://rxnav.nlm.nih.gov/REST"</span></span>
@@ -894,12 +743,38 @@
 <span><span class="co">#&gt;     reset()</span></span>
 <span><span class="co">#&gt;     prune()</span></span>
 <span><span class="co">#&gt;     size()</span></span>
-<span><span class="co">#&gt;     info()</span></span></code></pre></div>
+<span><span class="co">#&gt;     info()</span></span>
+<span><span class="co">#&gt; $rxclass_base_url</span></span>
+<span><span class="co">#&gt; [1] "https://rxnav.nlm.nih.gov/REST/rxclass"</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $version_check_interval</span></span>
+<span><span class="co">#&gt; [1] 900</span></span></code></pre></div>
+<p>The default in-memory response cache is version-aware: cache keys incorporate reported release identifiers and server URLs where supported. Version metadata is refreshed every 15 minutes by default; explicit provenance checks always refresh it. RxClass requests without identifiable cache versions are not reused from the response cache. Bulk lists share the configured cache and may use substantial memory. Use the cache management helpers to inspect, clear or persist responses:</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/rxref_cache.html">rxref_cache_info</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/rxref_cache.html">rxref_cache_use_disk</a></span><span class="op">(</span><span class="op">)</span>  <span class="co"># Optional: retain eligible responses across sessions</span></span>
+<span><span class="fu"><a href="reference/rxref_cache.html">rxref_cache_clear</a></span><span class="op">(</span><span class="op">)</span>     <span class="co"># Clear the currently configured cache, when needed</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="reproducibility-and-data-provenance">Reproducibility and data provenance<a class="anchor" aria-label="anchor" href="#reproducibility-and-data-provenance"></a>
+</h2>
+<p>RxNorm concepts and NDC mappings can change over time. Capture provenance before querying the API, check the observed versions before saving, and retain both the provenance and the medication-definition tables.</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">provenance</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/rxref_provenance.html">rxref_provenance</a></span><span class="op">(</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">ndcs</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/map_rxcui_to_ndc.html">map_rxcui_to_ndc</a></span><span class="op">(</span></span>
+<span>  <span class="st">"314077"</span>,</span>
+<span>  history <span class="op">=</span> <span class="st">"all"</span>,</span>
+<span>  status_method <span class="op">=</span> <span class="st">"auto"</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="reference/rxref_check_version.html">rxref_check_version</a></span><span class="op">(</span><span class="va">provenance</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>ndcs <span class="op">=</span> <span class="va">ndcs</span>, provenance <span class="op">=</span> <span class="va">provenance</span><span class="op">)</span>, <span class="st">"medication-list.rds"</span><span class="op">)</span></span></code></pre></div>
+<p>Use <code><a href="reference/rxnorm_version.html">rxnorm_version()</a></code> and <code><a href="reference/rxclass_version.html">rxclass_version()</a></code> to inspect reported versions independently. For a class-based workflow, pass all relevant RxClass sources (e.g., <code>rela_sources = c("ATC", "MEDRT")</code>) to <code><a href="reference/rxref_provenance.html">rxref_provenance()</a></code>. Sources without a comparable version identifier cannot be verified. A successful check is not a guarantee of a frozen API release or reproducible future queries; retain the actual study inputs, settings and outputs.</p>
 </div>
 <div class="section level2">
 <h2 id="notes">Notes<a class="anchor" aria-label="anchor" href="#notes"></a>
 </h2>
-<p>RxNorm concepts and NDC mappings can change over time. For reproducible research, consider recording the date of API access and retaining intermediate drug-definition outputs used in analyses.</p>
 <p><code>rxref</code> is intended to support research workflows and medication-definition development. Users should review outputs carefully before using them in any high-stakes regulatory, clinical, or production settings.</p>
 </div>
 <div class="section level2">

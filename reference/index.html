@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rxref</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.5.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -335,7 +335,7 @@
       </dl></div><div class="section level2">
       <h2 id="rxclass-metadata">RxClass metadata<a class="anchor" aria-label="anchor" href="#rxclass-metadata"></a></h2>
 
-      <div class="section-desc"><p>Inspect available RxClass relationship sources, relationship names, and source-relationship combinations.</p></div>
+      <div class="section-desc"><p>Inspect available RxClass relationship sources, relationship names, and source-relationship combinations. For source-specific data release information, see rxclass_version() under Data versions and reproducibility.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -363,9 +363,46 @@
         </dt>
         <dd>Summarize RxClass relationship types for drugs</dd>
       </dl></div><div class="section level2">
+      <h2 id="data-versions-and-reproducibility">Data versions and reproducibility<a class="anchor" aria-label="anchor" href="#data-versions-and-reproducibility"></a></h2>
+
+      <div class="section-desc"><p>Inspect reported RxNorm and RxClass release identifiers, capture medication-definition provenance, and check for observed version changes.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="rxnorm_version.html">rxnorm_version()</a></code>
+
+        </dt>
+        <dd>Get the current RxNorm release and API versions</dd>
+
+        <dt>
+
+          <code><a href="rxclass_version.html">rxclass_version()</a></code>
+
+        </dt>
+        <dd>Get RxClass relationship-source versions</dd>
+
+        <dt>
+
+          <code><a href="rxref_provenance.html">rxref_provenance()</a></code>
+
+        </dt>
+        <dd>Capture rxref data-source provenance</dd>
+
+        <dt>
+
+          <code><a href="rxref_check_version.html">rxref_check_version()</a></code>
+
+        </dt>
+        <dd>Check whether observed API versions match captured provenance</dd>
+      </dl></div><div class="section level2">
       <h2 id="package-configuration">Package configuration<a class="anchor" aria-label="anchor" href="#package-configuration"></a></h2>
 
-      <div class="section-desc"><p>Configure rxref behavior, including API settings and memoised API-response caching.</p></div>
+      <div class="section-desc"><p>Configure API settings, version-check intervals, and version-aware API-response caching.</p></div>
 
       <dl></dl></div><div class="section level2">
 

@@ -14,7 +14,8 @@ search_drug(
   ttys = .rxref_default_ttys,
   route = NULL,
   show_progress = interactive(),
-  ...
+  ...,
+  status_method = NULL
 )
 ```
 
@@ -60,6 +61,16 @@ search_drug(
   Passed to
   [`products_for_ingredients()`](https://www.stevenmsmith.org/rxref/reference/products_for_ingredients.md)
   (e.g., include_combos = FALSE)
+
+- status_method:
+
+  Method for retrieving NDC status, passed by name to
+  [`map_rxcui_to_ndc()`](https://www.stevenmsmith.org/rxref/reference/map_rxcui_to_ndc.md).
+  `NULL` (default) or `"auto"` assigns ACTIVE from the active NDC
+  endpoint without redundant status requests. Use `"individual"` or
+  `"bulk"` for independent status retrieval, or `"none"` to skip status
+  assignment. `"none"` cannot be combined with a non-NULL `ndc_status`
+  filter. Ignored when `return = "rxcui"`.
 
 ## Value
 
