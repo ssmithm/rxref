@@ -102,15 +102,26 @@ reference:
 - title: "RxClass metadata"
   desc: >
     Inspect available RxClass relationship sources, relationship names, and
-    source-relationship combinations.
+    source-relationship combinations. For source-specific data release
+    information, see rxclass_version() under Data versions and reproducibility.
   contents:
   - rxclass_rela_sources
   - rxclass_relas
   - rxclass_relationships
 
+- title: "Data versions and reproducibility"
+  desc: >
+    Inspect reported RxNorm and RxClass release identifiers, capture
+    medication-definition provenance, and check for observed version changes.
+  contents:
+  - rxnorm_version
+  - rxclass_version
+  - rxref_provenance
+  - rxref_check_version
+
 - title: "Package configuration"
   desc: >
-    Configure rxref behavior, including API settings and memoised
+    Configure API settings, version-check intervals, and version-aware
     API-response caching.
   contents:
   - rxref_conf

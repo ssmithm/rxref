@@ -49,6 +49,9 @@ invisible(
   )
 )
 
+# Capture the reported RxNorm release before either live workflow begins.
+vignette_provenance <- rxref_provenance()
+
 extdata_dir <- file.path("inst", "extdata")
 dir.create(extdata_dir, recursive = TRUE, showWarnings = FALSE)
 
@@ -301,7 +304,7 @@ bb_attributes <- get_clinical_attributes(
   unique(bb_products$product_rxcui),
   show_progress = interactive()
 ) |>
-  dplyr::rename(product_rxcui = .data$rxcui)
+  dplyr::rename(product_rxcui = "rxcui")
 
 check_nonempty(bb_attributes, "bb_attributes")
 check_cols(
@@ -378,7 +381,7 @@ bb_oral_ndcs <- bb_oral_ndc_map |>
     bb_oral_products,
     by = c("rxcui" = "product_rxcui")
   ) |>
-  dplyr::rename(product_rxcui = .data$rxcui) |>
+  dplyr::rename(product_rxcui = "rxcui") |>
   dplyr::distinct()
 
 check_nonempty(bb_oral_ndcs, "bb_oral_ndcs")
@@ -464,6 +467,9 @@ snapshots <- list(
   "bb_oral_both_search.rds" = bb_oral_both
 )
 
+# Do not overwrite bundled data if reported versions have changed.
+stopifnot(isTRUE(rxref_check_version(vignette_provenance)))
+
 message("")
 message("Saving snapshots to inst/extdata/...")
 
@@ -473,6 +479,10 @@ for (file in names(snapshots)) {
     file = file.path(extdata_dir, file)
   )
 }
+saveRDS(
+  vignette_provenance,
+  file = file.path(extdata_dir, "vignette_provenance.rds")
+)
 
 description <- read.dcf("DESCRIPTION")
 rxref_version <- description[1, "Version"]

@@ -1,3 +1,67 @@
+# rxref 0.6.0
+
+## Data provenance and version-aware caching
+
+* Added `rxnorm_version()` and `rxclass_version()` to retrieve the reported
+  RxNorm data release and API version and RxClass source release identifiers.
+* Added `rxref_provenance()` to capture source versions, configured server
+  URLs, package and R versions, and the UTC time of capture. Added
+  `rxref_check_version()` to detect observed version or server changes.
+* RxNorm response cache keys now incorporate the configured server, data
+  release, and API version. Supported source-specific RxClass queries use
+  the corresponding source and RxNorm release identifiers. Queries without
+  verifiable cache version identifiers bypass the relevant RxClass cache.
+* Added `rxclass_base_url` and `version_check_interval` configuration options.
+  Version metadata is refreshed periodically (15 minutes by default) and
+  explicitly when capturing or checking provenance. Version verification
+  failures are not silently downgraded during optional enrichment.
+* Version checks detect observed changes; they do not pin remote services
+  to a release. Retain the actual medication-definition tables alongside
+  provenance for reproducibility.
+
+## NDC mapping and performance
+
+* Separated NDC association retrieval from current status enrichment.
+* Added `status_method` to `map_to()`, `map_rxcui_to_ndc()`, and
+  `search_drug()`. Explicit methods are `"individual"`, `"bulk"`, `"auto"`,
+  and `"none"`. Bulk retrieval uses release-specific ACTIVE and OBSOLETE
+  lists, with individual lookup for unmatched codes. `"none"` skips status
+  lookup, retains the `ndc_status` column with missing values, and cannot be
+  combined with a status filter.
+* The default `status_method = NULL` now derives ACTIVE status directly
+  from the active NDC endpoint for valid 11-digit NDCs. Explicit individual
+  and bulk retrieval remain available for independent status verification.
+  Historical mapping retains individual lookup as its default.
+* For historical associations, `"auto"` selects bulk retrieval when the
+  current bulk lists are cached or at least 100 distinct nonmissing,
+  nonempty NDCs are mapped; otherwise it uses individual retrieval.
+* Bulk lists share the configured response cache and are validated before
+  being cached. Reported version changes during bulk retrieval abort the
+  operation rather than silently mixing releases.
+* Added separate progress reporting for association retrieval and individual
+  status enrichment.
+
+## Bug fixes and compatibility
+
+* Corrected `rxref_cache_info()`: it reports the number of cache entries
+  (`n_keys`), not bytes. Removed the incorrectly named `size_bytes` column.
+* Replaced deprecated uses of `.data` in tidyselect expressions.
+
+## Documentation and validation
+
+* Added a developer-side NDC mapping benchmark and opt-in live API regression
+  tests; ordinary package checks do not run these live tests.
+* Updated the introductory vignette, case studies, and README with status
+  retrieval and provenance guidance. Bundled case-study data now include
+  the provenance captured during regeneration.
+* In single-run cold-response-cache benchmarks, active NDC mapping was
+  approximately 3.1 times as fast as individual lookup (5.97 vs 1.95 s), and
+  historical bulk mapping was approximately 8.6 times as fast (62.7 vs
+  7.31 s), using the same 10 product RxCUIs. An oral lisinopril search was
+  approximately 13.3 times as fast as the earlier implementation (336.36 vs
+  25.33 s), with identical product and NDC tables. These are workload-specific,
+  not general runtime guarantees.
+
 # rxref 0.5.1
 
 ## Improvements

@@ -1,30 +1,31 @@
 ## Test environments
 
-- Local macOS, R 4.6.2
-- win-builder, R-devel (2026-11-17 r90926)
+- Local macOS: 4.6.2
+- win-builder (R-devel): (2026-11-17 r90926)
 
 ## R CMD check results
 
-Local macOS:
-0 errors | 0 warnings | 0 notes
+Local macOS: 0 errors | 0 warnings | 0 notes
 
-Win-builder (R-devel):
-0 errors | 0 warnings | 0 notes
+Win-builder (R-devel): 0 errors | 0 warnings | 0 notes
 
 ## Changes since last CRAN release
 
-This update (0.5.1) includes improvements to RxClass relationship handling,
-cache management, API error handling, documentation, and package vignettes.
+This update (0.6.0) adds source-version and provenance helpers, version-aware
+API-response caching, and more efficient National Drug Code (NDC) mapping.
 
 Notable changes include:
 
-- Added support for querying multiple relationships in `get_class_members()`,
-preserving the originating relationship in the output.
-- Improved documentation and warnings for RxClass relationship queries.
-- Fixed incorrect parsing of relationship lists in `rxclass_relas()`.
-- Added cache management utilities for inspecting, clearing, and configuring
-API response caching.
-- Improved consistency of API error handling and informative warnings.
+- Added RxNorm and RxClass version retrieval, provenance capture, and checks
+  for observed source-version changes.
+- Added optional bulk, automatic, and status-free NDC retrieval methods.
+- Optimized active NDC mapping to avoid redundant status requests while
+  preserving explicit status verification options.
+- Corrected cache metadata reporting and deprecated tidyselect syntax.
+- Added regression tests and a developer-side benchmarking script.
+- Updated documentation and bundled vignette data, including provenance.
+
+No new package dependencies are required.
 
 ## Internet resources
 
