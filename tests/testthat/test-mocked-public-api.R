@@ -886,6 +886,56 @@ test_that("ingredients_for_rxcui() de-duplicates input RxCUIs", {
   expect_equal(out$ingredient_rxcui, "6809")
 })
 
+
+test_that("ingredients_for_rxcui() preserves its schema for empty inputs", {
+  testthat::local_mocked_bindings(
+    rx_get_json = function(...) {
+      stop("Empty inputs must not trigger API calls.")
+    },
+    .package = "rxref"
+  )
+
+  expected <- tibble::tibble(
+    rxcui = character(),
+    ingredient_rxcui = character(),
+    ingredient_name = character(),
+    ingredient_tty = character()
+  )
+
+  inputs <- list(character(), NA_character_, rep(NA_character_, 2L), "")
+  for (input in inputs) {
+    expect_identical(
+      ingredients_for_rxcui(input, show_progress = FALSE),
+      expected
+    )
+  }
+})
+
+
+test_that("ingredients_for_rxcui() preserves its schema when no ingredients are found", {
+  testthat::local_mocked_bindings(
+    rx_get_json = function(path, query = list()) {
+      expect_identical(path, "/rxcui/999999/related")
+      expect_identical(query, list(tty = "IN PIN"))
+      list(relatedGroup = list(conceptGroup = list()))
+    },
+    .package = "rxref"
+  )
+
+  expected <- tibble::tibble(
+    rxcui = character(),
+    ingredient_rxcui = character(),
+    ingredient_name = character(),
+    ingredient_tty = character()
+  )
+
+  expect_identical(
+    ingredients_for_rxcui("999999", show_progress = FALSE),
+    expected
+  )
+})
+
+
 # test_that("products_for_ingredients() parses products from allrelated fallback", {
 #   fake_rx_get_json <- function(path, query = list()) {
 #     # fetch_via_rela(): return no products from /related + rela = ingredient_of

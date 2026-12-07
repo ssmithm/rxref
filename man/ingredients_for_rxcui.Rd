@@ -21,11 +21,36 @@ ingredients_for_rxcui(
 \item{show_progress}{Logical. Show a progress bar in interactive sessions.}
 }
 \value{
-A tibble with columns \code{rxcui}, \code{ingredient_rxcui},
-\code{ingredient_name}, and \code{ingredient_tty}.
+A tibble with one row per distinct input RxCUI/ingredient concept
+combination, with columns:
+\describe{
+\item{rxcui}{Original input RxCUI.}
+\item{ingredient_rxcui}{RxCUI of the related ingredient concept.}
+\item{ingredient_name}{RxNorm name of the related ingredient concept.}
+\item{ingredient_tty}{Term type of the related ingredient concept
+(IN, PIN, or MIN).}
+}
+
+Input RxCUIs for which no related ingredient concepts are found do not
+contribute rows. Multiple ingredient concepts for an input RxCUI are
+returned on separate rows. Empty or all-missing inputs return a
+zero-row tibble with the same columns.
 }
 \description{
 Maps one or more RxCUIs to related ingredient concepts, returning ingredient
 RxCUIs, names, and term types. This is useful when the input is already a
 specific RxNorm product concept rather than a free-text drug name.
+}
+\details{
+By default, the function requests ingredient (IN) and precise ingredient
+(PIN) concepts. Set \code{include_pin = FALSE} to omit PIN concepts, or
+set \code{include_min = TRUE} to also request multiple ingredient (MIN) concepts.
+
+IN and PIN concepts may represent different forms of the same underlying
+active ingredient, and a MIN concept may represent multiple ingredients.
+Thus, the number of returned rows is not necessarily the number of
+distinct active ingredients in a product.
+
+This function uses active-scope RxNorm relationship retrieval.
+Historical ingredient relationships are not explicitly retrieved.
 }

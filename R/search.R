@@ -858,8 +858,33 @@ search_drug <- function(term,
 #' @param include_min Logical. Include multiple ingredient concepts (`MIN`).
 #' @param show_progress Logical. Show a progress bar in interactive sessions.
 #'
-#' @return A tibble with columns `rxcui`, `ingredient_rxcui`,
-#'   `ingredient_name`, and `ingredient_tty`.
+#' @return A tibble with one row per distinct input RxCUI/ingredient concept
+#'   combination, with columns:
+#' \describe{
+#'   \item{rxcui}{Original input RxCUI.}
+#'   \item{ingredient_rxcui}{RxCUI of the related ingredient concept.}
+#'   \item{ingredient_name}{RxNorm name of the related ingredient concept.}
+#'   \item{ingredient_tty}{Term type of the related ingredient concept
+#'     (IN, PIN, or MIN).}
+#' }
+#'
+#' Input RxCUIs for which no related ingredient concepts are found do not
+#' contribute rows. Multiple ingredient concepts for an input RxCUI are
+#' returned on separate rows. Empty or all-missing inputs return a
+#' zero-row tibble with the same columns.
+#'
+#' @details
+#' By default, the function requests ingredient (IN) and precise ingredient
+#' (PIN) concepts. Set `include_pin = FALSE` to omit PIN concepts, or
+#' set `include_min = TRUE` to also request multiple ingredient (MIN) concepts.
+#'
+#' IN and PIN concepts may represent different forms of the same underlying
+#' active ingredient, and a MIN concept may represent multiple ingredients.
+#' Thus, the number of returned rows is not necessarily the number of
+#' distinct active ingredients in a product.
+#'
+#' This function uses active-scope RxNorm relationship retrieval.
+#' Historical ingredient relationships are not explicitly retrieved.
 #'
 #' @export
 ingredients_for_rxcui <- function(
@@ -871,6 +896,15 @@ ingredients_for_rxcui <- function(
   stopifnot(is.character(rxcui))
 
   rxcui_ids <- unique(stats::na.omit(rxcui))
+
+  if (!length(rxcui_ids)) {
+    return(tibble::tibble(
+      rxcui = character(),
+      ingredient_rxcui = character(),
+      ingredient_name = character(),
+      ingredient_tty = character()
+    ))
+  }
 
   .rxref_progress_map_dfr(
     rxcui_ids,
