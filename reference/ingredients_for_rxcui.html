@@ -38,7 +38,7 @@ specific RxNorm product concept rather than a free-text drug name."><meta proper
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Get ingredient concepts for RxCUIs</h1>
-      <small class="dont-index">Source: <a href="https://github.com/ssmithm/rxref/blob/v0.6.0/R/search.R" class="external-link"><code>R/search.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/ssmithm/rxref/blob/main/R/search.R" class="external-link"><code>R/search.R</code></a></small>
       <div class="d-none name"><code>ingredients_for_rxcui.Rd</code></div>
     </div>
 
@@ -80,8 +80,37 @@ specific RxNorm product concept rather than a free-text drug name.</p>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A tibble with columns <code>rxcui</code>, <code>ingredient_rxcui</code>,
-<code>ingredient_name</code>, and <code>ingredient_tty</code>.</p>
+    <p>A tibble with one row per distinct input RxCUI/ingredient concept
+combination, with columns:</p><dl><dt>rxcui</dt>
+<dd><p>Original input RxCUI.</p></dd>
+
+<dt>ingredient_rxcui</dt>
+<dd><p>RxCUI of the related ingredient concept.</p></dd>
+
+<dt>ingredient_name</dt>
+<dd><p>RxNorm name of the related ingredient concept.</p></dd>
+
+<dt>ingredient_tty</dt>
+<dd><p>Term type of the related ingredient concept
+(IN, PIN, or MIN).</p></dd>
+
+
+</dl><p>Input RxCUIs for which no related ingredient concepts are found do not
+contribute rows. Multiple ingredient concepts for an input RxCUI are
+returned on separate rows. Empty or all-missing inputs return a
+zero-row tibble with the same columns.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>By default, the function requests ingredient (IN) and precise ingredient
+(PIN) concepts. Set <code>include_pin = FALSE</code> to omit PIN concepts, or
+set <code>include_min = TRUE</code> to also request multiple ingredient (MIN) concepts.</p>
+<p>IN and PIN concepts may represent different forms of the same underlying
+active ingredient, and a MIN concept may represent multiple ingredients.
+Thus, the number of returned rows is not necessarily the number of
+distinct active ingredients in a product.</p>
+<p>This function uses active-scope RxNorm relationship retrieval.
+Historical ingredient relationships are not explicitly retrieved.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -36,5 +36,40 @@ ingredients_for_rxcui(
 
 ## Value
 
-A tibble with columns `rxcui`, `ingredient_rxcui`, `ingredient_name`,
-and `ingredient_tty`.
+A tibble with one row per distinct input RxCUI/ingredient concept
+combination, with columns:
+
+- rxcui:
+
+  Original input RxCUI.
+
+- ingredient_rxcui:
+
+  RxCUI of the related ingredient concept.
+
+- ingredient_name:
+
+  RxNorm name of the related ingredient concept.
+
+- ingredient_tty:
+
+  Term type of the related ingredient concept (IN, PIN, or MIN).
+
+Input RxCUIs for which no related ingredient concepts are found do not
+contribute rows. Multiple ingredient concepts for an input RxCUI are
+returned on separate rows. Empty or all-missing inputs return a zero-row
+tibble with the same columns.
+
+## Details
+
+By default, the function requests ingredient (IN) and precise ingredient
+(PIN) concepts. Set `include_pin = FALSE` to omit PIN concepts, or set
+`include_min = TRUE` to also request multiple ingredient (MIN) concepts.
+
+IN and PIN concepts may represent different forms of the same underlying
+active ingredient, and a MIN concept may represent multiple ingredients.
+Thus, the number of returned rows is not necessarily the number of
+distinct active ingredients in a product.
+
+This function uses active-scope RxNorm relationship retrieval.
+Historical ingredient relationships are not explicitly retrieved.

@@ -1,5 +1,17 @@
 # Changelog
 
+## rxref (development version)
+
+- Clarified
+  [`ingredients_for_rxcui()`](https://www.stevenmsmith.org/rxref/reference/ingredients_for_rxcui.md)
+  return columns, long-format output, IN/PIN/MIN interpretation, and
+  historical retrieval limitations.
+- Fixed
+  [`ingredients_for_rxcui()`](https://www.stevenmsmith.org/rxref/reference/ingredients_for_rxcui.md)
+  to return a correctly typed zero-row tibble for empty or all-missing
+  inputs instead of raising a column-renaming error; added offline
+  regression tests.
+
 ## rxref 0.6.0
 
 ### Data provenance and version-aware caching
