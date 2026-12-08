@@ -1,5 +1,27 @@
 # rxref (development version)
 
+## Performance monitoring
+
+* Added `rxref_stats()` and `rxref_stats_reset()` to inspect
+  and reset cumulative session-level API request and cache
+  statistics.
+
+* Statistics are aggregated by service and API endpoint and
+  include cache hits, misses, cache-read errors, HTTP retrieval
+  calls, successful and failed responses, and elapsed times
+  associated with HTTP retrieval, rate limiting, and cache
+  reads.
+
+* Version metadata requests and compact bulk NDC status cache
+  lookups are tracked separately from ordinary memoised API
+  responses.
+
+* Instrumentation preserves the existing version-aware cache
+  key construction and does not change medication retrieval
+  or mapping behavior.
+  
+## Other minor fixes
+
 * Clarified `ingredients_for_rxcui()` return columns, long-format output,
   IN/PIN/MIN interpretation, and historical retrieval limitations.
 * Fixed `ingredients_for_rxcui()` to return a correctly typed zero-row

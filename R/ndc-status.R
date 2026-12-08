@@ -160,8 +160,17 @@
   version <- .rxref_rxnorm_version(base_url = base_url)
   cache <- .rxref_get_cache()
   key <- .rxref_ndc_bulk_key(base_url, version)
-  lists <- cache$get(key, missing = NULL)
 
+  lists <- .rxref_stats_cache_get(
+    cache = cache,
+    key = key,
+    bucket = .rxref_stats_bucket(
+      service = "RxNorm",
+      path = "/allNDCstatus",
+      request_type = "bulk_cache"
+    ),
+    null_is_missing = TRUE
+  )
   # The threshold counts unique NDCs, not rows or individual cache misses.
   # A warm bulk cache can be used even for a small mapping.
   if (identical(status_method, "auto") && is.null(lists) &&

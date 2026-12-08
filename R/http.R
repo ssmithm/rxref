@@ -162,16 +162,62 @@ rx_perform_json <- function(req, service = "RxNav") {
 
 # Shared uncached transport. Version requests use the same rate limiting,
 # parsing and API error handling as data requests, but never use memoise.
-.rxref_request_json <- function(client, path, query, service, metadata = FALSE) {
+.rxref_request_json <- function(client, path, query, service,
+                                metadata = FALSE) {
+  stats <- .rxref_stats_bucket(
+    service,
+    path,
+    request_type = if (isTRUE(metadata)) "metadata" else "data"
+  )
+
+  # Measure deliberate rate-limiting delay separately.
+  delay_start <- .rxref_stats_now()
+
   rx_sleep()
-  path_json <- if (grepl("\\.json$", path)) path else paste0(path, ".json")
+
+  stats$rate_delay_sec <- stats$rate_delay_sec +
+    (.rxref_stats_now() - delay_start)
+
+  # Construct the request using the existing implementation.
+  path_json <- if (grepl("\\.json$", path)) {
+    path
+  } else {
+    paste0(path, ".json")
+  }
+
   req <- client |>
     httr2::req_url_path_append(path_json) |>
     httr2::req_url_query(!!!query, .multi = "explode")
+
   if (isTRUE(metadata)) {
-    req <- httr2::req_headers(req, `Cache-Control` = "no-cache")
+    req <- httr2::req_headers(
+      req,
+      `Cache-Control` = "no-cache"
+    )
   }
-  rx_perform_json(req, service = service)
+
+  # Measure HTTP retrieval and JSON parsing.
+  stats$http_calls <- stats$http_calls + 1
+
+  request_start <- .rxref_stats_now()
+  success <- FALSE
+
+  on.exit({
+    stats$http_elapsed_sec <- stats$http_elapsed_sec +
+      (.rxref_stats_now() - request_start)
+
+    if (success) {
+      stats$http_successes <- stats$http_successes + 1
+    } else {
+      stats$http_failures <- stats$http_failures + 1
+    }
+  }, add = TRUE)
+
+  result <- rx_perform_json(req, service = service)
+
+  success <- TRUE
+
+  result
 }
 
 rx_get_json_uncached <- function(path, query = list(),
@@ -186,7 +232,7 @@ rx_get_json_uncached <- function(path, query = list(),
       # version_key is intentionally part of the memoise key, not the URL.
       rx_get_json_uncached(path, query, base_url)
     },
-    cache = cache
+    cache = .rxref_stats_cache_proxy(cache)
   )
 }
 
@@ -203,10 +249,19 @@ rx_get_json <- function(path, query = list()) {
     .rxref_memo_env$rx_get_json_cache <- cache
   }
 
-  .rxref_memo_env$rx_get_json(
-    path = path, query = query, base_url = base_url,
-    version_key = list(service = "RxNorm", version = version$rxnorm_version,
-                       api_version = version$api_version)
+  .rxref_stats_memo_call(
+    service = "RxNorm",
+    path = path,
+    expr = .rxref_memo_env$rx_get_json(
+      path = path,
+      query = query,
+      base_url = base_url,
+      version_key = list(
+        service = "RxNorm",
+        version = version$rxnorm_version,
+        api_version = version$api_version
+      )
+    )
   )
 }
 
@@ -259,7 +314,7 @@ rxclass_get_json_uncached <- function(path, query = list(),
     function(path, query, base_url, version_key) {
       rxclass_get_json_uncached(path, query, base_url)
     },
-    cache = cache
+    cache = .rxref_stats_cache_proxy(cache)
   )
 }
 
@@ -267,21 +322,40 @@ rxclass_get_json_uncached <- function(path, query = list(),
 #' @noRd
 rxclass_get_json <- function(path, query = list()) {
   base_url <- .rxref_rxclass_url()
-  version_key <- .rxref_rxclass_cache_key(path, query, base_url)
+  version_key <- .rxref_rxclass_cache_key(
+    path,
+    query,
+    base_url
+  )
 
   if (is.null(version_key)) {
-    return(rxclass_get_json_uncached(path, query, base_url))
+    return(
+      rxclass_get_json_uncached(path, query, base_url)
+    )
   }
 
   cache <- .rxref_get_cache()
+
   if (is.null(.rxref_memo_env$rxclass_get_json) ||
-      !identical(cache, .rxref_memo_env$rxclass_get_json_cache)) {
-    .rxref_memo_env$rxclass_get_json <- .make_rxclass_get_json(cache)
+      !identical(
+        cache,
+        .rxref_memo_env$rxclass_get_json_cache
+      )) {
+    .rxref_memo_env$rxclass_get_json <-
+      .make_rxclass_get_json(cache)
+
     .rxref_memo_env$rxclass_get_json_cache <- cache
   }
 
-  .rxref_memo_env$rxclass_get_json(
-    path = path, query = query, base_url = base_url, version_key = version_key
+  .rxref_stats_memo_call(
+    service = "RxClass",
+    path = path,
+    expr = .rxref_memo_env$rxclass_get_json(
+      path = path,
+      query = query,
+      base_url = base_url,
+      version_key = version_key
+    )
   )
 }
 

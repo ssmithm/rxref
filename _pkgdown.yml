@@ -131,3 +131,11 @@ reference:
   - rxref_cache_use_memory
   - rxref_cache_use_disk
   - rxref_cache_disable
+
+- title: "Performance monitoring"
+  desc: >
+    Inspect and reset session-level API request, cache,
+    and performance statistics.
+  contents:
+  - rxref_stats
+  - rxref_stats_reset
