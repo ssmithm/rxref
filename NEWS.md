@@ -20,6 +20,20 @@
   key construction and does not change medication retrieval
   or mapping behavior.
   
+## Development infrastructure
+
+* Extended the reproducible NDC mapping benchmark framework to
+  capture endpoint-level API and cache statistics, decompose
+  elapsed runtime, and compare memory and disk cache performance.
+
+* Added support for external reference datasets with provenance
+  verification, allowing validation against previously generated
+  medication mappings without repeating expensive individual
+  NDC status requests.
+
+* Added order-independent record-level equivalence checks and
+  incremental saving of completed benchmark measurements.
+  
 ## Other minor fixes
 
 * Clarified `ingredients_for_rxcui()` return columns, long-format output,
