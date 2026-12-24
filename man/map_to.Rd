@@ -45,9 +45,11 @@ If \code{NULL} and \code{to = "ndc"}, defaults to \code{"active"}. Ignored when
 mapping operations. Defaults to \code{interactive()}.}
 
 \item{status_method}{Method for assigning current NDC status (for
-RxCUI-to-NDC mapping only). \code{NULL} (default) uses \code{"auto"} for
-\code{history = "active"} and \code{"individual"} for historical mapping.
-\code{"individual"} queries each NDC; \code{"bulk"} uses release-specific ACTIVE
+RxCUI-to-NDC mapping only). \code{NULL} (default) uses \code{"auto"} for all
+history modes. Individual lookups run once per distinct NDC per call.
+All its associations share the result, including a missing status
+after exhausted retries. \code{"individual"} uses only these lookups.
+\code{"bulk"} uses release-specific ACTIVE
 and OBSOLETE NDC lists with individual lookups for unmatched codes;
 \code{"none"} returns \code{NA_character_} in \code{ndc_status} without status requests.
 For active-only mapping, \code{"auto"} assigns \code{"ACTIVE"} to valid 11-digit

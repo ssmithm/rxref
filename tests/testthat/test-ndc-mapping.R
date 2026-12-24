@@ -41,7 +41,7 @@ test_that("NDC associations are collected before status enrichment", {
   expect_identical(out, expected)
   expect_identical(calls, c(
     "100", "200", "00002-0800-01", "00002-0800-02",
-    "00002-0800-01", "00002-0800-03"
+    "00002-0800-03"
   ))
 
   expect_identical(
@@ -58,6 +58,10 @@ test_that("NDC associations are collected before status enrichment", {
 
 
 test_that("historical associations retain RxCUIs, dates and row order", {
+  withr::local_options(list(rxref.cache = cachem::cache_mem()))
+  local_mocked_bindings(
+    .rxref_rxnorm_version = function(...) list(rxnorm_version = "v", api_version = "1")
+  )
   history_values <- numeric()
   local_mocked_bindings(
     rx_get_json = function(path, query = list()) {
@@ -161,7 +165,7 @@ test_that("missing input and empty association results retain legacy behavior", 
 })
 
 
-test_that("individual status enrichment preserves optional-error behavior", {
+test_that("an exhausted optional lookup applies to every occurrence of the NDC", {
   attempts <- 0L
   local_mocked_bindings(
     rx_get_json = function(path, query = list()) {
@@ -182,8 +186,8 @@ test_that("individual status enrichment preserves optional-error behavior", {
     ),
     "Could not retrieve NDC status"
   )
-  expect_identical(out, c(NA_character_, "ACTIVE", NA_character_, NA_character_))
-  expect_identical(attempts, 2L)
+  expect_identical(out, rep(NA_character_, 4))
+  expect_identical(attempts, 1L)
 })
 
 

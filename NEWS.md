@@ -1,5 +1,18 @@
 # rxref (development version)
 
+## Historical NDC mapping
+
+* For both `history = "direct"` and `"all"`, the default now uses
+  `status_method = "auto"`. It uses cached bulk lists or retrieves them
+  for at least 100 distinct nonempty, nonmissing NDCs. Active mapping
+  is unchanged in how it infers ACTIVE status.
+* Bulk failures stop mapping. Set `status_method = "individual"` to
+  avoid bulk downloads, which can require substantial memory.
+* Individual status lookups, including bulk fallback, now run once per
+  distinct NDC per mapping call. Repeated associations share the same
+  status, including NA after a failed lookup. Status filters therefore
+  treat those associations consistently.
+
 ## Request reliability
 
 * Added a 60-second timeout per attempt and up to three attempts for

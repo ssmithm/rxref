@@ -36,9 +36,11 @@
 #' @param show_progress Logical; if `TRUE`, show a progress bar for vectorized
 #'   mapping operations. Defaults to `interactive()`.
 #' @param status_method Method for assigning current NDC status (for
-#'   RxCUI-to-NDC mapping only). `NULL` (default) uses `"auto"` for
-#'   `history = "active"` and `"individual"` for historical mapping.
-#'   `"individual"` queries each NDC; `"bulk"` uses release-specific ACTIVE
+#'   RxCUI-to-NDC mapping only). `NULL` (default) uses `"auto"` for all
+#'   history modes. Individual lookups run once per distinct NDC per call.
+#'   All its associations share the result, including a missing status
+#'   after exhausted retries. `"individual"` uses only these lookups.
+#'   `"bulk"` uses release-specific ACTIVE
 #'   and OBSOLETE NDC lists with individual lookups for unmatched codes;
 #'   `"none"` returns `NA_character_` in `ndc_status` without status requests.
 #'   For active-only mapping, `"auto"` assigns `"ACTIVE"` to valid 11-digit
@@ -373,9 +375,11 @@ map_ndc_to_rxcui <- function(x, show_progress = interactive()) {
 #' @param show_progress Logical; if `TRUE`, show a progress bar for vectorized
 #'   mapping operations. Defaults to `interactive()`.
 #' @param status_method Method for assigning current NDC status (for
-#'   RxCUI-to-NDC mapping only). `NULL` (default) uses `"auto"` for
-#'   `history = "active"` and `"individual"` for historical mapping.
-#'   `"individual"` queries each NDC; `"bulk"` uses release-specific ACTIVE
+#'   RxCUI-to-NDC mapping only). `NULL` (default) uses `"auto"` for all
+#'   history modes. Individual lookups run once per distinct NDC per call.
+#'   All its associations share the result, including a missing status
+#'   after exhausted retries. `"individual"` uses only these lookups.
+#'   `"bulk"` uses release-specific ACTIVE
 #'   and OBSOLETE NDC lists with individual lookups for unmatched codes;
 #'   `"none"` returns `NA_character_` in `ndc_status` without status requests.
 #'   For active-only mapping, `"auto"` assigns `"ACTIVE"` to valid 11-digit

@@ -1,5 +1,8 @@
-# Retrieve current NDC status for each association using individual requests.
-# Keep repeated lookups for now to preserve existing optional-error behavior.
+# Count distinct nonempty NDCs across the entire mapping.
+.rxref_ndc_bulk_threshold <- 100L
+
+# Status is current, even when an NDC has several historical intervals.
+# Let the HTTP layer retry a failed lookup, then share its final result.
 .rxref_ndc_status_individual <- function(ndcs, show_progress = interactive()) {
   out <- rep(NA_character_, length(ndcs))
   valid <- !is.na(ndcs) & nzchar(ndcs)
@@ -8,18 +11,19 @@
     return(out)
   }
 
-  use_progress <- .rxref_show_progress(show_progress, ndcs[valid])
+  unique_ndcs <- unique(ndcs[valid])
+  use_progress <- .rxref_show_progress(show_progress, unique_ndcs)
 
   if (use_progress) {
     progress_id <- cli::cli_progress_bar(
       name = "Checking NDC status",
-      total = sum(valid),
+      total = length(unique_ndcs),
       type = "iterator"
     )
     on.exit(cli::cli_progress_done(id = progress_id), add = TRUE)
   }
 
-  out[valid] <- purrr::map_chr(ndcs[valid], function(n) {
+  statuses <- purrr::map_chr(unique_ndcs, function(n) {
     # hyphenate to 5-4-2 for the status endpoint
     ndc_h <- hyphenate_ndc_5_4_2(n)
 
@@ -43,13 +47,15 @@
     status_value
   })
 
+  # Match back to the original rows without collapsing associations.
+  out[valid] <- statuses[match(ndcs[valid], unique_ndcs)]
   out
 }
 
-# Resolve the context-sensitive default without changing explicit methods.
+# History affects how auto works, not which method is the default.
 .rxref_resolve_status_method <- function(status_method, history) {
   if (is.null(status_method)) {
-    return(if (identical(history, "active")) "auto" else "individual")
+    return("auto")
   }
   match.arg(status_method, c("individual", "bulk", "none", "auto"))
 }
@@ -92,8 +98,20 @@
 # Request a bulk list without memoising the raw parsed JSON. A malformed or
 # empty result must not masquerade as a valid bulk status list.
 .rxref_ndc_bulk_fetch <- function(status, base_url) {
-  res <- rx_get_json_uncached(
-    "/allNDCstatus", query = list(status = status), base_url = base_url
+  # Never turn one failed bulk download into thousands of individual calls.
+  res <- tryCatch(
+    rx_get_json_uncached(
+      "/allNDCstatus", query = list(status = status), base_url = base_url
+    ),
+    rxref_api_error = function(e) {
+      e$message <- paste(
+        paste("Could not retrieve the bulk", status, "NDC list."),
+        e$message,
+        'Retry later or use status_method = "individual" (potentially many requests).',
+        sep = "\n"
+      )
+      stop(e)
+    }
   )
   ndcs <- rx_pluck_chr(res, "ndcList", "ndc")
   if (!length(ndcs) || anyNA(ndcs) ||
@@ -129,8 +147,7 @@
   lists
 }
 
-# Dispatch after all NDC associations have been collected. The individual
-# strategy retains its existing retry behavior for repeated associations.
+# Dispatch after all NDC associations have been collected.
 .rxref_ndc_status_values <- function(ndcs, status_method,
                                      show_progress = interactive(),
                                      history = NULL) {
@@ -174,7 +191,7 @@
   # The threshold counts unique NDCs, not rows or individual cache misses.
   # A warm bulk cache can be used even for a small mapping.
   if (identical(status_method, "auto") && is.null(lists) &&
-      length(unique(ndcs[valid])) < 100L) {
+      length(unique(ndcs[valid])) < .rxref_ndc_bulk_threshold) {
     return(.rxref_ndc_status_individual(ndcs, show_progress = show_progress))
   }
 
@@ -190,8 +207,6 @@
   # Do not infer ALIEN or UNKNOWN from absence in the two bulk lists.
   unmatched <- valid & is.na(out)
   if (any(unmatched)) {
-    # Use the existing helper rather than changing its repeated-lookup
-    # behavior; successful requests are already individually memoised.
     out[unmatched] <- .rxref_ndc_status_individual(
       ndcs[unmatched], show_progress = show_progress
     )

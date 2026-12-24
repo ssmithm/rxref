@@ -241,7 +241,7 @@ argument:
 
 | `status_method` | Description |
 |---|---|
-| `NULL` (default) | Uses the status information already available for active-only mapping. For historical mapping, checks each NDC individually. |
+| `NULL` (default) | Uses `"auto"` for all history modes. |
 | `"individual"` | Checks the current status of each NDC individually. |
 | `"bulk"` | Retrieves large lists of active and obsolete NDCs from RxNorm and matches the requested NDCs against those lists, checking unmatched NDCs individually. Particularly useful for large medication lists. |
 | `"auto"` | Automatically selects a retrieval strategy based on the requested history, the number of NDCs, and previously retrieved status information. |
@@ -250,9 +250,12 @@ argument:
 For users constructing current medication lists, the default behavior
 will generally be sufficient.
 
-For larger historical medication lists, we recommend considering
-`status_method = "auto"` or `status_method = "bulk"` to reduce the
-number of API requests and improve performance.
+For `history = "direct"` or `"all"`, the default uses bulk lists when
+cached for the current release or when at least 100 distinct nonempty,
+nonmissing NDCs are returned. Otherwise it uses individual lookups.
+Use `status_method = "individual"` to request the earlier (pre-v0.6.0)
+historical strategy. Each distinct NDC shares one lookup result across 
+its associations, including a missing value if retries fail.
 
 For example:
 

@@ -90,10 +90,10 @@ test_that("explicit bulk remains an independent status check for active mapping"
 })
 
 
-test_that("historical mapping retains the individual default", {
+test_that("all history modes default to auto and preserve explicit methods", {
   expect_identical(.rxref_resolve_status_method(NULL, "active"), "auto")
-  expect_identical(.rxref_resolve_status_method(NULL, "direct"), "individual")
-  expect_identical(.rxref_resolve_status_method(NULL, "all"), "individual")
+  expect_identical(.rxref_resolve_status_method(NULL, "direct"), "auto")
+  expect_identical(.rxref_resolve_status_method(NULL, "all"), "auto")
   for (history in c("active", "direct", "all")) {
     for (method in c("individual", "bulk", "none", "auto")) {
       expect_identical(.rxref_resolve_status_method(method, history), method)
