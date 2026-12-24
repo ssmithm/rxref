@@ -41,8 +41,10 @@ concepts.
 If \code{NULL} and \code{to = "ndc"}, defaults to \code{"active"}. Ignored when
 \code{to = "rxcui"}.}
 
-\item{show_progress}{Logical; if \code{TRUE}, show a progress bar for vectorized
-mapping operations. Defaults to \code{interactive()}.}
+\item{show_progress}{Logical. Show interactive progress bars or, in scripts,
+progress messages when explicitly enabled. Defaults to \code{interactive()}.
+For at least five inputs, scripts report the start, elapsed time and
+completion, with intermediate updates at most once per minute.}
 
 \item{status_method}{Method for assigning current NDC status (for
 RxCUI-to-NDC mapping only). \code{NULL} (default) uses \code{"auto"} for all

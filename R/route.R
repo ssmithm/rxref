@@ -18,7 +18,8 @@
 #'   non-current RxCUIs found in historical prescribing data. If `products`
 #'   contains a `concept_status` column with non-`"active"` value, historical
 #'   lookup is enabled automatically.
-#' @param show_progress Logical. Show a progress bar in interactive sessions.
+#' @param show_progress Logical. Show interactive progress bars or, in scripts,
+#'   progress messages when explicitly enabled. Defaults to `interactive()`.
 #'   Progress is shown only when at least 5 inputs are supplied.
 #'
 #' @return A tibble containing only rows whose `product_rxcui` has at least one

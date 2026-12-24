@@ -6,7 +6,8 @@
 #' @param x Character vector: drug string, RxCUI, or NDC (10/11-digit or hyphenated)
 #' @param type One of c("auto","name","rxcui","ndc"). Default "auto" infers.
 #' @param max_entries Integer, passed to approximateTerm for name queries.
-#' @param show_progress Logical. Show a progress bar in interactive sessions.
+#' @param show_progress Logical. Show interactive progress bars or, in scripts,
+#'   progress messages when explicitly enabled. Defaults to `interactive()`.
 #'   Progress is shown only when at least 5 inputs are supplied.
 #'
 #' @return A tibble with columns: input, type, rxcui, name, tty, score (if name),

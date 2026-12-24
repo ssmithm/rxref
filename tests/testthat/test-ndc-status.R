@@ -352,3 +352,22 @@ test_that("automatic bulk failure explains the individual option and stops", {
   )
   expect_length(rxref_cache()$keys(), 0)
 })
+
+test_that("bulk progress distinguishes downloads, cached lists and fallback", {
+  state <- local_ndc_bulk_fixture()
+  local_mocked_bindings(rx_get_json_uncached = state$transport)
+  ids <- c(state$active[1], rep("00000000201", 2))
+  cold <- capture_progress_messages(
+    result <- .rxref_ndc_status_values(ids, "bulk", TRUE)
+  )
+  warm <- capture_progress_messages(
+    repeated <- .rxref_ndc_status_values(ids, "bulk", TRUE)
+  )
+  expect_identical(result, repeated)
+  expect_match(cold[1], "Retrieving bulk")
+  expect_match(warm[1], "Using cached bulk")
+  expect_match(warm[3], "1 distinct")
+  expect_match(warm[4], "Finished assigning")
+  expect_silent(.rxref_ndc_status_values(ids, "bulk", FALSE))
+  expect_silent(.rxref_ndc_status_values(ids, "none", TRUE))
+})

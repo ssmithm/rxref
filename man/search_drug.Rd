@@ -33,7 +33,8 @@ products or mapping to NDCs. If \code{NULL}, no route filtering is performed.
 Common values include \code{"ORAL"}, \code{"INJECTION"}, \code{"OPHTHALMIC"},
 \code{"INHALATION"}, and \code{"TOPICAL"}.}
 
-\item{show_progress}{Logical. Show a progress bar in interactive sessions.
+\item{show_progress}{Logical. Show interactive progress bars or, in scripts,
+progress messages when explicitly enabled. Defaults to \code{interactive()}.
 Progress is shown only when at least 5 inputs are supplied.}
 
 \item{...}{Passed to \code{products_for_ingredients()} (e.g., include_combos = FALSE)}

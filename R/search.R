@@ -6,7 +6,8 @@
 #' @param term Character vector (free text).
 #' @param max_entries Integer. Max approximate-term candidates per input (default 10).
 #' @param include_pin Logical. Include precise-ingredient (`PIN`) CUIs (default TRUE).
-#' @param show_progress Logical. Show a progress bar in interactive sessions.
+#' @param show_progress Logical. Show interactive progress bars or, in scripts,
+#'   progress messages when explicitly enabled. Defaults to `interactive()`.
 #'   Progress is shown only when at least 5 inputs are supplied.
 #'
 #' @return A tibble with columns: `input`, `rxcui`, `name`, `tty`, `score`.
@@ -120,9 +121,9 @@ find_ingredients <- function(
 #'   }
 #'   See the RxNorm API documentation for concept status values:
 #'   \url{https://lhncbc.nlm.nih.gov/RxNav/APIs/api-RxNorm.getAllConceptsByStatus.html}.
-#' @param show_progress Logical. Show progress bars for long-running API
-#'   retrieval, product matching, and optional route filtering steps. Defaults
-#'   to `interactive()`.
+#' @param show_progress Logical. Show progress bars for API retrieval, product
+#'   matching and optional route filtering. In scripts, set to `TRUE` for
+#'   progress messages. Defaults to `interactive()`.
 #'
 #' @return A tibble with one row per matched ingredient/product concept pair.
 #'   For `concept_status = "active"`, columns include `ingredient_rxcui`,
@@ -742,7 +743,8 @@ products_for_ingredients <- function(ingredient_rxcui,
 #'   products or mapping to NDCs. If `NULL`, no route filtering is performed.
 #'   Common values include `"ORAL"`, `"INJECTION"`, `"OPHTHALMIC"`,
 #'   `"INHALATION"`, and `"TOPICAL"`.
-#' @param show_progress Logical. Show a progress bar in interactive sessions.
+#' @param show_progress Logical. Show interactive progress bars or, in scripts,
+#'   progress messages when explicitly enabled. Defaults to `interactive()`.
 #'   Progress is shown only when at least 5 inputs are supplied.
 #' @param ... Passed to `products_for_ingredients()` (e.g., include_combos = FALSE)
 #' @param status_method Method for retrieving NDC status, passed by name to
@@ -856,7 +858,8 @@ search_drug <- function(term,
 #' @param rxcui Character vector of RxCUIs.
 #' @param include_pin Logical. Include precise ingredient concepts (`PIN`).
 #' @param include_min Logical. Include multiple ingredient concepts (`MIN`).
-#' @param show_progress Logical. Show a progress bar in interactive sessions.
+#' @param show_progress Logical. Show interactive progress bars or, in scripts,
+#'   progress messages when explicitly enabled. Defaults to `interactive()`.
 #'
 #' @return A tibble with one row per distinct input RxCUI/ingredient concept
 #'   combination, with columns:

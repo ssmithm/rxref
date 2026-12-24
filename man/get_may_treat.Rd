@@ -18,7 +18,8 @@ get_may_treat(
 
 \item{keep_input}{Logical; if \code{TRUE}, includes the original input value.}
 
-\item{show_progress}{Logical. Show a progress bar in interactive sessions.
+\item{show_progress}{Logical. Show interactive progress bars or, in scripts,
+progress messages when explicitly enabled. Defaults to \code{interactive()}.
 Progress is shown only when at least 5 inputs are supplied.}
 }
 \value{

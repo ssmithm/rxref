@@ -12,18 +12,7 @@
   }
 
   unique_ndcs <- unique(ndcs[valid])
-  use_progress <- .rxref_show_progress(show_progress, unique_ndcs)
-
-  if (use_progress) {
-    progress_id <- cli::cli_progress_bar(
-      name = "Checking NDC status",
-      total = length(unique_ndcs),
-      type = "iterator"
-    )
-    on.exit(cli::cli_progress_done(id = progress_id), add = TRUE)
-  }
-
-  statuses <- purrr::map_chr(unique_ndcs, function(n) {
+  lookup <- function(n) {
     # hyphenate to 5-4-2 for the status endpoint
     ndc_h <- hyphenate_ndc_5_4_2(n)
 
@@ -40,12 +29,14 @@
       status_value <- NA_character_
     }
 
-    if (use_progress) {
-      cli::cli_progress_update(id = progress_id)
-    }
-
     status_value
-  })
+  }
+
+  statuses <- .rxref_progress_map(
+    unique_ndcs, lookup,
+    name = "Checking individual NDC statuses",
+    show_progress = show_progress, min_n = 5L, mapper = purrr::map_chr
+  )
 
   # Match back to the original rows without collapsing associations.
   out[valid] <- statuses[match(ndcs[valid], unique_ndcs)]
@@ -130,7 +121,7 @@
                                  show_progress = interactive()) {
   .rxref_ndc_bulk_check_version(base_url, version)
   if (isTRUE(show_progress)) {
-    cli::cli_inform("Retrieving bulk NDC status lists (ACTIVE and OBSOLETE).")
+    message("Retrieving bulk NDC status lists (ACTIVE and OBSOLETE).")
   }
   lists <- list(
     ACTIVE = .rxref_ndc_bulk_fetch("ACTIVE", base_url),
@@ -198,6 +189,12 @@
   if (is.null(lists)) {
     lists <- .rxref_ndc_bulk_load(cache, key, base_url, version,
                                   show_progress = show_progress)
+  } else if (isTRUE(show_progress)) {
+    message("Using cached bulk NDC status lists.")
+  }
+
+  if (isTRUE(show_progress)) {
+    message("Matching NDCs against the bulk status lists.")
   }
 
   out[valid & ndcs %in% lists$ACTIVE] <- "ACTIVE"
@@ -207,10 +204,17 @@
   # Do not infer ALIEN or UNKNOWN from absence in the two bulk lists.
   unmatched <- valid & is.na(out)
   if (any(unmatched)) {
+    if (isTRUE(show_progress)) {
+      count <- length(unique(ndcs[unmatched]))
+      message("Checking unmatched NDCs individually (", count, " distinct).")
+    }
     out[unmatched] <- .rxref_ndc_status_individual(
       ndcs[unmatched], show_progress = show_progress
     )
     .rxref_ndc_bulk_check_version(base_url, version)
+  }
+  if (isTRUE(show_progress)) {
+    message("Finished assigning NDC statuses.")
   }
   out
 }

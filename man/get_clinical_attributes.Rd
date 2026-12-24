@@ -18,7 +18,8 @@ metadata as a fallback for RxCUIs that do not return active clinical
 attributes. This is useful for obsolete, remapped, quantified, or otherwise
 non-current RxCUIs found in historical prescribing data.}
 
-\item{show_progress}{Logical. Show a progress bar in interactive sessions.
+\item{show_progress}{Logical. Show interactive progress bars or, in scripts,
+progress messages when explicitly enabled. Defaults to \code{interactive()}.
 Progress is shown only when at least 5 inputs are supplied.}
 }
 \value{

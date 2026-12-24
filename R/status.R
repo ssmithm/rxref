@@ -6,7 +6,8 @@
 #' when RxNorm has no status for a given NDC, or if an invalid NDC is supplied.
 #'
 #' @param ndc character vector; hyphenated or digits
-#' @param show_progress Logical. Show a progress bar in interactive sessions.
+#' @param show_progress Logical. Show interactive progress bars or, in scripts,
+#'   progress messages when explicitly enabled. Defaults to `interactive()`.
 #'   Progress is shown only when at least 5 inputs are supplied.
 #'
 #' @return A tibble with three columns: ndc_input, ndc11, ndc_hyph, status

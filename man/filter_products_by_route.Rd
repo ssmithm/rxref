@@ -30,7 +30,8 @@ non-current RxCUIs found in historical prescribing data. If \code{products}
 contains a \code{concept_status} column with non-\code{"active"} value, historical
 lookup is enabled automatically.}
 
-\item{show_progress}{Logical. Show a progress bar in interactive sessions.
+\item{show_progress}{Logical. Show interactive progress bars or, in scripts,
+progress messages when explicitly enabled. Defaults to \code{interactive()}.
 Progress is shown only when at least 5 inputs are supplied.}
 }
 \value{

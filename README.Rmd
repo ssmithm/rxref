@@ -350,6 +350,20 @@ get_epc("29046")
 get_medrt("29046")
 ```
 
+### Progress in scripts
+
+Set `show_progress = TRUE` to log progress when running with `Rscript`.
+For example, use `map_rxcui_to_ndc(ids, history = "all", show_progress = TRUE)`.
+Messages go to standard error. Most stages with at least five inputs report
+the start and completion, plus counts, percentage and elapsed seconds at
+most once per minute between completed inputs. A slow request can delay
+an update. Counts include cached inputs. Use `rxref_stats()` for HTTP counts.
+
+NDC mapping reports association retrieval separately from status lookup.
+Individual status progress counts distinct NDCs. Bulk messages distinguish
+downloads, cached lists and unmatched codes. Retry messages are controlled
+separately by `rxref_conf(retry_messages = TRUE)`.
+
 ## API use and caching
 
 `rxref` queries public RxNorm and RxClass APIs. The package includes configurable

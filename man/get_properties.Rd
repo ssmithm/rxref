@@ -9,7 +9,8 @@ get_properties(rxcui, show_progress = interactive())
 \arguments{
 \item{rxcui}{Character vector of RxCUIs}
 
-\item{show_progress}{Logical. Show a progress bar in interactive sessions.}
+\item{show_progress}{Logical. Show interactive progress bars or, in scripts,
+progress messages when explicitly enabled. Defaults to \code{interactive()}.}
 }
 \value{
 tibble with rxcui, name, synonym, tty, language, suppress, umlscui.

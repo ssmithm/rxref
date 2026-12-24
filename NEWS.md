@@ -1,5 +1,13 @@
 # rxref (development version)
 
+## Progress reporting
+
+* Set `show_progress = TRUE` in scripts for stage start and completion
+  messages, with counts, percentage and elapsed seconds (reports once per
+  minute between updates). Interactive sessions retain progress bars.
+* NDC mapping distinguishes association retrieval, bulk downloads, cached
+  lists and individual lookups. Individual progress counts distinct NDCs.
+
 ## Historical NDC mapping
 
 * For both `history = "direct"` and `"all"`, the default now uses
@@ -7,7 +15,7 @@
   for at least 100 distinct nonempty, nonmissing NDCs. Active mapping
   is unchanged in how it infers ACTIVE status.
 * Bulk failures stop mapping. Set `status_method = "individual"` to
-  avoid bulk downloads, which can require substantial memory.
+  avoid bulk downloads, which can require more substantial memory.
 * Individual status lookups, including bulk fallback, now run once per
   distinct NDC per mapping call. Repeated associations share the same
   status, including NA after a failed lookup. Status filters therefore
