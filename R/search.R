@@ -333,14 +333,14 @@ products_for_ingredients <- function(ingredient_rxcui,
           ))
         }
 
-        purrr::map_dfr(concepts, function(cp) {
-          tibble::tibble(
-            product_rxcui = nz1(cp$rxcui),
-            name = nz1(cp$name),
-            tty = nz1(cp$tty),
-            concept_status = status
-          )
-        })
+        # A single status list can contain over 100,000 concepts.
+        # Build each column once, preserving the API order and missing fields.
+        tibble::tibble(
+          product_rxcui = purrr::map_chr(concepts, function(cp) nz1(cp$rxcui)),
+          name = purrr::map_chr(concepts, function(cp) nz1(cp$name)),
+          tty = purrr::map_chr(concepts, function(cp) nz1(cp$tty)),
+          concept_status = status
+        )
       },
       name = "Fetching historical products from RxNorm",
       show_progress = show_progress,

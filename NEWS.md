@@ -1,5 +1,11 @@
 # rxref (development version)
 
+## Historical product expansion
+
+* `products_for_ingredients()` now constructs columns directly from each
+  historical concept list, avoiding a separate tibble for every concept.
+  The API requests and ingredient verification rules are unchanged.
+
 ## Progress reporting
 
 * Set `show_progress = TRUE` in scripts for stage start and completion
