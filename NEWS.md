@@ -1,5 +1,13 @@
 # rxref (development version)
 
+## API error handling
+
+* Corrected issues related to legitimate HTTP errors being misclassified as
+  connection failures in RxNorm wand RxClass requests. Timeouts now inherit
+  from both `rxref_timeout_error` and `rxref_connection_error`. API errors
+  from the transport include the endpoint, selected inputs and HTTP status
+  when available.
+
 ## Performance monitoring
 
 * Added `rxref_stats()` and `rxref_stats_reset()` to inspect
