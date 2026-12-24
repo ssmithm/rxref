@@ -9,7 +9,10 @@ rxref_conf(
   rate_delay = getOption("rxref.rate_delay"),
   cache = getOption("rxref.cache"),
   rxclass_base_url = getOption("rxref.rxclass_base_url"),
-  version_check_interval = getOption("rxref.version_check_interval")
+  version_check_interval = getOption("rxref.version_check_interval"),
+  timeout = getOption("rxref.timeout", 60),
+  max_tries = getOption("rxref.max_tries", 3L),
+  retry_messages = getOption("rxref.retry_messages", TRUE)
 )
 }
 \arguments{
@@ -26,6 +29,15 @@ rxref_conf(
 in seconds, before checking the server again. Defaults to 900 (15 minutes).
 Set to zero to check before every eligible response-cache lookup.
 Explicit version and provenance helpers always refresh metadata.}
+
+\item{timeout}{Time limit, in seconds, per HTTP attempt (default 60,
+minimum 0.001). Waiting between attempts is separate.}
+
+\item{max_tries}{Total attempts per uncached request (default 3).
+Set to 1 to disable retries.}
+
+\item{retry_messages}{Show retry messages even in noninteractive sessions
+(default TRUE). Setting FALSE leaves warnings and errors enabled.}
 }
 \value{
 A named list of current settings.
@@ -33,6 +45,15 @@ A named list of current settings.
 \description{
 Configure package-level settings used by rxref, including API base URLs,
 API rate delay, version-check interval, and memoised API-response cache.
+}
+\details{
+Transient connection failures, timeouts and HTTP 408, 429, 500,
+502, 503 and 504 may be retried. Both data and version requests use
+these settings. Each attempt observes the rate delay. Retry waits
+start at 2 seconds (10 for HTTP 429), double with each retry and
+include up to 1 second of jitter, capped at 30 seconds in total per wait.
+A valid Retry-After header takes precedence. If it exceeds 300 seconds,
+the request fails without retrying. Parsing errors are not retried.
 }
 \seealso{
 \code{\link[=rxref_provenance]{rxref_provenance()}}, \code{\link[=rxnorm_version]{rxnorm_version()}}

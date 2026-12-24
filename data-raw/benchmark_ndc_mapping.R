@@ -203,24 +203,36 @@ benchmark_ndc_reference <- function(input_rxcuis, result, provenance = NULL,
 
 .benchmark_ndc_stats_summary <- function(request_stats, elapsed) {
   s <- request_stats
-  count <- function(endpoint) sum(s$http_calls[s$endpoint %in% endpoint])
+  # Earlier instrumentation made a single attempt per logical request.
+  if (!"http_attempts" %in% names(s)) {
+    s$http_attempts <- s$http_calls
+    s$http_attempt_failures <- s$http_failures
+    s$http_retries <- numeric(nrow(s))
+    s$retry_delay_sec <- numeric(nrow(s))
+  }
+  retry_delay <- sum(s$retry_delay_sec)
+  count <- function(endpoint) sum(s$http_attempts[s$endpoint %in% endpoint])
   http <- sum(s$http_elapsed_sec)
   delay <- sum(s$rate_delay_sec)
   reads <- sum(s$cache_read_sec)
   tibble::tibble(
     n_http_calls = sum(s$http_calls), n_http_successes = sum(s$http_successes),
     n_http_failures = sum(s$http_failures),
+    n_http_attempts = sum(s$http_attempts),
+    n_http_retries = sum(s$http_retries),
+    n_http_attempt_failures = sum(s$http_attempt_failures),
+    retry_delay_sec = retry_delay,
     n_cache_hits = sum(s$cache_hits), n_cache_misses = sum(s$cache_misses),
     n_cache_errors = sum(s$cache_errors),
     http_elapsed_sec = http, rate_delay_sec = delay, cache_read_sec = reads,
     # Residual includes local computation, key hashing, cache writes and other
     # overhead. It is an estimate, not CPU time; rounding can make it negative.
-    other_elapsed_sec = elapsed - http - delay - reads,
+    other_elapsed_sec = elapsed - http - delay - retry_delay - reads,
     n_association_requests = count(c("/rxcui/{rxcui}/ndcs",
                                      "/rxcui/{rxcui}/allhistoricalndcs")),
     n_individual_status_requests = count("/ndcstatus"),
     n_bulk_status_requests = count("/allNDCstatus"),
-    n_metadata_requests = sum(s$http_calls[s$request_type == "metadata"])
+    n_metadata_requests = sum(s$http_attempts[s$request_type == "metadata"])
   )
 }
 
@@ -384,10 +396,13 @@ benchmark_ndc_mapping <- function(
                    cache_backend = cache_backend, cache_dir = cache_dir,
                    allow_reference_mismatch = allow_reference_mismatch,
                    rate_delay = config$rate_delay,
+                   timeout = config$timeout,
+                   max_tries = config$max_tries,
+                   retry_messages = config$retry_messages,
                    version_check_interval = config$version_check_interval,
                    max_products = max_products, git = git,
                    session_info = utils::sessionInfo())
-  manifest <- list(schema_version = 2L, inputs = inputs, provenance = provenance,
+  manifest <- list(schema_version = 3L, inputs = inputs, provenance = provenance,
                    settings = settings, discovery = discovery, references = references)
   if (!is.null(output_dir)) {
     dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)

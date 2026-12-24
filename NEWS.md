@@ -1,9 +1,18 @@
 # rxref (development version)
 
+## Request reliability
+
+* Added a 60-second timeout per attempt and up to three attempts for
+  transient failures. Configure `timeout`, `max_tries` and `retry_messages`
+  with `rxref_conf()`. Retries respect Retry-After if available and the
+  usual rate delay.
+* `rxref_stats()` separates logical calls from attempts, failed attempts,
+  retries and retry waits. Benchmark schema 3 counts attempts by endpoint.
+
 ## API error handling
 
 * Corrected issues related to legitimate HTTP errors being misclassified as
-  connection failures in RxNorm wand RxClass requests. Timeouts now inherit
+  connection failures in RxNorm and RxClass requests. Timeouts now inherit
   from both `rxref_timeout_error` and `rxref_connection_error`. API errors
   from the transport include the endpoint, selected inputs and HTTP status
   when available.

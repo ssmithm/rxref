@@ -19,6 +19,7 @@ test_that("get_properties retrieves known RxCUI online", {
 })
 
 test_that("rx_get_json gives informative error when API is unavailable", {
+  withr::local_options(list(rxref.max_tries = 1L))
   old <- getOption("rxref.base_url")
   on.exit(options(rxref.base_url = old), add = TRUE)
 
@@ -31,6 +32,7 @@ test_that("rx_get_json gives informative error when API is unavailable", {
 })
 
 test_that("rxclass_get_json gives informative error when API is unavailable", {
+  withr::local_options(list(rxref.max_tries = 1L))
   old <- getOption("rxref.rxclass_base_url")
   on.exit(options(rxref.rxclass_base_url = old), add = TRUE)
 

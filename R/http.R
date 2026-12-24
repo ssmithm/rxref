@@ -198,7 +198,10 @@ rx_perform_json <- function(req, service = "RxNav") {
   # Also handle clients configured to return 4xx or 5xx responses directly.
   context$status <- httr2::resp_status(response)
   if (context$status >= 400L) {
-    .rxref_abort_http(context)
+    # Preserve response headers for Retry-After even when the client
+    # returned the response without raising an HTTP condition.
+    parent <- tryCatch(httr2::resp_check_status(response), error = identity)
+    .rxref_abort_http(context, parent = parent)
   }
 
   body <- .rxref_read_response(response, context)
@@ -239,14 +242,6 @@ rx_perform_json <- function(req, service = "RxNav") {
     request_type = if (isTRUE(metadata)) "metadata" else "data"
   )
 
-  # Measure deliberate rate-limiting delay separately.
-  delay_start <- .rxref_stats_now()
-
-  rx_sleep()
-
-  stats$rate_delay_sec <- stats$rate_delay_sec +
-    (.rxref_stats_now() - delay_start)
-
   # Construct the request using the existing implementation.
   path_json <- if (grepl("\\.json$", path)) {
     path
@@ -267,28 +262,8 @@ rx_perform_json <- function(req, service = "RxNav") {
 
   attr(req, "rxref_context") <- .rxref_request_context(path, query)
 
-  # Measure HTTP retrieval and JSON parsing.
-  stats$http_calls <- stats$http_calls + 1
-
-  request_start <- .rxref_stats_now()
-  success <- FALSE
-
-  on.exit({
-    stats$http_elapsed_sec <- stats$http_elapsed_sec +
-      (.rxref_stats_now() - request_start)
-
-    if (success) {
-      stats$http_successes <- stats$http_successes + 1
-    } else {
-      stats$http_failures <- stats$http_failures + 1
-    }
-  }, add = TRUE)
-
-  result <- rx_perform_json(req, service = service)
-
-  success <- TRUE
-
-  result
+  req <- httr2::req_timeout(req, getOption("rxref.timeout", 60))
+  .rxref_request_with_retries(req, service, stats)
 }
 
 rx_get_json_uncached <- function(path, query = list(),

@@ -10,6 +10,9 @@
     ),
     rxref.cache = cachem::cache_mem(),
     rxref.rate_delay = 0.1,
+    rxref.timeout = 60,
+    rxref.max_tries = 3L,
+    rxref.retry_messages = TRUE,
     rxref.version_check_interval = 900
   )
 

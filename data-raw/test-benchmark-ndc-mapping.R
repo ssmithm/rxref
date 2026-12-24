@@ -136,3 +136,17 @@ testthat::test_that("isolated cold/warm runs checkpoint and compare against exte
   testthat::expect_true(.benchmark_ndc_equal(saved$run$result, fixture_result))
   testthat::expect_identical(rxref::rxref_cache(), original_cache)
 })
+
+testthat::test_that("benchmark counts attempts and excludes retry waits from local time", {
+  stats <- tibble::tibble(
+    endpoint = "/ndcstatus", request_type = "data",
+    http_calls = 1, http_successes = 1, http_failures = 0,
+    http_attempts = 2, http_attempt_failures = 1, http_retries = 1,
+    http_elapsed_sec = 1, rate_delay_sec = 0.2, retry_delay_sec = 2,
+    cache_hits = 0, cache_misses = 1, cache_errors = 0, cache_read_sec = 0
+  )
+  s <- .benchmark_ndc_stats_summary(stats, 4)
+  testthat::expect_equal(s$n_http_calls, 1)
+  testthat::expect_equal(s$n_individual_status_requests, 2)
+  testthat::expect_equal(s$other_elapsed_sec, 0.8)
+})

@@ -28,11 +28,13 @@ cache lookups. One bulk-cache lookup represents a pair of status lists,
 not a single HTTP response. In-session version metadata reuse is not
 counted as a response-cache hit. Direct uncached calls have no cache miss.
 
-\code{http_calls} counts invocations of the HTTP retrieval and JSON parsing
-helper, not lower-level network transfers or redirects. Success means
-that helper returned normally; endpoint-specific validation happens later.
-\code{http_elapsed_sec} includes response retrieval and JSON parsing but not
-the separate rate delay. Cache read time excludes cache writes and key
+\code{http_calls} counts logical uncached requests. Each contributes one
+success or failure after all attempts. \code{http_attempts} includes the first
+attempt and all \code{http_retries}, excluding lower-level redirects.
+\code{http_attempt_failures} includes failures followed by a successful retry.
+\code{http_elapsed_sec} includes retrieval and JSON parsing across attempts.
+\code{rate_delay_sec} and \code{retry_delay_sec} measure separate waits.
+Cache read time excludes cache writes and key
 construction. All timing values are elapsed seconds, not CPU time.
 Statistics are local to the current R process and not persisted to disk.
 }

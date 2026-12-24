@@ -5,7 +5,8 @@
 .rxref_stats_metrics <- c(
   cache_hits = 0, cache_misses = 0, cache_errors = 0,
   http_calls = 0, http_successes = 0, http_failures = 0,
-  http_elapsed_sec = 0, rate_delay_sec = 0, cache_read_sec = 0
+  http_attempts = 0, http_retries = 0, http_attempt_failures = 0,
+  retry_delay_sec = 0, http_elapsed_sec = 0, rate_delay_sec = 0, cache_read_sec = 0
 )
 
 .rxref_stats_endpoint <- function(path) {
@@ -45,11 +46,13 @@
 #' not a single HTTP response. In-session version metadata reuse is not
 #' counted as a response-cache hit. Direct uncached calls have no cache miss.
 #'
-#' `http_calls` counts invocations of the HTTP retrieval and JSON parsing
-#' helper, not lower-level network transfers or redirects. Success means
-#' that helper returned normally; endpoint-specific validation happens later.
-#' `http_elapsed_sec` includes response retrieval and JSON parsing but not
-#' the separate rate delay. Cache read time excludes cache writes and key
+#' `http_calls` counts logical uncached requests. Each contributes one
+#' success or failure after all attempts. `http_attempts` includes the first
+#' attempt and all `http_retries`, excluding lower-level redirects.
+#' `http_attempt_failures` includes failures followed by a successful retry.
+#' `http_elapsed_sec` includes retrieval and JSON parsing across attempts.
+#' `rate_delay_sec` and `retry_delay_sec` measure separate waits.
+#' Cache read time excludes cache writes and key
 #' construction. All timing values are elapsed seconds, not CPU time.
 #' Statistics are local to the current R process and not persisted to disk.
 #'

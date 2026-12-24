@@ -236,7 +236,7 @@ test_that("rx_abort_api creates rxref_api_error subclass", {
 })
 
 test_that("httr2 status errors retain the response, context and failure counts", {
-  withr::local_options(list(rxref.rate_delay = 0))
+  withr::local_options(list(rxref.rate_delay = 0, rxref.max_tries = 1L))
   rxref_stats_reset()
   withr::defer(rxref_stats_reset())
   code <- 400L
@@ -270,7 +270,7 @@ test_that("httr2 status errors retain the response, context and failure counts",
 })
 
 test_that("nested timeouts retain connection compatibility and metadata context", {
-  withr::local_options(list(rxref.rate_delay = 0))
+  withr::local_options(list(rxref.rate_delay = 0, rxref.max_tries = 1L))
   rxref_stats_reset()
   withr::defer(rxref_stats_reset())
   cause <- errorCondition("Slow transfer", class = "curl_error_operation_timedout")
@@ -289,7 +289,7 @@ test_that("nested timeouts retain connection compatibility and metadata context"
 })
 
 test_that("body errors retain HTTP success status and RxCUI context", {
-  withr::local_options(list(rxref.rate_delay = 0))
+  withr::local_options(list(rxref.rate_delay = 0, rxref.max_tries = 1L))
   rxref_stats_reset()
   withr::defer(rxref_stats_reset())
   body <- "{"

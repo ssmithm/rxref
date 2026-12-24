@@ -21,6 +21,8 @@ BugReports: https://github.com/ssmithm/rxref/issues
 Depends:
 	R (>= 4.1)
 Imports:
+	curl,
+	openssl,
 	cachem,
 	cli, 
 	digest,
@@ -36,7 +38,6 @@ Imports:
 	tidyr,
 	vctrs
 Suggests:
-    curl,
     knitr,
     rmarkdown,
     testthat (>= 3.0.0),
