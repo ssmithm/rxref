@@ -36,13 +36,17 @@ concepts.
 If \code{NULL} and \code{to = "ndc"}, defaults to \code{"active"}. Ignored when
 \code{to = "rxcui"}.}
 
-\item{show_progress}{Logical; if \code{TRUE}, show a progress bar for vectorized
-mapping operations. Defaults to \code{interactive()}.}
+\item{show_progress}{Logical. Show interactive progress bars or, in scripts,
+progress messages when explicitly enabled. Defaults to \code{interactive()}.
+For at least five inputs, scripts report the start, elapsed time and
+completion, with intermediate updates at most once per minute.}
 
 \item{status_method}{Method for assigning current NDC status (for
-RxCUI-to-NDC mapping only). \code{NULL} (default) uses \code{"auto"} for
-\code{history = "active"} and \code{"individual"} for historical mapping.
-\code{"individual"} queries each NDC; \code{"bulk"} uses release-specific ACTIVE
+RxCUI-to-NDC mapping only). \code{NULL} (default) uses \code{"auto"} for all
+history modes. Individual lookups run once per distinct NDC per call.
+All its associations share the result, including a missing status
+after exhausted retries. \code{"individual"} uses only these lookups.
+\code{"bulk"} uses release-specific ACTIVE
 and OBSOLETE NDC lists with individual lookups for unmatched codes;
 \code{"none"} returns \code{NA_character_} in \code{ndc_status} without status requests.
 For active-only mapping, \code{"auto"} assigns \code{"ACTIVE"} to valid 11-digit

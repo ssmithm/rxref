@@ -66,12 +66,8 @@ current R session.
 \examples{
 rxref_cache_info()
 
-rxref_cache_clear()
-
-rxref_cache_use_memory()
-
-\dontrun{
-rxref_cache_use_disk()
-}
-
+# Optional changes to the current session:
+# rxref_cache_use_disk()
+# rxref_cache_use_memory()
+# rxref_cache_clear()
 }

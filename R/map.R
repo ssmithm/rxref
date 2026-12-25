@@ -33,12 +33,16 @@
 #'
 #'   If `NULL` and `to = "ndc"`, defaults to `"active"`. Ignored when
 #'   `to = "rxcui"`.
-#' @param show_progress Logical; if `TRUE`, show a progress bar for vectorized
-#'   mapping operations. Defaults to `interactive()`.
+#' @param show_progress Logical. Show interactive progress bars or, in scripts,
+#'   progress messages when explicitly enabled. Defaults to `interactive()`.
+#'   For at least five inputs, scripts report the start, elapsed time and
+#'   completion, with intermediate updates at most once per minute.
 #' @param status_method Method for assigning current NDC status (for
-#'   RxCUI-to-NDC mapping only). `NULL` (default) uses `"auto"` for
-#'   `history = "active"` and `"individual"` for historical mapping.
-#'   `"individual"` queries each NDC; `"bulk"` uses release-specific ACTIVE
+#'   RxCUI-to-NDC mapping only). `NULL` (default) uses `"auto"` for all
+#'   history modes. Individual lookups run once per distinct NDC per call.
+#'   All its associations share the result, including a missing status
+#'   after exhausted retries. `"individual"` uses only these lookups.
+#'   `"bulk"` uses release-specific ACTIVE
 #'   and OBSOLETE NDC lists with individual lookups for unmatched codes;
 #'   `"none"` returns `NA_character_` in `ndc_status` without status requests.
 #'   For active-only mapping, `"auto"` assigns `"ACTIVE"` to valid 11-digit
@@ -148,8 +152,10 @@ map_to <- function(
 
   progress_name <- if (to == "rxcui") {
     "Mapping NDCs to RxCUIs"
+  } else if (history == "active") {
+    "Retrieving active NDC associations by RxCUI"
   } else {
-    "Mapping RxCUIs to NDCs"
+    "Retrieving historical NDC associations by RxCUI"
   }
 
   if (to == "rxcui") {
@@ -321,8 +327,10 @@ map_to <- function(
 #' NDCs are normalized to 11-digit format before querying RxNorm.
 #'
 #' @param x Character vector of NDCs.
-#' @param show_progress Logical; if `TRUE`, show a progress bar for vectorized
-#'   mapping operations. Defaults to `interactive()`.
+#' @param show_progress Logical. Show interactive progress bars or, in scripts,
+#'   progress messages when explicitly enabled. Defaults to `interactive()`.
+#'   For at least five inputs, scripts report the start, elapsed time and
+#'   completion, with intermediate updates at most once per minute.
 #'
 #' @return A tibble with columns:
 #' \describe{
@@ -370,12 +378,16 @@ map_ndc_to_rxcui <- function(x, show_progress = interactive()) {
 #'
 #'   If `NULL` and `to = "ndc"`, defaults to `"active"`. Ignored when
 #'   `to = "rxcui"`.
-#' @param show_progress Logical; if `TRUE`, show a progress bar for vectorized
-#'   mapping operations. Defaults to `interactive()`.
+#' @param show_progress Logical. Show interactive progress bars or, in scripts,
+#'   progress messages when explicitly enabled. Defaults to `interactive()`.
+#'   For at least five inputs, scripts report the start, elapsed time and
+#'   completion, with intermediate updates at most once per minute.
 #' @param status_method Method for assigning current NDC status (for
-#'   RxCUI-to-NDC mapping only). `NULL` (default) uses `"auto"` for
-#'   `history = "active"` and `"individual"` for historical mapping.
-#'   `"individual"` queries each NDC; `"bulk"` uses release-specific ACTIVE
+#'   RxCUI-to-NDC mapping only). `NULL` (default) uses `"auto"` for all
+#'   history modes. Individual lookups run once per distinct NDC per call.
+#'   All its associations share the result, including a missing status
+#'   after exhausted retries. `"individual"` uses only these lookups.
+#'   `"bulk"` uses release-specific ACTIVE
 #'   and OBSOLETE NDC lists with individual lookups for unmatched codes;
 #'   `"none"` returns `NA_character_` in `ndc_status` without status requests.
 #'   For active-only mapping, `"auto"` assigns `"ACTIVE"` to valid 11-digit

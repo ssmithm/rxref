@@ -16,6 +16,161 @@ rx_sleep <- function() {
   if (isTRUE(delay > 0)) Sys.sleep(delay)
 }
 
+# httr2 may wrap the curl timeout in a more general request error.
+# Walk the parent conditions to find the original cause.
+.rxref_is_timeout <- function(e) {
+  while (inherits(e, "condition")) {
+    if (inherits(e, c("curl_error_operation_timedout", "httr2_timeout")) ||
+        grepl("timed out|timeout was reached|operation too slow",
+              conditionMessage(e), ignore.case = TRUE)) {
+      return(TRUE)
+    }
+    e <- e$parent
+  }
+  FALSE
+}
+
+# Include only known API inputs, never the full URL or arbitrary parameters.
+.rxref_request_context <- function(path, query) {
+  keys <- intersect(names(query), c(
+    "ndc", "rxcui", "classId", "relaSource", "status", "tty",
+    "name", "drugName", "string"
+  ))
+  inputs <- vapply(keys, function(key) {
+    value <- paste(query[[key]], collapse = ",")
+    # Keep each input on one line and limit the length of error messages.
+    value <- gsub("[[:cntrl:]]", " ", value)
+    value <- substr(value, 1L, 100L)
+    paste0(key, "=", value)
+  }, character(1))
+  list(endpoint = path, inputs = inputs)
+}
+
+# Attach the same diagnostic fields to every failure. A connection failure
+# has no HTTP status, while a JSON parsing failure may have status 200.
+.rxref_abort_request <- function(context, message, class, parent = NULL) {
+  if (!is.null(context$endpoint)) {
+    details <- paste(c(context$endpoint, context$inputs), collapse = " ")
+    message <- paste(message, details, sep = "\n")
+  }
+
+  rx_abort_api(
+    message = message,
+    class = class,
+    parent = parent,
+    service = context$service,
+    status_code = context$status,
+    endpoint = context$endpoint,
+    inputs = context$inputs
+  )
+}
+
+# Use the same classification whether httr2 raised an error or returned
+# a response with an unsuccessful status.
+.rxref_abort_http <- function(context, parent = NULL) {
+  status <- context$status
+
+  if (is.na(status)) {
+    .rxref_abort_request(
+      context,
+      paste(context$service, "API returned an HTTP error."),
+      "rxref_http_error",
+      parent
+    )
+  }
+
+  if (status == 429L) {
+    class <- "rxref_rate_limit_error"
+    hint <- "The request may have been rate-limited. Try again later."
+  } else if (status == 404L) {
+    class <- "rxref_not_found_error"
+    hint <- "The requested endpoint or resource was not found."
+  } else if (status >= 500L) {
+    class <- "rxref_server_error"
+    hint <- "This appears to be a temporary server-side issue. Please retry later."
+  } else {
+    class <- "rxref_http_error"
+    hint <- "The API returned an unsuccessful response."
+  }
+
+  message <- sprintf(
+    "%s API request failed with status %d. %s",
+    context$service, status, hint
+  )
+  .rxref_abort_request(context, message, class, parent)
+}
+
+# httr2 usually raises an error for 4xx and 5xx responses before
+# req_perform() returns. Check for an HTTP response first.
+.rxref_handle_request_error <- function(e, context) {
+  if (inherits(e, "httr2_http")) {
+    if (inherits(e$resp, "httr2_response")) {
+      context$status <- httr2::resp_status(e$resp)
+    } else if (is.numeric(e$status) && length(e$status) == 1L) {
+      context$status <- e$status
+    }
+
+    .rxref_abort_http(context, parent = e)
+  }
+
+  # Keep timeouts compatible with existing connection error handlers.
+  if (.rxref_is_timeout(e)) {
+    .rxref_abort_request(
+      context,
+      paste(context$service, "API request timed out."),
+      c("rxref_timeout_error", "rxref_connection_error"),
+      parent = e
+    )
+  }
+
+  connection_message <- grepl(
+    "could not resolve host|failed to connect",
+    conditionMessage(e),
+    ignore.case = TRUE
+  )
+
+  if (inherits(e, c("httr2_failure", "curl_error")) || connection_message) {
+    .rxref_abort_request(
+      context,
+      paste(context$service, "API request failed. rxref could not connect to the API."),
+      "rxref_connection_error",
+      parent = e
+    )
+  }
+
+  # Optional lookups can turn API failures into missing values.
+  # Let unrelated errors propagate so programming mistakes stay visible.
+  stop(e)
+}
+
+# An empty body can trigger a read error or yield an empty string.
+# Both cases should produce the same rxref error.
+.rxref_read_response <- function(response, context) {
+  empty_message <- paste(context$service, "API response was empty.")
+
+  body <- tryCatch(
+    httr2::resp_body_string(response),
+    error = function(e) {
+      if (grepl("empty body", conditionMessage(e), ignore.case = TRUE)) {
+        .rxref_abort_request(context, empty_message, "rxref_empty_response_error", e)
+      }
+
+      .rxref_abort_request(
+        context,
+        paste(context$service, "API response could not be read."),
+        "rxref_response_error",
+        parent = e
+      )
+    }
+  )
+
+  if (!nzchar(trimws(body))) {
+    .rxref_abort_request(context, empty_message, "rxref_empty_response_error")
+  }
+
+  body
+}
+
 #' Perform an RxNav/RxClass request and parse JSON
 #'
 #' @param req An httr2 request object.
@@ -26,121 +181,38 @@ rx_sleep <- function() {
 #' @keywords internal
 #' @noRd
 rx_perform_json <- function(req, service = "RxNav") {
-  resp <- tryCatch(
+  # Direct callers may supply a plain httr2 request without endpoint details.
+  details <- attr(req, "rxref_context", exact = TRUE)
+  context <- list(
+    service = service,
+    endpoint = details$endpoint,
+    inputs = details$inputs,
+    status = NA_integer_
+  )
+
+  response <- tryCatch(
     httr2::req_perform(req),
-    error = function(e) {
-      rx_abort_api(
-        paste(
-          service, "API request failed.",
-          "rxref could not connect to the API.",
-          "Check your internet connection and try again.",
-          sep = "\n"
-        ),
-        class = "rxref_connection_error",
-        parent = e
-      )
-    }
+    error = function(e) .rxref_handle_request_error(e, context)
   )
 
-  status <- httr2::resp_status(resp)
-
-  if (identical(status, 429L)) {
-    rx_abort_api(
-      paste(
-        service, "API request failed with status 429.",
-        "The request may have been rate-limited.",
-        "Try increasing `rate_delay` or retrying later.",
-        sep = "\n"
-      ),
-      class = "rxref_rate_limit_error"
-    )
+  # Also handle clients configured to return 4xx or 5xx responses directly.
+  context$status <- httr2::resp_status(response)
+  if (context$status >= 400L) {
+    # Preserve response headers for Retry-After even when the client
+    # returned the response without raising an HTTP condition.
+    parent <- tryCatch(httr2::resp_check_status(response), error = identity)
+    .rxref_abort_http(context, parent = parent)
   }
 
-  if (identical(status, 404L)) {
-    rx_abort_api(
-      paste(
-        service, "API request failed with status 404.",
-        "The requested endpoint or resource was not found.",
-        sep = "\n"
-      ),
-      class = "rxref_not_found_error"
-    )
-  }
-
-  if (status >= 500L) {
-    rx_abort_api(
-      paste(
-        service, "API request failed with status", status, ".",
-        "This appears to be a temporary server-side issue.",
-        "Please retry later.",
-        sep = "\n"
-      ),
-      class = "rxref_server_error"
-    )
-  }
-
-  if (status >= 400L) {
-    rx_abort_api(
-      paste(
-        service, "API request failed with status", status, ".",
-        "The API returned an unsuccessful response.",
-        sep = "\n"
-      ),
-      class = "rxref_http_error"
-    )
-  }
-
-  txt <- tryCatch(
-    httr2::resp_body_string(resp),
-    error = function(e) {
-      msg <- conditionMessage(e)
-
-      if (grepl("empty body", msg, ignore.case = TRUE)) {
-        rx_abort_api(
-          paste(
-            service, "API response was empty.",
-            "The API returned an empty response body.",
-            sep = "\n"
-          ),
-          class = "rxref_empty_response_error",
-          parent = e
-        )
-      }
-
-      rx_abort_api(
-        paste(
-          service, "API response could not be read.",
-          "The API returned a response, but rxref could not read the response body.",
-          sep = "\n"
-        ),
-        class = "rxref_response_error",
-        parent = e
-      )
-    }
-  )
-
-  if (!nzchar(txt)) {
-    rx_abort_api(
-      paste(
-        service, "API response was empty.",
-        "The API returned an empty response body.",
-        sep = "\n"
-      ),
-      class = "rxref_empty_response_error"
-    )
-  }
-
+  body <- .rxref_read_response(response, context)
   tryCatch(
-    jsonlite::fromJSON(txt, simplifyVector = FALSE),
+    jsonlite::fromJSON(body, simplifyVector = FALSE),
     error = function(e) {
-      rx_abort_api(
-        paste(
-          service, "API response could not be parsed.",
-          "The API returned malformed or unexpected JSON.",
-          "Please retry later.",
-          sep = "\n"
-        ),
-        class = "rxref_json_error",
+      .rxref_abort_request(
+        context,
+        paste(service, "API response could not be parsed.",
+              "The API returned malformed or unexpected JSON. Please retry later."),
+        "rxref_json_error",
         parent = e
       )
     }
@@ -162,16 +234,36 @@ rx_perform_json <- function(req, service = "RxNav") {
 
 # Shared uncached transport. Version requests use the same rate limiting,
 # parsing and API error handling as data requests, but never use memoise.
-.rxref_request_json <- function(client, path, query, service, metadata = FALSE) {
-  rx_sleep()
-  path_json <- if (grepl("\\.json$", path)) path else paste0(path, ".json")
+.rxref_request_json <- function(client, path, query, service,
+                                metadata = FALSE) {
+  stats <- .rxref_stats_bucket(
+    service,
+    path,
+    request_type = if (isTRUE(metadata)) "metadata" else "data"
+  )
+
+  # Construct the request using the existing implementation.
+  path_json <- if (grepl("\\.json$", path)) {
+    path
+  } else {
+    paste0(path, ".json")
+  }
+
   req <- client |>
     httr2::req_url_path_append(path_json) |>
     httr2::req_url_query(!!!query, .multi = "explode")
+
   if (isTRUE(metadata)) {
-    req <- httr2::req_headers(req, `Cache-Control` = "no-cache")
+    req <- httr2::req_headers(
+      req,
+      `Cache-Control` = "no-cache"
+    )
   }
-  rx_perform_json(req, service = service)
+
+  attr(req, "rxref_context") <- .rxref_request_context(path, query)
+
+  req <- httr2::req_timeout(req, getOption("rxref.timeout", 60))
+  .rxref_request_with_retries(req, service, stats)
 }
 
 rx_get_json_uncached <- function(path, query = list(),
@@ -186,7 +278,7 @@ rx_get_json_uncached <- function(path, query = list(),
       # version_key is intentionally part of the memoise key, not the URL.
       rx_get_json_uncached(path, query, base_url)
     },
-    cache = cache
+    cache = .rxref_stats_cache_proxy(cache)
   )
 }
 
@@ -203,10 +295,19 @@ rx_get_json <- function(path, query = list()) {
     .rxref_memo_env$rx_get_json_cache <- cache
   }
 
-  .rxref_memo_env$rx_get_json(
-    path = path, query = query, base_url = base_url,
-    version_key = list(service = "RxNorm", version = version$rxnorm_version,
-                       api_version = version$api_version)
+  .rxref_stats_memo_call(
+    service = "RxNorm",
+    path = path,
+    expr = .rxref_memo_env$rx_get_json(
+      path = path,
+      query = query,
+      base_url = base_url,
+      version_key = list(
+        service = "RxNorm",
+        version = version$rxnorm_version,
+        api_version = version$api_version
+      )
+    )
   )
 }
 
@@ -259,7 +360,7 @@ rxclass_get_json_uncached <- function(path, query = list(),
     function(path, query, base_url, version_key) {
       rxclass_get_json_uncached(path, query, base_url)
     },
-    cache = cache
+    cache = .rxref_stats_cache_proxy(cache)
   )
 }
 
@@ -267,21 +368,40 @@ rxclass_get_json_uncached <- function(path, query = list(),
 #' @noRd
 rxclass_get_json <- function(path, query = list()) {
   base_url <- .rxref_rxclass_url()
-  version_key <- .rxref_rxclass_cache_key(path, query, base_url)
+  version_key <- .rxref_rxclass_cache_key(
+    path,
+    query,
+    base_url
+  )
 
   if (is.null(version_key)) {
-    return(rxclass_get_json_uncached(path, query, base_url))
+    return(
+      rxclass_get_json_uncached(path, query, base_url)
+    )
   }
 
   cache <- .rxref_get_cache()
+
   if (is.null(.rxref_memo_env$rxclass_get_json) ||
-      !identical(cache, .rxref_memo_env$rxclass_get_json_cache)) {
-    .rxref_memo_env$rxclass_get_json <- .make_rxclass_get_json(cache)
+      !identical(
+        cache,
+        .rxref_memo_env$rxclass_get_json_cache
+      )) {
+    .rxref_memo_env$rxclass_get_json <-
+      .make_rxclass_get_json(cache)
+
     .rxref_memo_env$rxclass_get_json_cache <- cache
   }
 
-  .rxref_memo_env$rxclass_get_json(
-    path = path, query = query, base_url = base_url, version_key = version_key
+  .rxref_stats_memo_call(
+    service = "RxClass",
+    path = path,
+    expr = .rxref_memo_env$rxclass_get_json(
+      path = path,
+      query = query,
+      base_url = base_url,
+      version_key = version_key
+    )
   )
 }
 

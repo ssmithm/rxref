@@ -9,8 +9,10 @@ map_ndc_to_rxcui(x, show_progress = interactive())
 \arguments{
 \item{x}{Character vector of NDCs.}
 
-\item{show_progress}{Logical; if \code{TRUE}, show a progress bar for vectorized
-mapping operations. Defaults to \code{interactive()}.}
+\item{show_progress}{Logical. Show interactive progress bars or, in scripts,
+progress messages when explicitly enabled. Defaults to \code{interactive()}.
+For at least five inputs, scripts report the start, elapsed time and
+completion, with intermediate updates at most once per minute.}
 }
 \value{
 A tibble with columns:

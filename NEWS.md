@@ -1,10 +1,65 @@
-# rxref (development version)
+# rxref 0.7.0
 
-* Clarified `ingredients_for_rxcui()` return columns, long-format output,
-  IN/PIN/MIN interpretation, and historical retrieval limitations.
-* Fixed `ingredients_for_rxcui()` to return a correctly typed zero-row
-  tibble for empty or all-missing inputs instead of raising a column-renaming
-  error; added offline regression tests.
+## Changes to historical NDC mapping
+
+* For `history = "direct"` and `history = "all"`, the default status
+  method changes from `"individual"` to `"auto"`. Active mapping is unchanged.
+  To keep the v0.6.0 (and prior) historical lookup strategy, set
+  `status_method = "individual"`.
+* Automatic selection reuses cached bulk status lists for the current
+  release. Without cached lists, it downloads ACTIVE and OBSOLETE lists
+  when the mapping contains at least 100 distinct nonmissing, nonempty
+  NDCs. Smaller mappings use individual lookups.
+* Bulk retrieval checks unmatched NDCs individually. Bulk downloads can
+  use more memory, and a failed bulk download stops mapping.
+* Each distinct NDC now gets one individual lookup per mapping call,
+  including during bulk fallback. All associations for that NDC share
+  the result, including `NA` if the lookup fails. This also affects
+  filtering by status.
+
+## Request reliability and monitoring
+
+* HTTP attempts now time out after 60 seconds by default. Transient
+  failures get up to three attempts in total with exponential backoff.
+  A valid Retry-After header is honored. However, if the requested wait
+  exceeds 300 seconds, the request fails without further attempts.
+  Configure `timeout`, `max_tries` and `retry_messages` with `rxref_conf()`.
+* RxNorm and RxClass HTTP errors retain their HTTP classification.
+  Timeouts inherit from both `rxref_timeout_error` and
+  `rxref_connection_error`. Transport errors identify the endpoint,
+  selected inputs and HTTP status when available.
+* Use `rxref_stats()` to inspect session totals by service, endpoint and
+  request type. Statistics distinguish logical calls from HTTP attempts
+  and report retries, failures, cache activity and elapsed times.
+  Version checks and bulk status cache lookups appear separately.
+  `rxref_stats_reset()` clears the counters and preserves cached responses.
+
+## Progress reporting
+
+* Scripts can opt in with `show_progress = TRUE` to report stage start
+  and completion, counts, percentage and elapsed time. Intermediate
+  updates occur at most once per minute as inputs finish. Interactive
+  sessions retain progress bars as in prior versions.
+* NDC mapping reports association retrieval and status retrieval
+  separately. Individual lookup progress counts distinct NDCs.
+
+## Product and ingredient queries
+
+* `products_for_ingredients()` builds columns directly from historical
+  concept lists to reduce local processing time.
+* Product expansion now consistently sends multiple term types in one
+  space-separated parameter, per current NLM documentation. Product
+  verification and clinical attribute retrieval can reuse cached IN/PIN
+  responses.
+* `ingredients_for_rxcui()` returns a typed zero-row tibble for empty
+  or all-missing inputs. Its documentation clarifies the returned columns,
+  long format, IN/PIN/MIN interpretation and historical limitations.
+
+## Developer tools
+
+* Added product pipeline benchmarks and expanded NDC mapping benchmarks
+  with endpoint statistics, memory and disk cache comparisons, incremental
+  results and provenance checks for external reference datasets.
 
 # rxref 0.6.0
 

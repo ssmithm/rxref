@@ -17,6 +17,8 @@ navbar:
         href: articles/case_study_glp1ra.html
       - text: "Building route-specific RxCUI and NDC lists"
         href: articles/route_specific_lists.html
+      - text: "Running and auditing large historical NDC mappings"
+        href: articles/historical_ndc_workflows.html
 
 reference:
 - title: "Resolve and inspect RxNorm concepts"
@@ -121,8 +123,8 @@ reference:
 
 - title: "Package configuration"
   desc: >
-    Configure API settings, version-check intervals, and version-aware
-    API-response caching.
+    Configure timeouts, retries, rate delays and version checks. Manage
+    memory and disk caches.
   contents:
   - rxref_conf
   - rxref_cache
@@ -131,3 +133,11 @@ reference:
   - rxref_cache_use_memory
   - rxref_cache_use_disk
   - rxref_cache_disable
+
+- title: "Performance monitoring"
+  desc: >
+    Compare HTTP calls, attempts, retries and cache hits by endpoint.
+    Reset statistics without clearing cached responses.
+  contents:
+  - rxref_stats
+  - rxref_stats_reset

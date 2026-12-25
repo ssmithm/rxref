@@ -27,7 +27,8 @@
 #' @param class_types Optional filter on returned class types, such as `"EPC"`,
 #'   `"MOA"`, `"PE"`, `"DISEASE"`, `"CHEM"`, `"VA"`, or `"ATC1-4"`.
 #' @param keep_input Logical; if `TRUE`, includes the original input value.
-#' @param show_progress Logical. Show a progress bar in interactive sessions.
+#' @param show_progress Logical. Show interactive progress bars or, in scripts,
+#'   progress messages when explicitly enabled. Defaults to `interactive()`.
 #'   Progress is shown only when at least 5 inputs are supplied.
 #'
 #' @return A tibble with one row per RxClass assertion.
@@ -132,7 +133,8 @@ get_classes <- function(
 #'   returns the full source-specific rows, including matched RxCUI, drug name,
 #'   and term type.
 #' @param keep_input Logical; if `TRUE`, includes the original input value.
-#' @param show_progress Logical. Show a progress bar in interactive sessions.
+#' @param show_progress Logical. Show interactive progress bars or, in scripts,
+#'   progress messages when explicitly enabled. Defaults to `interactive()`.
 #'   Progress is shown only when at least 5 inputs are supplied.
 #'
 #' @return A tibble of class-like RxClass assertions.
@@ -246,7 +248,8 @@ get_drug_classes <- function(x,
 #' @param x Character vector of RxCUIs or drug names.
 #' @param by One of `"rxcui"` or `"name"`.
 #' @param keep_input Logical; if `TRUE`, includes the original input value.
-#' @param show_progress Logical. Show a progress bar in interactive sessions.
+#' @param show_progress Logical. Show interactive progress bars or, in scripts,
+#'   progress messages when explicitly enabled. Defaults to `interactive()`.
 #'   Progress is shown only when at least 5 inputs are supplied.
 #'
 #' @return A tibble of ATC class assertions.
@@ -276,7 +279,8 @@ get_atc <- function(x,
 #' @param x Character vector of RxCUIs or drug names.
 #' @param by One of `"rxcui"` or `"name"`.
 #' @param keep_input Logical; if `TRUE`, includes the original input value.
-#' @param show_progress Logical. Show a progress bar in interactive sessions.
+#' @param show_progress Logical. Show interactive progress bars or, in scripts,
+#'   progress messages when explicitly enabled. Defaults to `interactive()`.
 #'   Progress is shown only when at least 5 inputs are supplied.
 #'
 #' @return A tibble of ATCPROD class assertions.
@@ -305,7 +309,8 @@ get_atcprod <- function(x,
 #' @param x Character vector of RxCUIs or drug names.
 #' @param by One of `"rxcui"` or `"name"`.
 #' @param keep_input Logical; if `TRUE`, includes the original input value.
-#' @param show_progress Logical. Show a progress bar in interactive sessions.
+#' @param show_progress Logical. Show interactive progress bars or, in scripts,
+#'   progress messages when explicitly enabled. Defaults to `interactive()`.
 #'   Progress is shown only when at least 5 inputs are supplied.
 #'
 #' @return A tibble of established pharmacologic class assertions.
@@ -340,7 +345,8 @@ get_epc <- function(x,
 #' @param relas Optional MED-RT relationship filter.
 #' @param class_types Optional MED-RT class type filter.
 #' @param keep_input Logical; if `TRUE`, includes the original input value.
-#' @param show_progress Logical. Show a progress bar in interactive sessions.
+#' @param show_progress Logical. Show interactive progress bars or, in scripts,
+#'   progress messages when explicitly enabled. Defaults to `interactive()`.
 #'   Progress is shown only when at least 5 inputs are supplied.
 #'
 #' @return A tibble of MED-RT assertions.
@@ -376,7 +382,8 @@ get_medrt <- function(x,
 #' @param x Character vector of RxCUIs or drug names.
 #' @param by One of `"rxcui"` or `"name"`.
 #' @param keep_input Logical; if `TRUE`, includes the original input value.
-#' @param show_progress Logical. Show a progress bar in interactive sessions.
+#' @param show_progress Logical. Show interactive progress bars or, in scripts,
+#'   progress messages when explicitly enabled. Defaults to `interactive()`.
 #'   Progress is shown only when at least 5 inputs are supplied.
 #'
 #' @return A tibble of MED-RT mechanism-of-action assertions.
@@ -406,7 +413,8 @@ get_medrt_moa <- function(x,
 #' @param x Character vector of RxCUIs or drug names.
 #' @param by One of `"rxcui"` or `"name"`.
 #' @param keep_input Logical; if `TRUE`, includes the original input value.
-#' @param show_progress Logical. Show a progress bar in interactive sessions.
+#' @param show_progress Logical. Show interactive progress bars or, in scripts,
+#'   progress messages when explicitly enabled. Defaults to `interactive()`.
 #'   Progress is shown only when at least 5 inputs are supplied.
 #'
 #' @return A tibble of MED-RT physiologic-effect assertions.
@@ -436,7 +444,8 @@ get_medrt_pe <- function(x,
 #' @param x Character vector of RxCUIs or drug names.
 #' @param by One of `"rxcui"` or `"name"`.
 #' @param keep_input Logical; if `TRUE`, includes the original input value.
-#' @param show_progress Logical. Show a progress bar in interactive sessions.
+#' @param show_progress Logical. Show interactive progress bars or, in scripts,
+#'   progress messages when explicitly enabled. Defaults to `interactive()`.
 #'   Progress is shown only when at least 5 inputs are supplied.
 #'
 #' @return A tibble of MED-RT contraindication assertions.
@@ -468,7 +477,8 @@ get_contraindications <- function(x,
 #' @param x Character vector of RxCUIs or drug names.
 #' @param by One of `"rxcui"` or `"name"`.
 #' @param keep_input Logical; if `TRUE`, includes the original input value.
-#' @param show_progress Logical. Show a progress bar in interactive sessions.
+#' @param show_progress Logical. Show interactive progress bars or, in scripts,
+#'   progress messages when explicitly enabled. Defaults to `interactive()`.
 #'   Progress is shown only when at least 5 inputs are supplied.
 #'
 #' @return A tibble of MED-RT may-treat assertions.
@@ -499,7 +509,8 @@ get_may_treat <- function(x,
 #' @param by One of `"rxcui"` or `"name"`.
 #' @param rela_source Relationship source. Defaults to FDASPL, DAILYMED, and MEDRT.
 #' @param keep_input Logical; if `TRUE`, includes the original input value.
-#' @param show_progress Logical. Show a progress bar in interactive sessions.
+#' @param show_progress Logical. Show interactive progress bars or, in scripts,
+#'   progress messages when explicitly enabled. Defaults to `interactive()`.
 #'   Progress is shown only when at least 5 inputs are supplied.
 #'
 #' @return A tibble of chemical-structure assertions.
@@ -532,7 +543,8 @@ get_chemical_structure <- function(x,
 #' @param by One of `"rxcui"` or `"name"`.
 #' @param extended Logical; if `TRUE`, includes extended VA class assertions.
 #' @param keep_input Logical; if `TRUE`, includes the original input value.
-#' @param show_progress Logical. Show a progress bar in interactive sessions.
+#' @param show_progress Logical. Show interactive progress bars or, in scripts,
+#'   progress messages when explicitly enabled. Defaults to `interactive()`.
 #'   Progress is shown only when at least 5 inputs are supplied.
 #'
 #' @return A tibble of VA class assertions.
@@ -740,7 +752,8 @@ get_class_members <- function(class_id,
 #' @param x Character vector of RxCUIs or drug names.
 #' @param by One of `"rxcui"` or `"name"`.
 #' @param rela_source Optional RxClass relationship source filter.
-#' @param show_progress Logical. Show a progress bar in interactive sessions.
+#' @param show_progress Logical. Show interactive progress bars or, in scripts,
+#'   progress messages when explicitly enabled. Defaults to `interactive()`.
 #'   Progress is shown only when at least 5 inputs are supplied.
 #'
 #' @return A tibble summarizing available relationship/class-type combinations.

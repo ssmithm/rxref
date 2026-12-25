@@ -12,14 +12,46 @@
 #'   in seconds, before checking the server again. Defaults to 900 (15 minutes).
 #'   Set to zero to check before every eligible response-cache lookup.
 #'   Explicit version and provenance helpers always refresh metadata.
+#' @param timeout Time limit, in seconds, per HTTP attempt (default 60,
+#'   minimum 0.001). Waiting between attempts is separate.
+#' @param max_tries Total attempts per uncached request (default 3).
+#'   Set to 1 to disable retries.
+#' @param retry_messages Show retry messages even in noninteractive sessions
+#'   (default TRUE). Setting FALSE leaves warnings and errors enabled.
+#' @details Transient connection failures, timeouts and HTTP 408, 429, 500,
+#'   502, 503 and 504 may be retried. Both data and version requests use
+#'   these settings. Each attempt observes the rate delay. Retry waits
+#'   start at 2 seconds (10 for HTTP 429), double with each retry and
+#'   include up to 1 second of jitter, capped at 30 seconds in total per wait.
+#'   A valid Retry-After header takes precedence. If it exceeds 300 seconds,
+#'   the request fails without retrying. Parsing errors are not retried.
 #' @return A named list of current settings.
-#' @seealso [rxref_provenance()], [rxnorm_version()]
+#' @seealso [rxref_provenance()], [rxnorm_version()], [rxref_stats()]
+#' @examples
+#' settings <- rxref_conf()
+#' settings[c("timeout", "max_tries", "retry_messages")]
 #' @export
 rxref_conf <- function(base_url = getOption("rxref.base_url"),
                        rate_delay = getOption("rxref.rate_delay"),
                        cache = getOption("rxref.cache"),
                        rxclass_base_url = getOption("rxref.rxclass_base_url"),
-                       version_check_interval = getOption("rxref.version_check_interval")) {
+                       version_check_interval = getOption("rxref.version_check_interval"),
+                       timeout = getOption("rxref.timeout", 60),
+                       max_tries = getOption("rxref.max_tries", 3L),
+                       retry_messages = getOption("rxref.retry_messages", TRUE)) {
+  if (!is.numeric(timeout) || length(timeout) != 1L ||
+      !is.finite(timeout) || timeout < 0.001) {
+    stop("`timeout` must be a finite number of at least 0.001 seconds.", call. = FALSE)
+  }
+  if (!is.numeric(max_tries) || length(max_tries) != 1L ||
+      !is.finite(max_tries) || max_tries < 1 || max_tries > .Machine$integer.max ||
+      max_tries != floor(max_tries)) {
+    stop("`max_tries` must be a positive whole number in integer range.", call. = FALSE)
+  }
+  if (!is.logical(retry_messages) || length(retry_messages) != 1L || is.na(retry_messages)) {
+    stop("`retry_messages` must be TRUE or FALSE.", call. = FALSE)
+  }
+
   if (!missing(version_check_interval)) {
     if (!is.numeric(version_check_interval) ||
         length(version_check_interval) != 1L || is.na(version_check_interval) ||
@@ -34,6 +66,9 @@ rxref_conf <- function(base_url = getOption("rxref.base_url"),
          call. = FALSE)
   }
 
+  if (!missing(timeout)) options(rxref.timeout = timeout)
+  if (!missing(max_tries)) options(rxref.max_tries = as.integer(max_tries))
+  if (!missing(retry_messages)) options(rxref.retry_messages = retry_messages)
   if (!missing(base_url)) options(rxref.base_url = base_url)
   if (!missing(rate_delay)) options(rxref.rate_delay = rate_delay)
   if (!missing(cache)) options(rxref.cache = cache)
@@ -47,7 +82,10 @@ rxref_conf <- function(base_url = getOption("rxref.base_url"),
     rate_delay = getOption("rxref.rate_delay"),
     cache = getOption("rxref.cache"),
     rxclass_base_url = .rxref_rxclass_url(),
-    version_check_interval = .rxref_version_interval()
+    version_check_interval = .rxref_version_interval(),
+    timeout = timeout,
+    max_tries = as.integer(max_tries),
+    retry_messages = retry_messages
   )
 }
 
@@ -78,14 +116,10 @@ rxref_conf <- function(base_url = getOption("rxref.base_url"),
 #' @examples
 #' rxref_cache_info()
 #'
-#' rxref_cache_clear()
-#'
-#' rxref_cache_use_memory()
-#'
-#' \dontrun{
-#' rxref_cache_use_disk()
-#' }
-#'
+#' # Optional changes to the current session:
+#' # rxref_cache_use_disk()
+#' # rxref_cache_use_memory()
+#' # rxref_cache_clear()
 #' @export
 rxref_cache <- function() {
   .rxref_get_cache()

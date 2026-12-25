@@ -1,6 +1,6 @@
 Package: rxref
 Title: Tidy Utilities for 'RxNorm' and NDC Resolution
-Version: 0.6.0
+Version: 0.7.0
 Authors@R:
 	c(person(
 	given = "Steven", 
@@ -21,6 +21,8 @@ BugReports: https://github.com/ssmithm/rxref/issues
 Depends:
 	R (>= 4.1)
 Imports:
+	curl,
+	openssl,
 	cachem,
 	cli, 
 	digest,
@@ -36,10 +38,9 @@ Imports:
 	tidyr,
 	vctrs
 Suggests:
-    curl,
     knitr,
     rmarkdown,
-    testthat (>= 3.0.0),
+    testthat (>= 3.2.0),
     withr
 VignetteBuilder: knitr
 Config/testthat/edition: 3

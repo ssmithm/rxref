@@ -1,7 +1,8 @@
 #' Get core RxNorm properties for one or more RxCUIs
 #'
 #' @param rxcui Character vector of RxCUIs
-#' @param show_progress Logical. Show a progress bar in interactive sessions.
+#' @param show_progress Logical. Show interactive progress bars or, in scripts,
+#'   progress messages when explicitly enabled. Defaults to `interactive()`.
 #'
 #' @return tibble with rxcui, name, synonym, tty, language, suppress, umlscui.
 #'

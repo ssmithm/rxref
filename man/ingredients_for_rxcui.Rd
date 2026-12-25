@@ -18,7 +18,8 @@ ingredients_for_rxcui(
 
 \item{include_min}{Logical. Include multiple ingredient concepts (\code{MIN}).}
 
-\item{show_progress}{Logical. Show a progress bar in interactive sessions.}
+\item{show_progress}{Logical. Show interactive progress bars or, in scripts,
+progress messages when explicitly enabled. Defaults to \code{interactive()}.}
 }
 \value{
 A tibble with one row per distinct input RxCUI/ingredient concept

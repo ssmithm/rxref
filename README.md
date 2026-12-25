@@ -68,10 +68,37 @@ You can install the development version of `rxref` from
 pak::pak("ssmithm/rxref")
 ```
 
-## Basic Workflow: ingredients to products
+## Quick start
 
-This is a basic example for querying product RxCUIs associated with the
-ingredient lisinopril (a blood pressure-lowering drug):
+To look up current National Drug Codes (NDCs) for a known RxNorm concept
+identifier (RxCUI), keep both identifiers as character strings so
+leading zeros survive export and reimport.
+
+``` r
+library(rxref)
+
+current <- map_rxcui_to_ndc("314077")
+head(current)
+```
+
+For a retrospective study, make two decisions independently.
+
+- [Which products to include](#active-and-historical-rxnorm-concepts).
+  Use `concept_status` during ingredient expansion to include older
+  products.
+- [Which NDC associations to
+  retrieve](#understanding-active-and-historical-ndcs). Use `history`
+  during mapping. The separate `status_method` argument controls how
+  rxref obtains each NDC’s **current** status.
+
+For a large run, see [API use and caching](#api-use-and-caching) and
+[reproducibility and data
+provenance](#reproducibility-and-data-provenance).
+
+## From ingredient names to products
+
+Find lisinopril products, including combinations with other ingredients.
+The term type (`tty`) describes the kind of RxNorm concept returned.
 
 ``` r
 library(rxref)
@@ -108,10 +135,10 @@ lisinopril_products |>
 | 29046 | 104378 | `lisinopril 20 MG Oral Tablet [Zestril]` | SBD | 1 |
 | 29046 | 1806890 | `lisinopril 1 MG/ML Oral Solution [Qbrelis]` | SBD | 1 |
 | 29046 | 206765 | `lisinopril 10 MG Oral Tablet [Prinivil]` | SBD | 1 |
-| 29046 | 206766 | `lisinopril 20 MG Oral Tablet [Prinivil]` | SBD | 1 |
 | 29046 | 206771 | `lisinopril 40 MG Oral Tablet [Zestril]` | SBD | 1 |
 | 29046 | 213482 | `lisinopril 30 MG Oral Tablet [Zestril]` | SBD | 1 |
 | 29046 | 823971 | `hydrochlorothiazide 25 MG / lisinopril 20 MG Oral Tablet [Zestoretic]` | SBD | 2 |
+| 29046 | 823982 | `hydrochlorothiazide 12.5 MG / lisinopril 20 MG Oral Tablet [Zestoretic]` | SBD | 2 |
 
 ``` r
 
@@ -122,7 +149,7 @@ lisinopril_products |>
 #> # A tibble: 4 × 3
 #>   tty   n_ingredients     n
 #>   <chr>         <int> <int>
-#> 1 SBD               1     9
+#> 1 SBD               1     8
 #> 2 SCD               1     7
 #> 3 SBD               2     3
 #> 4 SCD               2     3
@@ -198,7 +225,7 @@ attrs <- get_clinical_attributes(lisinopril_products$product_rxcui)
 
 attrs |>
   select(rxcui, related_rxcui, name, strength, dose_form, route, tty)
-#> # A tibble: 22 × 7
+#> # A tibble: 21 × 7
 #>    rxcui   related_rxcui name                     strength dose_form route tty  
 #>    <chr>   <chr>         <chr>                    <chr>    <chr>     <chr> <chr>
 #>  1 104375  104375        lisinopril 2.5 MG Oral … 2.5 MG   Oral Tab… ORAL  SBD  
@@ -207,11 +234,11 @@ attrs |>
 #>  4 104378  104378        lisinopril 20 MG Oral T… 20 MG    Oral Tab… ORAL  SBD  
 #>  5 1806890 1806890       lisinopril 1 MG/ML Oral… 1 MG/ML  Oral Sol… ORAL  SBD  
 #>  6 206765  206765        lisinopril 10 MG Oral T… 10 MG    Oral Tab… ORAL  SBD  
-#>  7 206766  206766        lisinopril 20 MG Oral T… 20 MG    Oral Tab… ORAL  SBD  
-#>  8 206771  206771        lisinopril 40 MG Oral T… 40 MG    Oral Tab… ORAL  SBD  
-#>  9 213482  213482        lisinopril 30 MG Oral T… 30 MG    Oral Tab… ORAL  SBD  
-#> 10 823971  823971        hydrochlorothiazide 25 … 25 MG /… Oral Tab… ORAL  SBD  
-#> # ℹ 12 more rows
+#>  7 206771  206771        lisinopril 40 MG Oral T… 40 MG    Oral Tab… ORAL  SBD  
+#>  8 213482  213482        lisinopril 30 MG Oral T… 30 MG    Oral Tab… ORAL  SBD  
+#>  9 823971  823971        hydrochlorothiazide 25 … 25 MG /… Oral Tab… ORAL  SBD  
+#> 10 823982  823982        hydrochlorothiazide 12.… 12.5 MG… Oral Tab… ORAL  SBD  
+#> # ℹ 11 more rows
 ```
 
 Products can also be filtered by route:
@@ -223,7 +250,7 @@ oral_lisinopril <- filter_products_by_route(
 )
 
 oral_lisinopril 
-#> # A tibble: 22 × 8
+#> # A tibble: 21 × 8
 #>    ingredient_rxcui product_rxcui name       tty   n_ingredients route dose_form
 #>    <chr>            <chr>         <chr>      <chr>         <int> <chr> <chr>    
 #>  1 29046            104375        lisinopri… SBD               1 ORAL  Oral Tab…
@@ -232,11 +259,11 @@ oral_lisinopril
 #>  4 29046            104378        lisinopri… SBD               1 ORAL  Oral Tab…
 #>  5 29046            1806890       lisinopri… SBD               1 ORAL  Oral Sol…
 #>  6 29046            206765        lisinopri… SBD               1 ORAL  Oral Tab…
-#>  7 29046            206766        lisinopri… SBD               1 ORAL  Oral Tab…
-#>  8 29046            206771        lisinopri… SBD               1 ORAL  Oral Tab…
-#>  9 29046            213482        lisinopri… SBD               1 ORAL  Oral Tab…
-#> 10 29046            823971        hydrochlo… SBD               2 ORAL  Oral Tab…
-#> # ℹ 12 more rows
+#>  7 29046            206771        lisinopri… SBD               1 ORAL  Oral Tab…
+#>  8 29046            213482        lisinopri… SBD               1 ORAL  Oral Tab…
+#>  9 29046            823971        hydrochlo… SBD               2 ORAL  Oral Tab…
+#> 10 29046            823982        hydrochlo… SBD               2 ORAL  Oral Tab…
+#> # ℹ 11 more rows
 #> # ℹ 1 more variable: dose_form_group <chr>
 ```
 
@@ -349,7 +376,7 @@ obtaining this status information through the `status_method` argument:
 
 | `status_method` | Description |
 |----|----|
-| `NULL` (default) | Uses the status information already available for active-only mapping. For historical mapping, checks each NDC individually. |
+| `NULL` (default) | Uses `"auto"` for all history modes. |
 | `"individual"` | Checks the current status of each NDC individually. |
 | `"bulk"` | Retrieves large lists of active and obsolete NDCs from RxNorm and matches the requested NDCs against those lists, checking unmatched NDCs individually. Particularly useful for large medication lists. |
 | `"auto"` | Automatically selects a retrieval strategy based on the requested history, the number of NDCs, and previously retrieved status information. |
@@ -358,9 +385,14 @@ obtaining this status information through the `status_method` argument:
 For users constructing current medication lists, the default behavior
 will generally be sufficient.
 
-For larger historical medication lists, we recommend considering
-`status_method = "auto"` or `status_method = "bulk"` to reduce the
-number of API requests and improve performance.
+For `history = "direct"` or `"all"`, the default uses bulk lists when
+cached for the current release or when at least 100 distinct nonempty,
+nonmissing NDCs are returned. Otherwise it uses individual lookups. In
+version 0.6.0, historical mapping used individual lookups by default.
+Starting with 0.7.0, set `status_method = "individual"` to keep that
+strategy and avoid bulk downloads. Each distinct NDC shares one lookup
+result across its associations, including a missing value if retries
+fail.
 
 For example:
 
@@ -409,39 +441,37 @@ The `search_drug()` convenience function also supports the
 associations. For historical NDC mapping, use the explicit
 `map_rxcui_to_ndc()` workflow.
 
-### Example performance benchmarks
+### How status retrieval affects performance
 
-The improvements introduced in version 0.6.0 can substantially reduce
-the time required to construct medication lists, particularly when
-mapping large numbers of RxCUIs to NDCs.
+In a cold-cache comparison with the same two product RxCUIs and
+`history = "all"`, all three methods returned identical results across
+1,946 historical association rows. HTTP calls include metadata requests.
 
-The following examples compare execution times using identical inputs
-and equivalent outputs. Each measurement was obtained without reusing
-previously stored API responses (a “cold cache”).
+| Status method  | HTTP calls | Individual status calls | Elapsed seconds |
+|----------------|-----------:|------------------------:|----------------:|
+| `"individual"` |      1,832 |                   1,830 |             385 |
+| `"bulk"`       |          6 |                       0 |            7.75 |
+| `"auto"`       |          6 |                       0 |            5.50 |
 
-These are illustrative, single-run benchmarks rather than guaranteed
-execution times.
+Both bulk and automatic selection downloaded the same two status lists.
+The timing difference between them comes from single runs. Repeating
+each method with its cache populated required no HTTP calls.
 
-| Workflow                               | Reference (s) | Optimized (s) | Speedup |
-|----------------------------------------|--------------:|--------------:|--------:|
-| Active mapping, 10 RxCUIs              |          5.97 |          1.95 |    3.1x |
-| Historical mapping, 10 RxCUIs (bulk)   |          62.7 |          7.31 |    8.6x |
-| Oral lisinopril product and NDC search |        336.36 |         25.33 |   13.3x |
+In a separate benchmark from the [BP Track
+project](https://bptrack.org/), focused on antihypertensive drugs,
+automatic selection mapped 2,052 product RxCUIs to 65,254 distinct NDCs
+in 479 seconds with an empty memory cache and 38.8 seconds with a
+populated cache. These times reflect historical NDC mapping only. All
+86,339 output rows (including 871 without an NDC) matched the archived
+reference when comparing identifiers and intervals. One missing
+reference status was independently verified as OBSOLETE. After that
+correction, all status values matched as well.
 
-A larger historical mapping workload of 153 product RxCUIs returned
-12,353 distinct nonmissing NDCs in 46.7 seconds using bulk status
-retrieval. Repeating the same query with previously stored API responses
-(a “warm cache”) took 7.45 seconds.
-
-All nonmissing NDCs received a status classification, although
-individual verification was not performed for the full workload.
-
-Actual execution times will depend on the number of drug concepts and
-NDCs being queried, network conditions, API response times, and whether
-previously retrieved information can be reused.
-
-The developer benchmark script is available in
-`data-raw/benchmark_ndc_mapping.R` in the GitHub repository.
+These measurements illustrate the effect of request volume and cache
+reuse. Of course, timings will vary with the inputs, network and API.
+The repository includes benchmark scripts in
+`data-raw/benchmark_ndc_mapping.R` and
+`data-raw/benchmark_product_pipeline.R`.
 
 ## Drug class relationships
 
@@ -482,95 +512,100 @@ get_medrt("29046")
 
 ## API use and caching
 
-`rxref` queries public RxNorm and RxClass APIs. The package includes
-configurable rate-delay and caching behavior to reduce repeated API
-requests and to support longer medication-definition workflows. Note
-that RxNorm indicates a rate of [no more than 20 API requests per second
-per IP](https://lhncbc.nlm.nih.gov/RxNav/TermsofService.html).
+### Running a large job
+
+The default memory cache lasts for the R session. To reuse eligible
+responses across sessions, enable the disk cache **before** the first
+lookup in each session. After an interruption, rerun the same script.
+Cached responses can save requests, but you still need to save your
+results separately.
 
 ``` r
-rxref_conf()
-#> $base_url
-#> [1] "https://rxnav.nlm.nih.gov/REST"
-#> 
-#> $rate_delay
-#> [1] 0.1
-#> 
-#> $cache
-#> <cache_mem> <cachem>
-#>   Methods:
-#>     get(key, missing = missing_)
-#>     set(key, value)
-#>     exists(key)
-#>     keys()
-#>     remove(key)
-#>     reset()
-#>     prune()
-#>     size()
-#>     info()
-#> $rxclass_base_url
-#> [1] "https://rxnav.nlm.nih.gov/REST/rxclass"
-#> 
-#> $version_check_interval
-#> [1] 900
-rxref_conf(rate_delay = 0.1)
-#> $base_url
-#> [1] "https://rxnav.nlm.nih.gov/REST"
-#> 
-#> $rate_delay
-#> [1] 0.1
-#> 
-#> $cache
-#> <cache_mem> <cachem>
-#>   Methods:
-#>     get(key, missing = missing_)
-#>     set(key, value)
-#>     exists(key)
-#>     keys()
-#>     remove(key)
-#>     reset()
-#>     prune()
-#>     size()
-#>     info()
-#> $rxclass_base_url
-#> [1] "https://rxnav.nlm.nih.gov/REST/rxclass"
-#> 
-#> $version_check_interval
-#> [1] 900
-```
+library(rxref)
 
-The default in-memory response cache is version-aware: cache keys
-incorporate reported release identifiers and server URLs where
-supported. Version metadata is refreshed every 15 minutes by default;
-explicit provenance checks always refresh it. RxClass requests without
-identifiable cache versions are not reused from the response cache. Bulk
-lists share the configured cache and may use substantial memory. Use the
-cache management helpers to inspect, clear or persist responses:
-
-``` r
+rxref_cache_use_disk()
 rxref_cache_info()
-rxref_cache_use_disk()  # Optional: retain eligible responses across sessions
-rxref_cache_clear()     # Clear the currently configured cache, when needed
 ```
+
+Cache keys include server URLs and reported release identifiers where
+available. Version metadata refreshes every 15 minutes by default.
+Explicit provenance checks refresh it immediately. RxClass responses
+without identifiable cache versions are excluded from reuse.
+
+Bulk status lists share the configured cache and can require substantial
+memory. If a bulk download fails, mapping stops. To avoid bulk
+downloads, set `status_method = "individual"` and allow time for more
+requests.
+
+### Timeouts and retries
+
+Starting in 0.7.0, each HTTP attempt has a 60-second timeout by default.
+For transient failures, rxref makes up to three attempts in total.
+Retries use exponential backoff and honor a valid Retry-After header. If
+the server requests a wait longer than 300 seconds, the request fails
+without another attempt.
+
+For example, allow up to two minutes per attempt on a slow connection.
+
+``` r
+rxref_conf(timeout = 120, max_tries = 3L, retry_messages = TRUE)
+```
+
+Keep the default rate delay of 0.1 seconds in mind when planning a run.
+Follow the [NLM terms of
+service](https://lhncbc.nlm.nih.gov/RxNav/TermsofService.html) when
+sharing an IP address across jobs.
+
+### Progress and request statistics
+
+With `Rscript`, set `show_progress = TRUE` for progress messages on
+standard error. Longer stages report completed inputs at most once per
+minute between start and completion. Slow requests can delay updates.
+Retry messages are controlled separately by `retry_messages`.
+
+Progress counts include cached inputs. To measure network activity for
+one operation in 0.7.0, reset the session counters before the call. This
+preserves cached responses.
+
+``` r
+rxref_stats_reset()
+
+historical <- map_rxcui_to_ndc(
+  c("314077", "998673"),
+  history = "all",
+  show_progress = TRUE
+)
+
+rxref_stats() |>
+  dplyr::select(service, endpoint, request_type, cache_hits,
+                http_calls, http_attempts, http_retries, http_failures)
+```
+
+A logical HTTP call can take several attempts. A successful retry
+increases `http_retries` without increasing `http_failures`. Version
+checks and bulk cache lookups appear separately. A bulk cache hit can
+supply both status lists.
 
 ## Reproducibility and data provenance
 
-RxNorm concepts and NDC mappings can change over time. Capture
-provenance before querying the API, check the observed versions before
-saving, and retain both the provenance and the medication-definition
-tables.
+RxNorm concepts and NDC mappings can change over time. Researchers may
+wish to apture provenance before querying the API, check the observed
+versions before saving, and retain both the provenance and the
+medication-definition tables.
 
 ``` r
+settings <- list(x = "314077", history = "all", status_method = "auto")
 provenance <- rxref_provenance()
+ndcs <- do.call(map_rxcui_to_ndc, settings)
 
-ndcs <- map_rxcui_to_ndc(
-  "314077",
-  history = "all",
-  status_method = "auto"
+stopifnot(isTRUE(rxref_check_version(provenance)))
+
+study <- list(
+  settings = settings,
+  ndcs = ndcs,
+  provenance = provenance
 )
-
-rxref_check_version(provenance)
-saveRDS(list(ndcs = ndcs, provenance = provenance), "medication-list.rds")
+saveRDS(study, "medication-list.rds")
 ```
 
 Use `rxnorm_version()` and `rxclass_version()` to inspect reported

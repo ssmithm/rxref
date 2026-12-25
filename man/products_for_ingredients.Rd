@@ -58,9 +58,9 @@ release but has since been removed and not remapped.}
 See the RxNorm API documentation for concept status values:
 \url{https://lhncbc.nlm.nih.gov/RxNav/APIs/api-RxNorm.getAllConceptsByStatus.html}.}
 
-\item{show_progress}{Logical. Show progress bars for long-running API
-retrieval, product matching, and optional route filtering steps. Defaults
-to \code{interactive()}.}
+\item{show_progress}{Logical. Show progress bars for API retrieval, product
+matching and optional route filtering. In scripts, set to \code{TRUE} for
+progress messages. Defaults to \code{interactive()}.}
 }
 \value{
 A tibble with one row per matched ingredient/product concept pair.

@@ -54,6 +54,9 @@ TheVolumeSettingsFolder
 .quota.ops.group
 .quota.ops.user
 
+# Benchmarks
+/benchmarks/
+
 # TimeMachine
 Backups.backupdb
 .MobileBackups

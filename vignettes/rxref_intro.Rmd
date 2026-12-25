@@ -368,17 +368,18 @@ independent choices.
 
 | Method | Active history | Direct or all history |
 |---|---|---|
-| `NULL` (default) | Endpoint-derived ACTIVE | Individual lookup |
+| `NULL` (default) | Endpoint-derived ACTIVE | Same as `"auto"` |
 | `"individual"` | Individual lookup | Individual lookup |
 | `"bulk"` | Bulk lists and individual fallback | Bulk lists and individual fallback |
 | `"auto"` | Endpoint-derived ACTIVE | Bulk if cached or at least 100 distinct nonmissing, nonempty NDCs; individual otherwise |
 | `"none"` | Missing status | Missing status |
 
 Bulk retrieval downloads the ACTIVE and OBSOLETE status lists, caches
-both together for the reported release, and uses individual lookup for
-unmatched NDCs. It may require substantial cache memory, but can be much
-faster for large historical lists. Explicit bulk and individual lookup
-remain useful when independent status verification is desired.
+both together for the reported release, and only then uses individual
+lookup for unmatched NDCs. It's worth noting bulk retrieval may require
+more substantial cache memory, but can be much faster for large historical
+lists. Explicit bulk and individual lookup may be useful when independent
+status verification is desired.
 
 For retrospective studies in which current status is not relevant:
 
@@ -516,6 +517,10 @@ of query-level consistency. Save the final ingredient list, product
 concepts, NDC mappings, study-specific settings and any other API-derived
 metadata used in the analysis, along with the provenance. This is
 especially important for studies tied to historical calendar periods.
+
+For an example that combines disk caching, request statistics, version
+checks and review of missing NDC statuses, see
+`vignette("historical_ndc_workflows", package = "rxref")`.
 
 ## Summary
 

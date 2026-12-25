@@ -9,7 +9,8 @@ ndc_status(ndc, show_progress = interactive())
 \arguments{
 \item{ndc}{character vector; hyphenated or digits}
 
-\item{show_progress}{Logical. Show a progress bar in interactive sessions.
+\item{show_progress}{Logical. Show interactive progress bars or, in scripts,
+progress messages when explicitly enabled. Defaults to \code{interactive()}.
 Progress is shown only when at least 5 inputs are supplied.}
 }
 \value{

@@ -213,7 +213,8 @@ test_that("mapping methods preserve rows, ordering and status filtering", {
     }, .package = "rxref"
   )
   args <- list(x = "100", history = "all", show_progress = FALSE)
-  individual <- do.call(map_rxcui_to_ndc, args)
+  individual <- do.call(map_rxcui_to_ndc, c(args, list(status_method = "individual")))
+  expect_identical(do.call(map_rxcui_to_ndc, args), individual)
   expect_identical(do.call(map_rxcui_to_ndc, c(args, list(status_method = "bulk"))), individual)
   expect_identical(do.call(map_rxcui_to_ndc, c(args, list(status_method = "auto"))), individual)
   state$calls <- character()
@@ -284,4 +285,89 @@ test_that("auto and bulk refresh expired release metadata", {
                  class = "rxref_version_changed")
   expect_identical(out, "OBSOLETE")
   expect_identical(ndc_bulk_calls(state), rep(c("ACTIVE", "OBSOLETE"), 2))
+})
+
+test_that("historical defaults select bulk at 100 distinct NDCs", {
+  state <- local_ndc_bulk_fixture()
+  lookups <- 0L
+  local_mocked_bindings(
+    rx_get_json_uncached = state$transport,
+    rx_get_json = function(path, query) {
+      if (path != "/ndcstatus") stop("Unexpected endpoint")
+      lookups <<- lookups + 1L
+      list(ndcStatus = list(status = "ACTIVE"))
+    }
+  )
+  ids <- c(state$active, state$obsolete[1])
+  for (history in c("direct", "all")) {
+    method <- .rxref_resolve_status_method(NULL, history)
+    for (n in c(99L, 100L, 101L)) {
+      rxref_cache_clear()
+      state$calls <- character()
+      lookups <- 0L
+      values <- .rxref_ndc_status_values(ids[seq_len(n)], method, FALSE, history)
+      expect_length(values, n)
+      expect_equal(lookups, if (n < 100L) n else 0L)
+      expect_length(ndc_bulk_calls(state), if (n < 100L) 0L else 2L)
+    }
+  }
+
+  rxref_cache_clear()
+  lookups <- 0L
+  repeated <- rep(ids[1:10], 100)
+  expect_identical(.rxref_ndc_status_values(repeated, "auto", FALSE, "all"),
+                   rep("ACTIVE", 1000))
+  expect_equal(lookups, 10L)
+  lookups <- 0L
+  expect_length(.rxref_ndc_status_values(ids, "individual", FALSE, "all"), 101L)
+  expect_equal(lookups, 101L)
+})
+
+test_that("bulk fallback looks up each unmatched NDC once", {
+  state <- local_ndc_bulk_fixture()
+  lookups <- 0L
+  local_mocked_bindings(
+    rx_get_json_uncached = state$transport,
+    rx_get_json = function(path, query) {
+      lookups <<- lookups + 1L
+      state$transport(path, query)
+    }
+  )
+  ids <- c("00000000201", state$active[1], "00000000201")
+  expect_identical(.rxref_ndc_status_values(ids, "bulk", FALSE),
+                   c("ALIEN", "ACTIVE", "ALIEN"))
+  expect_equal(lookups, 1L)
+})
+
+test_that("automatic bulk failure explains the individual option and stops", {
+  state <- local_ndc_bulk_fixture()
+  state$fail <- TRUE
+  local_mocked_bindings(
+    rx_get_json_uncached = state$transport,
+    rx_get_json = function(...) stop("Unexpected individual fallback")
+  )
+  expect_error(
+    .rxref_ndc_status_values(state$active, "auto", FALSE, "direct"),
+    'status_method = "individual"', class = "rxref_server_error"
+  )
+  expect_length(rxref_cache()$keys(), 0)
+})
+
+test_that("bulk progress distinguishes downloads, cached lists and fallback", {
+  state <- local_ndc_bulk_fixture()
+  local_mocked_bindings(rx_get_json_uncached = state$transport)
+  ids <- c(state$active[1], rep("00000000201", 2))
+  cold <- capture_progress_messages(
+    result <- .rxref_ndc_status_values(ids, "bulk", TRUE)
+  )
+  warm <- capture_progress_messages(
+    repeated <- .rxref_ndc_status_values(ids, "bulk", TRUE)
+  )
+  expect_identical(result, repeated)
+  expect_match(cold[1], "Retrieving bulk")
+  expect_match(warm[1], "Using cached bulk")
+  expect_match(warm[3], "1 distinct")
+  expect_match(warm[4], "Finished assigning")
+  expect_silent(.rxref_ndc_status_values(ids, "bulk", FALSE))
+  expect_silent(.rxref_ndc_status_values(ids, "none", TRUE))
 })
