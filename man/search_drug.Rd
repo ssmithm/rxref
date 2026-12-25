@@ -19,7 +19,7 @@ search_drug(
 \item{term}{Character vector; free-text drug names.}
 
 \item{return}{One of \code{c("rxcui","ndc","both")}. Note that \code{"both"} will return a list
-with both an rxcui tibble and an ndc tibble.}
+with both an RxCUI tibble and an NDC tibble.}
 
 \item{ndc_status}{Optional filter on current NDC status. The search
 retrieves only active NDC associations. Filtering by status cannot

@@ -1,4 +1,4 @@
-# rxref (development version)
+# rxref 0.7.0
 
 ## Changes to historical NDC mapping
 
