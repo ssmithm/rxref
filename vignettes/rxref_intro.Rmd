@@ -518,6 +518,10 @@ concepts, NDC mappings, study-specific settings and any other API-derived
 metadata used in the analysis, along with the provenance. This is
 especially important for studies tied to historical calendar periods.
 
+For an example that combines disk caching, request statistics, version
+checks and review of missing NDC statuses, see
+`vignette("historical_ndc_workflows", package = "rxref")`.
+
 ## Summary
 
 A typical `rxref` workflow is:

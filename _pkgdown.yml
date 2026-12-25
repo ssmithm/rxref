@@ -17,6 +17,8 @@ navbar:
         href: articles/case_study_glp1ra.html
       - text: "Building route-specific RxCUI and NDC lists"
         href: articles/route_specific_lists.html
+      - text: "Running and auditing large historical NDC mappings"
+        href: articles/historical_ndc_workflows.html
 
 reference:
 - title: "Resolve and inspect RxNorm concepts"
