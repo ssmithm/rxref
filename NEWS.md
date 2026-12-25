@@ -1,5 +1,11 @@
 # rxref (development version)
 
+## Product and ingredient queries
+
+* `products_for_ingredients()` now sends multiple term types in one
+  space-separated RxNorm query parameter. Product verification and
+  clinical attribute retrieval can reuse the same cached IN/PIN responses.
+
 ## Historical product expansion
 
 * `products_for_ingredients()` now constructs columns directly from each

@@ -152,7 +152,10 @@ products_for_ingredients <- function(ingredient_rxcui,
     is.character(historical_status)
   )
 
+  # Keep a vector for local filtering. RxNorm expects one space-separated
+  # tty parameter for /related, including requests with a rela filter.
   tty_vec <- unique(ttys)
+  tty_query <- paste(tty_vec, collapse = " ")
   historical_status <- unique(historical_status)
 
   ingredient_ids <- unique(stats::na.omit(ingredient_rxcui))
@@ -245,7 +248,7 @@ products_for_ingredients <- function(ingredient_rxcui,
     rel <- rx_try_optional_api(
       rx_get_json(
         paste0("/rxcui/", ing, "/related"),
-        query = list(tty = tty_vec, rela = "ingredient_of")
+        query = list(tty = tty_query, rela = "ingredient_of")
       ),
       fallback = NULL,
       context = paste0("Could not retrieve ingredient_of products for RxCUI ", ing)
@@ -261,7 +264,7 @@ products_for_ingredients <- function(ingredient_rxcui,
     rel <- rx_try_optional_api(
       rx_get_json(
         paste0("/rxcui/", ing, "/related"),
-        query = list(tty = tty_vec)
+        query = list(tty = tty_query)
       ),
       fallback = NULL,
       context = paste0("Could not retrieve related products for RxCUI ", ing)
@@ -372,10 +375,12 @@ products_for_ingredients <- function(ingredient_rxcui,
 
   # verify that product lists the ingredient (IN/PIN) by CUI or name
   verify_contains <- function(prod_rxcui, cui_ok, name_pat) {
+    # Match the IN/PIN query used by clinical attribute retrieval so the
+    # two steps can share a cached response for the same product.
     rel_ing <- rx_try_optional_api(
       rx_get_json(
         paste0("/rxcui/", prod_rxcui, "/related"),
-        query = list(tty = c("IN", "PIN"))
+        query = list(tty = "IN PIN")
       ),
       fallback = NULL,
       context = paste0("Could not verify ingredients for product RxCUI ", prod_rxcui)

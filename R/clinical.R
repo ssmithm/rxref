@@ -1,7 +1,7 @@
 #' Clinical attributes from the concept (SCD/SBD) or related SCD/SBD
 #'
 #' If `rxcui` is already a clinical drug (TTY = SCD or SBD), parse attributes directly
-#' from its own name. Otherwise, query \code{/rxcui/{id}/related?tty=SCD,SBD} and parse.
+#' from its own name. Otherwise, query \code{/rxcui/{id}/related?tty=SCD+SBD} and parse.
 #'
 #' In addition to strength and dose form, this returns route, dose-form group (DFG),
 #' brand/generic flags, ingredient summaries, and a simple active/inactive status.
@@ -401,8 +401,7 @@ get_clinical_attributes <- function(rxcui,
   if (include_pin) ttys <- c(ttys, "PIN")
   if (include_min) ttys <- c(ttys, "MIN")
 
-  # tty_query <- paste(ttys, collapse = "+")
-  tty_query <- paste(ttys, collapse = " ")  # "IN PIN MIN" -> encoded as IN+PIN+MIN
+  tty_query <- paste(ttys, collapse = " ")
 
   purrr::map_dfr(rxcui, function(id) {
     if (is.na(id) || !nzchar(id)) {

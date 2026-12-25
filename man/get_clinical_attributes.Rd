@@ -49,7 +49,7 @@ products, multiple values are returned as semicolon-delimited strings.}
 }
 \description{
 If \code{rxcui} is already a clinical drug (TTY = SCD or SBD), parse attributes directly
-from its own name. Otherwise, query \code{/rxcui/{id}/related?tty=SCD,SBD} and parse.
+from its own name. Otherwise, query \code{/rxcui/{id}/related?tty=SCD+SBD} and parse.
 }
 \details{
 In addition to strength and dose form, this returns route, dose-form group (DFG),
