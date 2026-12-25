@@ -1,41 +1,33 @@
-## Test environments
+## Pre-release checks
 
-- Local macOS: 4.6.2
-- win-builder (R-devel): (2026-11-17 r90926)
+Linux (Debian 13, R 4.5.0), development version 0.6.0.9000:
+`R CMD check --no-manual` on the source tarball completed with
+0 errors, 0 warnings and 0 notes.
 
-## R CMD check results
+## Changes since CRAN 0.5.1
 
-Local macOS: 0 errors | 0 warnings | 0 notes
+This submission includes the changes from the GitHub 0.6.0 release and the
+0.7.0 update.
 
-Win-builder (R-devel): 0 errors | 0 warnings | 0 notes
+- Added version-aware response caching, provenance capture and checks for
+  changes in the reported RxNorm and RxClass versions.
+- Added NDC status retrieval options. Historical mapping now selects
+  individual or bulk retrieval automatically. Users can specify
+  `status_method = "individual"` to retain individual lookups.
+- Reduced repeated requests during NDC mapping and product expansion.
+- Added request statistics, configurable timeouts, retries for transient
+  failures and optional progress messages for scripts.
+- Added a vignette on running and auditing historical NDC mappings.
 
-## Changes since last CRAN release
+## Dependencies
 
-This update (0.6.0) adds source-version and provenance helpers, version-aware
-API-response caching, and more efficient National Drug Code (NDC) mapping.
-
-Notable changes include:
-
-- Added RxNorm and RxClass version retrieval, provenance capture, and checks
-  for observed source-version changes.
-- Added optional bulk, automatic, and status-free NDC retrieval methods.
-- Optimized active NDC mapping to avoid redundant status requests while
-  preserving explicit status verification options.
-- Corrected cache metadata reporting and deprecated tidyselect syntax.
-- Added regression tests and a developer-side benchmarking script.
-- Updated documentation and bundled vignette data, including provenance.
-
-No new package dependencies are required.
+The minimum R version remains 4.1. The package now imports 'curl'
+(previously suggested) to parse HTTP dates and 'openssl' to generate
+retry jitter. The tests use the stable mocking interface in 'testthat'
+3.2.0 or later.
 
 ## Internet resources
 
-`rxref` queries the U.S. National Library of Medicine's 'RxNorm'/'RxNav' and
-'RxClass' APIs.
-
-Live API tests are skipped by default during package checks and are only run
-when explicitly enabled. Package vignettes use precomputed example datasets
-and can be built without live API access. Regeneration of these example
-datasets is handled separately during package development.
-
-API failures are handled through informative package-specific errors or
-warnings, as appropriate.
+Live API tests are opt-in and disabled during standard
+package checks. The vignettes use bundled data or offline examples.
+Examples requiring live requests are excluded from automatic execution.
