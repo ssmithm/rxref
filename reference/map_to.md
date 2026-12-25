@@ -56,24 +56,28 @@ map_to(
 
 - show_progress:
 
-  Logical; if `TRUE`, show a progress bar for vectorized mapping
-  operations. Defaults to
-  [`interactive()`](https://rdrr.io/r/base/interactive.html).
+  Logical. Show interactive progress bars or, in scripts, progress
+  messages when explicitly enabled. Defaults to
+  [`interactive()`](https://rdrr.io/r/base/interactive.html). For at
+  least five inputs, scripts report the start, elapsed time and
+  completion, with intermediate updates at most once per minute.
 
 - status_method:
 
   Method for assigning current NDC status (for RxCUI-to-NDC mapping
-  only). `NULL` (default) uses `"auto"` for `history = "active"` and
-  `"individual"` for historical mapping. `"individual"` queries each
-  NDC; `"bulk"` uses release-specific ACTIVE and OBSOLETE NDC lists with
-  individual lookups for unmatched codes; `"none"` returns
-  `NA_character_` in `ndc_status` without status requests. For
-  active-only mapping, `"auto"` assigns `"ACTIVE"` to valid 11-digit
-  NDCs returned by RxNorm's active NDC endpoint without separate status
-  requests; unexpected nonempty code formats are checked individually.
-  For historical mapping, `"auto"` uses bulk retrieval if the current
-  bulk lists are cached or at least 100 unique nonmissing, nonempty NDCs
-  are mapped, and individual retrieval otherwise. `"none"` cannot be
+  only). `NULL` (default) uses `"auto"` for all history modes.
+  Individual lookups run once per distinct NDC per call. All its
+  associations share the result, including a missing status after
+  exhausted retries. `"individual"` uses only these lookups. `"bulk"`
+  uses release-specific ACTIVE and OBSOLETE NDC lists with individual
+  lookups for unmatched codes; `"none"` returns `NA_character_` in
+  `ndc_status` without status requests. For active-only mapping,
+  `"auto"` assigns `"ACTIVE"` to valid 11-digit NDCs returned by
+  RxNorm's active NDC endpoint without separate status requests;
+  unexpected nonempty code formats are checked individually. For
+  historical mapping, `"auto"` uses bulk retrieval if the current bulk
+  lists are cached or at least 100 unique nonmissing, nonempty NDCs are
+  mapped, and individual retrieval otherwise. `"none"` cannot be
   combined with a non-NULL `status` filter.
 
 ## Value

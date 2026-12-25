@@ -2,7 +2,7 @@
 
 If `rxcui` is already a clinical drug (TTY = SCD or SBD), parse
 attributes directly from its own name. Otherwise, query
-`/rxcui/{id}/related?tty=SCD,SBD` and parse.
+`/rxcui/{id}/related?tty=SCD+SBD` and parse.
 
 ## Usage
 
@@ -22,15 +22,17 @@ get_clinical_attributes(
 
 - include_historical:
 
-  Logical. If `TRUE`, use RxCUI history status metadata as a fallback
-  for RxCUIs that do not return active clinical attributes. This is
-  useful for obsolete, remapped, quantified, or otherwise non-current
-  RxCUIs found in historical prescribing data.
+  If `TRUE`, look up history when a row lacks a related RxCUI, dose
+  form, dose-form group, route or ingredient count. A usable historical
+  record replaces all active rows for that input RxCUI. Otherwise, the
+  original rows are retained.
 
 - show_progress:
 
-  Logical. Show a progress bar in interactive sessions. Progress is
-  shown only when at least 5 inputs are supplied.
+  Logical. Show interactive progress bars or, in scripts, progress
+  messages when explicitly enabled. Defaults to
+  [`interactive()`](https://rdrr.io/r/base/interactive.html). Progress
+  is shown only when at least 5 inputs are supplied.
 
 ## Value
 
@@ -42,7 +44,8 @@ A tibble with columns:
 
 - related_rxcui:
 
-  Clinical drug RxCUI (SCD/SBD) used for attributes
+  Clinical drug RxCUI used for active attributes, or the input RxCUI for
+  a historical record.
 
 - name:
 
@@ -105,7 +108,19 @@ A tibble with columns:
 
 - status:
 
-  Simple status derived from suppress: "ACTIVE" vs "INACTIVE"
+  For active lookups, "ACTIVE" or "INACTIVE" from the suppress flag when
+  available. Historical rows use the reported RxNorm concept status
+  instead.
+
+- history_status:
+
+  Reported concept status when the historical fallback runs. This column
+  may be absent if no fallback runs.
+
+- history_is_current:
+
+  Character value of the historical response's isCurrent field. This
+  column may be absent if no fallback runs.
 
 ## Details
 

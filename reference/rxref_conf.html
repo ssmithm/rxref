@@ -9,7 +9,7 @@ API rate delay, version-check interval, and memoised API-response cache."><meta 
 
     <a class="navbar-brand me-2" href="../index.html">rxref</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -23,6 +23,7 @@ API rate delay, version-check interval, and memoised API-response cache."><meta 
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/rxref_intro.html">rxref: Getting Started</a></li>
     <li><a class="dropdown-item" href="../articles/case_study_glp1ra.html">Case study: GLP-1 receptor agonists</a></li>
     <li><a class="dropdown-item" href="../articles/route_specific_lists.html">Building route-specific RxCUI and NDC lists</a></li>
+    <li><a class="dropdown-item" href="../articles/historical_ndc_workflows.html">Running and auditing large historical NDC mappings</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -52,7 +53,10 @@ API rate delay, version-check interval, and memoised API-response cache.</p>
 <span>  rate_delay <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"rxref.rate_delay"</span><span class="op">)</span>,</span>
 <span>  cache <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"rxref.cache"</span><span class="op">)</span>,</span>
 <span>  rxclass_base_url <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"rxref.rxclass_base_url"</span><span class="op">)</span>,</span>
-<span>  version_check_interval <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"rxref.version_check_interval"</span><span class="op">)</span></span>
+<span>  version_check_interval <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"rxref.version_check_interval"</span><span class="op">)</span>,</span>
+<span>  timeout <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"rxref.timeout"</span>, <span class="fl">60</span><span class="op">)</span>,</span>
+<span>  max_tries <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"rxref.max_tries"</span>, <span class="fl">3L</span><span class="op">)</span>,</span>
+<span>  retry_messages <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"rxref.retry_messages"</span>, <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -83,16 +87,56 @@ in seconds, before checking the server again. Defaults to 900 (15 minutes).
 Set to zero to check before every eligible response-cache lookup.
 Explicit version and provenance helpers always refresh metadata.</p></dd>
 
+
+<dt id="arg-timeout">timeout<a class="anchor" aria-label="anchor" href="#arg-timeout"></a></dt>
+<dd><p>Time limit, in seconds, per HTTP attempt (default 60,
+minimum 0.001). Waiting between attempts is separate.</p></dd>
+
+
+<dt id="arg-max-tries">max_tries<a class="anchor" aria-label="anchor" href="#arg-max-tries"></a></dt>
+<dd><p>Total attempts per uncached request (default 3).
+Set to 1 to disable retries.</p></dd>
+
+
+<dt id="arg-retry-messages">retry_messages<a class="anchor" aria-label="anchor" href="#arg-retry-messages"></a></dt>
+<dd><p>Show retry messages even in noninteractive sessions
+(default TRUE). Setting FALSE leaves warnings and errors enabled.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A named list of current settings.</p>
     </div>
     <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Transient connection failures, timeouts and HTTP 408, 429, 500,
+502, 503 and 504 may be retried. Both data and version requests use
+these settings. Each attempt observes the rate delay. Retry waits
+start at 2 seconds (10 for HTTP 429), double with each retry and
+include up to 1 second of jitter, capped at 30 seconds in total per wait.
+A valid Retry-After header takes precedence. If it exceeds 300 seconds,
+the request fails without retrying. Parsing errors are not retried.</p>
+    </div>
+    <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="rxref_provenance.html">rxref_provenance()</a></code>, <code><a href="rxnorm_version.html">rxnorm_version()</a></code></p></div>
+    <div class="dont-index"><p><code><a href="rxref_provenance.html">rxref_provenance()</a></code>, <code><a href="rxnorm_version.html">rxnorm_version()</a></code>, <code><a href="rxref_stats.html">rxref_stats()</a></code></p></div>
     </div>
 
+    <div class="section level2">
+    <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">settings</span> <span class="op">&lt;-</span> <span class="fu">rxref_conf</span><span class="op">(</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">settings</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"timeout"</span>, <span class="st">"max_tries"</span>, <span class="st">"retry_messages"</span><span class="op">)</span><span class="op">]</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $timeout</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 60</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $max_tries</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 3</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $retry_messages</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] TRUE</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+</code></pre></div>
+    </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>
 

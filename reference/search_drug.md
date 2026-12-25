@@ -28,21 +28,22 @@ search_drug(
 - return:
 
   One of `c("rxcui","ndc","both")`. Note that `"both"` will return a
-  list with both an rxcui tibble and an ndc tibble.
+  list with both an RxCUI tibble and an NDC tibble.
 
 - ndc_status:
 
-  Optional character vector to filter NDCs. Options are "ACTIVE",
-  "OBSOLETE", "UNSPECIFIED" (the API may also return no value, which
-  will appear as NA).
+  Optional filter on current NDC status. The search retrieves only
+  active NDC associations. Filtering by status cannot recover historical
+  associations.
 
 - ttys:
 
-  Character vector of TTYs to include in product search. Defaults to
-  `.rxref_default_ttys`. Other prespecified option is
-  `.rxref_extended_ttys` or a character vector of explicit TTYs. Run
+  Character vector of product term types. See
+  [`product_ttys()`](https://www.stevenmsmith.org/rxref/reference/product_ttys.md)
+  for the default set and `product_ttys("extended_product")` for a
+  broader set. Use
   [`tty_catalogue()`](https://www.stevenmsmith.org/rxref/reference/tty_catalogue.md)
-  to review options.
+  to inspect term types.
 
 - route:
 
@@ -53,8 +54,10 @@ search_drug(
 
 - show_progress:
 
-  Logical. Show a progress bar in interactive sessions. Progress is
-  shown only when at least 5 inputs are supplied.
+  Logical. Show interactive progress bars or, in scripts, progress
+  messages when explicitly enabled. Defaults to
+  [`interactive()`](https://rdrr.io/r/base/interactive.html). Progress
+  is shown only when at least 5 inputs are supplied.
 
 - ...:
 
@@ -74,6 +77,25 @@ search_drug(
 
 ## Value
 
-If `return="rxcui"`: tibble of products. If `"ndc"`: tibble of NDCs with
-`ingredient_rxcui`, `product_rxcui`, `ndc11`, `ndc_status`. If `"both"`:
-list(products=…, ndcs=…).
+A product tibble for `return = "rxcui"`, or a tibble with
+`ingredient_rxcui`, `product_rxcui`, `ndc11` and `ndc_status` for
+`return = "ndc"`. With `return = "both"`, the result is a list
+containing `products` and `ndcs`.
+
+## Details
+
+Only SCD, SBD, GPCK and BPCK products enter the NDC mapping step.
+Products without an NDC are omitted from the NDC table. For historical
+associations, pass product RxCUIs directly to
+[`map_rxcui_to_ndc()`](https://www.stevenmsmith.org/rxref/reference/map_rxcui_to_ndc.md)
+with `history = "direct"` or `"all"`.
+
+## Examples
+
+``` r
+if (FALSE) { # \dontrun{
+result <- search_drug("lisinopril", return = "both", route = "ORAL")
+head(result$products)
+head(result$ndcs)
+} # }
+```

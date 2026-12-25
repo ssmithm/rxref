@@ -93,8 +93,9 @@ products_for_ingredients(
 
 - show_progress:
 
-  Logical. Show progress bars for long-running API retrieval, product
-  matching, and optional route filtering steps. Defaults to
+  Logical. Show progress bars for API retrieval, product matching and
+  optional route filtering. In scripts, set to `TRUE` for progress
+  messages. Defaults to
   [`interactive()`](https://rdrr.io/r/base/interactive.html).
 
 ## Value

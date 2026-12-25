@@ -146,8 +146,8 @@ changes.
 
 ## Package configuration
 
-Configure API settings, version-check intervals, and version-aware
-API-response caching.
+Configure timeouts, retries, rate delays and version checks. Manage
+memory and disk caches.
 
 - [`rxref_conf()`](https://www.stevenmsmith.org/rxref/reference/rxref_conf.md)
   : Configure rxref
@@ -158,3 +158,12 @@ API-response caching.
   [`rxref_cache_use_disk()`](https://www.stevenmsmith.org/rxref/reference/rxref_cache.md)
   [`rxref_cache_disable()`](https://www.stevenmsmith.org/rxref/reference/rxref_cache.md)
   : Manage the rxref cache
+
+## Performance monitoring
+
+Compare HTTP calls, attempts, retries and cache hits by endpoint. Reset
+statistics without clearing cached responses.
+
+- [`rxref_stats()`](https://www.stevenmsmith.org/rxref/reference/rxref_stats.md)
+  [`rxref_stats_reset()`](https://www.stevenmsmith.org/rxref/reference/rxref_stats.md)
+  : Inspect or reset rxref session statistics

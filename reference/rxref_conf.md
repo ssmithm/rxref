@@ -11,7 +11,10 @@ rxref_conf(
   rate_delay = getOption("rxref.rate_delay"),
   cache = getOption("rxref.cache"),
   rxclass_base_url = getOption("rxref.rxclass_base_url"),
-  version_check_interval = getOption("rxref.version_check_interval")
+  version_check_interval = getOption("rxref.version_check_interval"),
+  timeout = getOption("rxref.timeout", 60),
+  max_tries = getOption("rxref.max_tries", 3L),
+  retry_messages = getOption("rxref.retry_messages", TRUE)
 )
 ```
 
@@ -42,11 +45,53 @@ rxref_conf(
   to check before every eligible response-cache lookup. Explicit version
   and provenance helpers always refresh metadata.
 
+- timeout:
+
+  Time limit, in seconds, per HTTP attempt (default 60, minimum 0.001).
+  Waiting between attempts is separate.
+
+- max_tries:
+
+  Total attempts per uncached request (default 3). Set to 1 to disable
+  retries.
+
+- retry_messages:
+
+  Show retry messages even in noninteractive sessions (default TRUE).
+  Setting FALSE leaves warnings and errors enabled.
+
 ## Value
 
 A named list of current settings.
 
+## Details
+
+Transient connection failures, timeouts and HTTP 408, 429, 500, 502, 503
+and 504 may be retried. Both data and version requests use these
+settings. Each attempt observes the rate delay. Retry waits start at 2
+seconds (10 for HTTP 429), double with each retry and include up to 1
+second of jitter, capped at 30 seconds in total per wait. A valid
+Retry-After header takes precedence. If it exceeds 300 seconds, the
+request fails without retrying. Parsing errors are not retried.
+
 ## See also
 
 [`rxref_provenance()`](https://www.stevenmsmith.org/rxref/reference/rxref_provenance.md),
-[`rxnorm_version()`](https://www.stevenmsmith.org/rxref/reference/rxnorm_version.md)
+[`rxnorm_version()`](https://www.stevenmsmith.org/rxref/reference/rxnorm_version.md),
+[`rxref_stats()`](https://www.stevenmsmith.org/rxref/reference/rxref_stats.md)
+
+## Examples
+
+``` r
+settings <- rxref_conf()
+settings[c("timeout", "max_tries", "retry_messages")]
+#> $timeout
+#> [1] 60
+#> 
+#> $max_tries
+#> [1] 3
+#> 
+#> $retry_messages
+#> [1] TRUE
+#> 
+```

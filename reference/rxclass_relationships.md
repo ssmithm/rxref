@@ -36,8 +36,10 @@ rxclass_relationships(
 
 - show_progress:
 
-  Logical. Show a progress bar in interactive sessions. Progress is
-  shown only when at least 5 inputs are supplied.
+  Logical. Show interactive progress bars or, in scripts, progress
+  messages when explicitly enabled. Defaults to
+  [`interactive()`](https://rdrr.io/r/base/interactive.html). Progress
+  is shown only when at least 5 inputs are supplied.
 
 ## Value
 

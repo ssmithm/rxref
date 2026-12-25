@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rxref</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -21,6 +21,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/rxref_intro.html">rxref: Getting Started</a></li>
     <li><a class="dropdown-item" href="../articles/case_study_glp1ra.html">Case study: GLP-1 receptor agonists</a></li>
     <li><a class="dropdown-item" href="../articles/route_specific_lists.html">Building route-specific RxCUI and NDC lists</a></li>
+    <li><a class="dropdown-item" href="../articles/historical_ndc_workflows.html">Running and auditing large historical NDC mappings</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -38,10 +39,38 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="rxref-development-version">rxref (development version)<a class="anchor" aria-label="anchor" href="#rxref-development-version"></a></h2>
-<ul><li>Clarified <code><a href="../reference/ingredients_for_rxcui.html">ingredients_for_rxcui()</a></code> return columns, long-format output, IN/PIN/MIN interpretation, and historical retrieval limitations.</li>
-<li>Fixed <code><a href="../reference/ingredients_for_rxcui.html">ingredients_for_rxcui()</a></code> to return a correctly typed zero-row tibble for empty or all-missing inputs instead of raising a column-renaming error; added offline regression tests.</li>
+<h2 class="pkg-version" data-toc-text="0.7.0" id="rxref-070">rxref 0.7.0<a class="anchor" aria-label="anchor" href="#rxref-070"></a></h2>
+<div class="section level3">
+<h3 id="changes-to-historical-ndc-mapping-0-7-0">Changes to historical NDC mapping<a class="anchor" aria-label="anchor" href="#changes-to-historical-ndc-mapping-0-7-0"></a></h3>
+<ul><li>For <code>history = "direct"</code> and <code>history = "all"</code>, the default status method changes from <code>"individual"</code> to <code>"auto"</code>. Active mapping is unchanged. To keep the v0.6.0 (and prior) historical lookup strategy, set <code>status_method = "individual"</code>.</li>
+<li>Automatic selection reuses cached bulk status lists for the current release. Without cached lists, it downloads ACTIVE and OBSOLETE lists when the mapping contains at least 100 distinct nonmissing, nonempty NDCs. Smaller mappings use individual lookups.</li>
+<li>Bulk retrieval checks unmatched NDCs individually. Bulk downloads can use more memory, and a failed bulk download stops mapping.</li>
+<li>Each distinct NDC now gets one individual lookup per mapping call, including during bulk fallback. All associations for that NDC share the result, including <code>NA</code> if the lookup fails. This also affects filtering by status.</li>
 </ul></div>
+<div class="section level3">
+<h3 id="request-reliability-and-monitoring-0-7-0">Request reliability and monitoring<a class="anchor" aria-label="anchor" href="#request-reliability-and-monitoring-0-7-0"></a></h3>
+<ul><li>HTTP attempts now time out after 60 seconds by default. Transient failures get up to three attempts in total with exponential backoff. A valid Retry-After header is honored. However, if the requested wait exceeds 300 seconds, the request fails without further attempts. Configure <code>timeout</code>, <code>max_tries</code> and <code>retry_messages</code> with <code><a href="../reference/rxref_conf.html">rxref_conf()</a></code>.</li>
+<li>RxNorm and RxClass HTTP errors retain their HTTP classification. Timeouts inherit from both <code>rxref_timeout_error</code> and <code>rxref_connection_error</code>. Transport errors identify the endpoint, selected inputs and HTTP status when available.</li>
+<li>Use <code><a href="../reference/rxref_stats.html">rxref_stats()</a></code> to inspect session totals by service, endpoint and request type. Statistics distinguish logical calls from HTTP attempts and report retries, failures, cache activity and elapsed times. Version checks and bulk status cache lookups appear separately. <code><a href="../reference/rxref_stats.html">rxref_stats_reset()</a></code> clears the counters and preserves cached responses.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="progress-reporting-0-7-0">Progress reporting<a class="anchor" aria-label="anchor" href="#progress-reporting-0-7-0"></a></h3>
+<ul><li>Scripts can opt in with <code>show_progress = TRUE</code> to report stage start and completion, counts, percentage and elapsed time. Intermediate updates occur at most once per minute as inputs finish. Interactive sessions retain progress bars as in prior versions.</li>
+<li>NDC mapping reports association retrieval and status retrieval separately. Individual lookup progress counts distinct NDCs.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="product-and-ingredient-queries-0-7-0">Product and ingredient queries<a class="anchor" aria-label="anchor" href="#product-and-ingredient-queries-0-7-0"></a></h3>
+<ul><li>
+<code><a href="../reference/products_for_ingredients.html">products_for_ingredients()</a></code> builds columns directly from historical concept lists to reduce local processing time.</li>
+<li>Product expansion now consistently sends multiple term types in one space-separated parameter, per current NLM documentation. Product verification and clinical attribute retrieval can reuse cached IN/PIN responses.</li>
+<li>
+<code><a href="../reference/ingredients_for_rxcui.html">ingredients_for_rxcui()</a></code> returns a typed zero-row tibble for empty or all-missing inputs. Its documentation clarifies the returned columns, long format, IN/PIN/MIN interpretation and historical limitations.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="developer-tools-0-7-0">Developer tools<a class="anchor" aria-label="anchor" href="#developer-tools-0-7-0"></a></h3>
+<ul><li>Added product pipeline benchmarks and expanded NDC mapping benchmarks with endpoint statistics, memory and disk cache comparisons, incremental results and provenance checks for external reference datasets.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.0" id="rxref-060">rxref 0.6.0<a class="anchor" aria-label="anchor" href="#rxref-060"></a></h2>
 <div class="section level3">

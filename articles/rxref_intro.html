@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rxref</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,6 +40,7 @@
 <li><a class="dropdown-item" href="../articles/rxref_intro.html">rxref: Getting Started</a></li>
     <li><a class="dropdown-item" href="../articles/case_study_glp1ra.html">Case study: GLP-1 receptor agonists</a></li>
     <li><a class="dropdown-item" href="../articles/route_specific_lists.html">Building route-specific RxCUI and NDC lists</a></li>
+    <li><a class="dropdown-item" href="../articles/historical_ndc_workflows.html">Running and auditing large historical NDC mappings</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -385,7 +386,8 @@ is obtained. These are independent choices.</p>
 <td>
 <code>NULL</code> (default)</td>
 <td>Endpoint-derived ACTIVE</td>
-<td>Individual lookup</td>
+<td>Same as <code>"auto"</code>
+</td>
 </tr>
 <tr class="even">
 <td><code>"individual"</code></td>
@@ -411,10 +413,11 @@ individual otherwise</td>
 </tbody>
 </table>
 <p>Bulk retrieval downloads the ACTIVE and OBSOLETE status lists, caches
-both together for the reported release, and uses individual lookup for
-unmatched NDCs. It may require substantial cache memory, but can be much
-faster for large historical lists. Explicit bulk and individual lookup
-remain useful when independent status verification is desired.</p>
+both together for the reported release, and only then uses individual
+lookup for unmatched NDCs. It’s worth noting bulk retrieval may require
+more substantial cache memory, but can be much faster for large
+historical lists. Explicit bulk and individual lookup may be useful when
+independent status verification is desired.</p>
 <p>For retrospective studies in which current status is not
 relevant:</p>
 <div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
@@ -531,6 +534,9 @@ product concepts, NDC mappings, study-specific settings and any other
 API-derived metadata used in the analysis, along with the provenance.
 This is especially important for studies tied to historical calendar
 periods.</p>
+<p>For an example that combines disk caching, request statistics,
+version checks and review of missing NDC statuses, see
+<code><a href="../articles/historical_ndc_workflows.html">vignette("historical_ndc_workflows", package = "rxref")</a></code>.</p>
 </div>
 <div class="section level2">
 <h2 id="summary">Summary<a class="anchor" aria-label="anchor" href="#summary"></a>

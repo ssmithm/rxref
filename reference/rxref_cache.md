@@ -79,11 +79,8 @@ rxref_cache_info()
 #>   <chr>             <int>
 #> 1 cache_mem/cachem      0
 
-rxref_cache_clear()
-
-rxref_cache_use_memory()
-
-if (FALSE) { # \dontrun{
-rxref_cache_use_disk()
-} # }
+# Optional changes to the current session:
+# rxref_cache_use_disk()
+# rxref_cache_use_memory()
+# rxref_cache_clear()
 ```

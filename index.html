@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="index.html">rxref</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.6.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -43,6 +43,7 @@
 <li><a class="dropdown-item" href="articles/rxref_intro.html">rxref: Getting Started</a></li>
     <li><a class="dropdown-item" href="articles/case_study_glp1ra.html">Case study: GLP-1 receptor agonists</a></li>
     <li><a class="dropdown-item" href="articles/route_specific_lists.html">Building route-specific RxCUI and NDC lists</a></li>
+    <li><a class="dropdown-item" href="articles/historical_ndc_workflows.html">Running and auditing large historical NDC mappings</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
@@ -96,10 +97,28 @@
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"ssmithm/rxref"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="basic-workflow-ingredients-to-products">Basic Workflow: ingredients to products<a class="anchor" aria-label="anchor" href="#basic-workflow-ingredients-to-products"></a>
+<h2 id="quick-start">Quick start<a class="anchor" aria-label="anchor" href="#quick-start"></a>
 </h2>
-<p>This is a basic example for querying product RxCUIs associated with the ingredient lisinopril (a blood pressure-lowering drug):</p>
+<p>To look up current National Drug Codes (NDCs) for a known RxNorm concept identifier (RxCUI), keep both identifiers as character strings so leading zeros survive export and reimport.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://www.stevenmsmith.org/rxref/">rxref</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">current</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/map_rxcui_to_ndc.html">map_rxcui_to_ndc</a></span><span class="op">(</span><span class="st">"314077"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">current</span><span class="op">)</span></span></code></pre></div>
+<p>For a retrospective study, make two decisions independently.</p>
+<ul>
+<li>
+<a href="#active-and-historical-rxnorm-concepts">Which products to include</a>. Use <code>concept_status</code> during ingredient expansion to include older products.</li>
+<li>
+<a href="#understanding-active-and-historical-ndcs">Which NDC associations to retrieve</a>. Use <code>history</code> during mapping. The separate <code>status_method</code> argument controls how rxref obtains each NDC’s <strong>current</strong> status.</li>
+</ul>
+<p>For a large run, see <a href="#api-use-and-caching">API use and caching</a> and <a href="#reproducibility-and-data-provenance">reproducibility and data provenance</a>.</p>
+</div>
+<div class="section level2">
+<h2 id="from-ingredient-names-to-products">From ingredient names to products<a class="anchor" aria-label="anchor" href="#from-ingredient-names-to-products"></a>
+</h2>
+<p>Find lisinopril products, including combinations with other ingredients. The term type (<code>tty</code>) describes the kind of RxNorm concept returned.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://www.stevenmsmith.org/rxref/">rxref</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org" class="external-link">dplyr</a></span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -184,13 +203,6 @@
 </tr>
 <tr>
 <td align="left">29046</td>
-<td align="left">206766</td>
-<td align="left"><code>lisinopril 20 MG Oral Tablet [Prinivil]</code></td>
-<td align="left">SBD</td>
-<td align="right">1</td>
-</tr>
-<tr>
-<td align="left">29046</td>
 <td align="left">206771</td>
 <td align="left"><code>lisinopril 40 MG Oral Tablet [Zestril]</code></td>
 <td align="left">SBD</td>
@@ -210,9 +222,16 @@
 <td align="left">SBD</td>
 <td align="right">2</td>
 </tr>
+<tr>
+<td align="left">29046</td>
+<td align="left">823982</td>
+<td align="left"><code>hydrochlorothiazide 12.5 MG / lisinopril 20 MG Oral Tablet [Zestoretic]</code></td>
+<td align="left">SBD</td>
+<td align="right">2</td>
+</tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
 <span></span>
 <span><span class="co"># Count of TTYs in resulting table</span></span>
@@ -221,7 +240,7 @@
 <span><span class="co">#&gt; # A tibble: 4 × 3</span></span>
 <span><span class="co">#&gt;   tty   n_ingredients     n</span></span>
 <span><span class="co">#&gt;   &lt;chr&gt;         &lt;int&gt; &lt;int&gt;</span></span>
-<span><span class="co">#&gt; 1 SBD               1     9</span></span>
+<span><span class="co">#&gt; 1 SBD               1     8</span></span>
 <span><span class="co">#&gt; 2 SCD               1     7</span></span>
 <span><span class="co">#&gt; 3 SBD               2     3</span></span>
 <span><span class="co">#&gt; 4 SCD               2     3</span></span></code></pre></div>
@@ -230,7 +249,7 @@
 <h2 id="active-and-historical-rxnorm-concepts">Active and historical RxNorm concepts<a class="anchor" aria-label="anchor" href="#active-and-historical-rxnorm-concepts"></a>
 </h2>
 <p>By default, <code><a href="reference/products_for_ingredients.html">products_for_ingredients()</a></code> searches active RxNorm concepts:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/products_for_ingredients.html">products_for_ingredients</a></span><span class="op">(</span></span>
 <span>  <span class="st">"29046"</span>,</span>
 <span>  ttys <span class="op">=</span> <span class="fu"><a href="reference/product_ttys.html">product_ttys</a></span><span class="op">(</span><span class="st">"extended_product"</span><span class="op">)</span>,</span>
@@ -327,7 +346,7 @@
 </tbody>
 </table>
 <p>For older prescribing (or dispensing) data, users may need products that are no longer active in the current RxNorm release. Set <code>concept_status = "active_and_historical"</code> to include active concepts plus selected historical statuses:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/products_for_ingredients.html">products_for_ingredients</a></span><span class="op">(</span></span>
 <span>  <span class="st">"1369"</span>,</span>
 <span>  ttys <span class="op">=</span> <span class="st">"SCD"</span>,</span>
@@ -429,12 +448,12 @@
 <h2 id="clinical-product-attributes-and-route-filtering">Clinical product attributes and route filtering<a class="anchor" aria-label="anchor" href="#clinical-product-attributes-and-route-filtering"></a>
 </h2>
 <p><code><a href="reference/get_clinical_attributes.html">get_clinical_attributes()</a></code> retrieves product-level attributes such as ingredients, dose form, dose form group, route, strength, and ingredient count.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">attrs</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/get_clinical_attributes.html">get_clinical_attributes</a></span><span class="op">(</span><span class="va">lisinopril_products</span><span class="op">$</span><span class="va">product_rxcui</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">attrs</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">rxcui</span>, <span class="va">related_rxcui</span>, <span class="va">name</span>, <span class="va">strength</span>, <span class="va">dose_form</span>, <span class="va">route</span>, <span class="va">tty</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # A tibble: 22 × 7</span></span>
+<span><span class="co">#&gt; # A tibble: 21 × 7</span></span>
 <span><span class="co">#&gt;    rxcui   related_rxcui name                     strength dose_form route tty  </span></span>
 <span><span class="co">#&gt;    &lt;chr&gt;   &lt;chr&gt;         &lt;chr&gt;                    &lt;chr&gt;    &lt;chr&gt;     &lt;chr&gt; &lt;chr&gt;</span></span>
 <span><span class="co">#&gt;  1 104375  104375        lisinopril 2.5 MG Oral … 2.5 MG   Oral Tab… ORAL  SBD  </span></span>
@@ -443,20 +462,20 @@
 <span><span class="co">#&gt;  4 104378  104378        lisinopril 20 MG Oral T… 20 MG    Oral Tab… ORAL  SBD  </span></span>
 <span><span class="co">#&gt;  5 1806890 1806890       lisinopril 1 MG/ML Oral… 1 MG/ML  Oral Sol… ORAL  SBD  </span></span>
 <span><span class="co">#&gt;  6 206765  206765        lisinopril 10 MG Oral T… 10 MG    Oral Tab… ORAL  SBD  </span></span>
-<span><span class="co">#&gt;  7 206766  206766        lisinopril 20 MG Oral T… 20 MG    Oral Tab… ORAL  SBD  </span></span>
-<span><span class="co">#&gt;  8 206771  206771        lisinopril 40 MG Oral T… 40 MG    Oral Tab… ORAL  SBD  </span></span>
-<span><span class="co">#&gt;  9 213482  213482        lisinopril 30 MG Oral T… 30 MG    Oral Tab… ORAL  SBD  </span></span>
-<span><span class="co">#&gt; 10 823971  823971        hydrochlorothiazide 25 … 25 MG /… Oral Tab… ORAL  SBD  </span></span>
-<span><span class="co">#&gt; # ℹ 12 more rows</span></span></code></pre></div>
+<span><span class="co">#&gt;  7 206771  206771        lisinopril 40 MG Oral T… 40 MG    Oral Tab… ORAL  SBD  </span></span>
+<span><span class="co">#&gt;  8 213482  213482        lisinopril 30 MG Oral T… 30 MG    Oral Tab… ORAL  SBD  </span></span>
+<span><span class="co">#&gt;  9 823971  823971        hydrochlorothiazide 25 … 25 MG /… Oral Tab… ORAL  SBD  </span></span>
+<span><span class="co">#&gt; 10 823982  823982        hydrochlorothiazide 12.… 12.5 MG… Oral Tab… ORAL  SBD  </span></span>
+<span><span class="co">#&gt; # ℹ 11 more rows</span></span></code></pre></div>
 <p>Products can also be filtered by route:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">oral_lisinopril</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/filter_products_by_route.html">filter_products_by_route</a></span><span class="op">(</span></span>
 <span>  <span class="va">lisinopril_products</span>,</span>
 <span>  route <span class="op">=</span> <span class="st">"ORAL"</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">oral_lisinopril</span> </span>
-<span><span class="co">#&gt; # A tibble: 22 × 8</span></span>
+<span><span class="co">#&gt; # A tibble: 21 × 8</span></span>
 <span><span class="co">#&gt;    ingredient_rxcui product_rxcui name       tty   n_ingredients route dose_form</span></span>
 <span><span class="co">#&gt;    &lt;chr&gt;            &lt;chr&gt;         &lt;chr&gt;      &lt;chr&gt;         &lt;int&gt; &lt;chr&gt; &lt;chr&gt;    </span></span>
 <span><span class="co">#&gt;  1 29046            104375        lisinopri… SBD               1 ORAL  Oral Tab…</span></span>
@@ -465,18 +484,18 @@
 <span><span class="co">#&gt;  4 29046            104378        lisinopri… SBD               1 ORAL  Oral Tab…</span></span>
 <span><span class="co">#&gt;  5 29046            1806890       lisinopri… SBD               1 ORAL  Oral Sol…</span></span>
 <span><span class="co">#&gt;  6 29046            206765        lisinopri… SBD               1 ORAL  Oral Tab…</span></span>
-<span><span class="co">#&gt;  7 29046            206766        lisinopri… SBD               1 ORAL  Oral Tab…</span></span>
-<span><span class="co">#&gt;  8 29046            206771        lisinopri… SBD               1 ORAL  Oral Tab…</span></span>
-<span><span class="co">#&gt;  9 29046            213482        lisinopri… SBD               1 ORAL  Oral Tab…</span></span>
-<span><span class="co">#&gt; 10 29046            823971        hydrochlo… SBD               2 ORAL  Oral Tab…</span></span>
-<span><span class="co">#&gt; # ℹ 12 more rows</span></span>
+<span><span class="co">#&gt;  7 29046            206771        lisinopri… SBD               1 ORAL  Oral Tab…</span></span>
+<span><span class="co">#&gt;  8 29046            213482        lisinopri… SBD               1 ORAL  Oral Tab…</span></span>
+<span><span class="co">#&gt;  9 29046            823971        hydrochlo… SBD               2 ORAL  Oral Tab…</span></span>
+<span><span class="co">#&gt; 10 29046            823982        hydrochlo… SBD               2 ORAL  Oral Tab…</span></span>
+<span><span class="co">#&gt; # ℹ 11 more rows</span></span>
 <span><span class="co">#&gt; # ℹ 1 more variable: dose_form_group &lt;chr&gt;</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="mapping-between-rxcuis-and-ndcs">Mapping between RxCUIs and NDCs<a class="anchor" aria-label="anchor" href="#mapping-between-rxcuis-and-ndcs"></a>
 </h2>
 <p>RxCUIs can be mapped to NDCs (and vice-versa):</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ndcs</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/map_rxcui_to_ndc.html">map_rxcui_to_ndc</a></span><span class="op">(</span><span class="st">"314077"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">ndcs</span></span>
@@ -495,7 +514,7 @@
 <span><span class="co">#&gt; 10 314077 00615825530 ACTIVE    </span></span>
 <span><span class="co">#&gt; # ℹ 241 more rows</span></span></code></pre></div>
 <p>The direction-agnostic <code><a href="reference/map_to.html">map_to()</a></code> function can be used when you want to map between identifier types with one interface:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/map_to.html">map_to</a></span><span class="op">(</span><span class="st">"314077"</span>, to <span class="op">=</span> <span class="st">"ndc"</span><span class="op">)</span> </span>
 <span><span class="co">#&gt; # A tibble: 251 × 3</span></span>
 <span><span class="co">#&gt;    rxcui  ndc11       ndc_status</span></span>
@@ -573,7 +592,7 @@
 <tr>
 <td>
 <code>NULL</code> (default)</td>
-<td>Uses the status information already available for active-only mapping. For historical mapping, checks each NDC individually.</td>
+<td>Uses <code>"auto"</code> for all history modes.</td>
 </tr>
 <tr>
 <td><code>"individual"</code></td>
@@ -594,9 +613,9 @@
 </tbody>
 </table>
 <p>For users constructing current medication lists, the default behavior will generally be sufficient.</p>
-<p>For larger historical medication lists, we recommend considering <code>status_method = "auto"</code> or <code>status_method = "bulk"</code> to reduce the number of API requests and improve performance.</p>
+<p>For <code>history = "direct"</code> or <code>"all"</code>, the default uses bulk lists when cached for the current release or when at least 100 distinct nonempty, nonmissing NDCs are returned. Otherwise it uses individual lookups. In version 0.6.0, historical mapping used individual lookups by default. Starting with 0.7.0, set <code>status_method = "individual"</code> to keep that strategy and avoid bulk downloads. Each distinct NDC shares one lookup result across its associations, including a missing value if retries fail.</p>
 <p>For example:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ndcs_historical</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/map_rxcui_to_ndc.html">map_rxcui_to_ndc</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">lisinopril_products</span><span class="op">$</span><span class="va">product_rxcui</span><span class="op">)</span>,</span>
 <span>  history <span class="op">=</span> <span class="st">"all"</span>,</span>
@@ -605,7 +624,7 @@
 <p>Bulk retrieval works by downloading lists of NDCs with a particular status, rather than requesting the status of each NDC separately. See the <a href="https://lhncbc.nlm.nih.gov/RxNav/APIs/api-RxNorm.getAllNDCsByStatus.html" class="external-link">NLM documentation on bulk NDC status retrieval</a> for more information.</p>
 <p>These lists can be stored and reused by <code>rxref</code> during subsequent queries, further reducing API requests. See the <a href="#api-use-and-caching">API use and caching</a> section below for more information about how <code>rxref</code> stores and reuses API responses.</p>
 <p>In some research applications, the current status of an NDC may not be relevant at all. In these situations, users can skip status retrieval:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ndcs_historical</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/map_rxcui_to_ndc.html">map_rxcui_to_ndc</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">lisinopril_products</span><span class="op">$</span><span class="va">product_rxcui</span><span class="op">)</span>,</span>
 <span>  history <span class="op">=</span> <span class="st">"all"</span>,</span>
@@ -616,56 +635,53 @@
 <p>The <code><a href="reference/search_drug.html">search_drug()</a></code> convenience function also supports the <code>status_method</code> argument, but retrieves only currently active NDC associations. For historical NDC mapping, use the explicit <code><a href="reference/map_rxcui_to_ndc.html">map_rxcui_to_ndc()</a></code> workflow.</p>
 </div>
 <div class="section level3">
-<h3 id="example-performance-benchmarks">Example performance benchmarks<a class="anchor" aria-label="anchor" href="#example-performance-benchmarks"></a>
+<h3 id="how-status-retrieval-affects-performance">How status retrieval affects performance<a class="anchor" aria-label="anchor" href="#how-status-retrieval-affects-performance"></a>
 </h3>
-<p>The improvements introduced in version 0.6.0 can substantially reduce the time required to construct medication lists, particularly when mapping large numbers of RxCUIs to NDCs.</p>
-<p>The following examples compare execution times using identical inputs and equivalent outputs. Each measurement was obtained without reusing previously stored API responses (a “cold cache”).</p>
-<p>These are illustrative, single-run benchmarks rather than guaranteed execution times.</p>
+<p>In a cold-cache comparison with the same two product RxCUIs and <code>history = "all"</code>, all three methods returned identical results across 1,946 historical association rows. HTTP calls include metadata requests.</p>
 <table class="table">
 <colgroup>
-<col width="50%">
-<col width="18%">
-<col width="18%">
-<col width="11%">
+<col width="22%">
+<col width="17%">
+<col width="35%">
+<col width="24%">
 </colgroup>
 <thead><tr>
-<th>Workflow</th>
-<th align="right">Reference (s)</th>
-<th align="right">Optimized (s)</th>
-<th align="right">Speedup</th>
+<th>Status method</th>
+<th align="right">HTTP calls</th>
+<th align="right">Individual status calls</th>
+<th align="right">Elapsed seconds</th>
 </tr></thead>
 <tbody>
 <tr>
-<td>Active mapping, 10 RxCUIs</td>
-<td align="right">5.97</td>
-<td align="right">1.95</td>
-<td align="right">3.1x</td>
+<td><code>"individual"</code></td>
+<td align="right">1,832</td>
+<td align="right">1,830</td>
+<td align="right">385</td>
 </tr>
 <tr>
-<td>Historical mapping, 10 RxCUIs (bulk)</td>
-<td align="right">62.7</td>
-<td align="right">7.31</td>
-<td align="right">8.6x</td>
+<td><code>"bulk"</code></td>
+<td align="right">6</td>
+<td align="right">0</td>
+<td align="right">7.75</td>
 </tr>
 <tr>
-<td>Oral lisinopril product and NDC search</td>
-<td align="right">336.36</td>
-<td align="right">25.33</td>
-<td align="right">13.3x</td>
+<td><code>"auto"</code></td>
+<td align="right">6</td>
+<td align="right">0</td>
+<td align="right">5.50</td>
 </tr>
 </tbody>
 </table>
-<p>A larger historical mapping workload of 153 product RxCUIs returned 12,353 distinct nonmissing NDCs in 46.7 seconds using bulk status retrieval. Repeating the same query with previously stored API responses (a “warm cache”) took 7.45 seconds.</p>
-<p>All nonmissing NDCs received a status classification, although individual verification was not performed for the full workload.</p>
-<p>Actual execution times will depend on the number of drug concepts and NDCs being queried, network conditions, API response times, and whether previously retrieved information can be reused.</p>
-<p>The developer benchmark script is available in <code>data-raw/benchmark_ndc_mapping.R</code> in the GitHub repository.</p>
+<p>Both bulk and automatic selection downloaded the same two status lists. The timing difference between them comes from single runs. Repeating each method with its cache populated required no HTTP calls.</p>
+<p>In a separate benchmark from the <a href="https://bptrack.org/" class="external-link">BP Track project</a>, focused on antihypertensive drugs, automatic selection mapped 2,052 product RxCUIs to 65,254 distinct NDCs in 479 seconds with an empty memory cache and 38.8 seconds with a populated cache. These times reflect historical NDC mapping only. All 86,339 output rows (including 871 without an NDC) matched the archived reference when comparing identifiers and intervals. One missing reference status was independently verified as OBSOLETE. After that correction, all status values matched as well.</p>
+<p>These measurements illustrate the effect of request volume and cache reuse. Of course, timings will vary with the inputs, network and API. The repository includes benchmark scripts in <code>data-raw/benchmark_ndc_mapping.R</code> and <code>data-raw/benchmark_product_pipeline.R</code>.</p>
 </div>
 </div>
 <div class="section level2">
 <h2 id="drug-class-relationships">Drug class relationships<a class="anchor" aria-label="anchor" href="#drug-class-relationships"></a>
 </h2>
 <p><code>rxref</code> includes selected helpers for querying RxClass relationships, including ATC, EPC, and MED-RT classes.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/get_atc.html">get_atc</a></span><span class="op">(</span><span class="st">"29046"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; # A tibble: 1 × 10</span></span>
 <span><span class="co">#&gt;   input rxcui drug_name  drug_tty class_id class_name class_type class_url rela </span></span>
@@ -699,77 +715,64 @@
 <div class="section level2">
 <h2 id="api-use-and-caching">API use and caching<a class="anchor" aria-label="anchor" href="#api-use-and-caching"></a>
 </h2>
-<p><code>rxref</code> queries public RxNorm and RxClass APIs. The package includes configurable rate-delay and caching behavior to reduce repeated API requests and to support longer medication-definition workflows. Note that RxNorm indicates a rate of <a href="https://lhncbc.nlm.nih.gov/RxNav/TermsofService.html" class="external-link">no more than 20 API requests per second per IP</a>.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/rxref_conf.html">rxref_conf</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; $base_url</span></span>
-<span><span class="co">#&gt; [1] "https://rxnav.nlm.nih.gov/REST"</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $rate_delay</span></span>
-<span><span class="co">#&gt; [1] 0.1</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $cache</span></span>
-<span><span class="co">#&gt; &lt;cache_mem&gt; &lt;cachem&gt;</span></span>
-<span><span class="co">#&gt;   Methods:</span></span>
-<span><span class="co">#&gt;     get(key, missing = missing_)</span></span>
-<span><span class="co">#&gt;     set(key, value)</span></span>
-<span><span class="co">#&gt;     exists(key)</span></span>
-<span><span class="co">#&gt;     keys()</span></span>
-<span><span class="co">#&gt;     remove(key)</span></span>
-<span><span class="co">#&gt;     reset()</span></span>
-<span><span class="co">#&gt;     prune()</span></span>
-<span><span class="co">#&gt;     size()</span></span>
-<span><span class="co">#&gt;     info()</span></span>
-<span><span class="co">#&gt; $rxclass_base_url</span></span>
-<span><span class="co">#&gt; [1] "https://rxnav.nlm.nih.gov/REST/rxclass"</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $version_check_interval</span></span>
-<span><span class="co">#&gt; [1] 900</span></span>
-<span><span class="fu"><a href="reference/rxref_conf.html">rxref_conf</a></span><span class="op">(</span>rate_delay <span class="op">=</span> <span class="fl">0.1</span><span class="op">)</span></span>
-<span><span class="co">#&gt; $base_url</span></span>
-<span><span class="co">#&gt; [1] "https://rxnav.nlm.nih.gov/REST"</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $rate_delay</span></span>
-<span><span class="co">#&gt; [1] 0.1</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $cache</span></span>
-<span><span class="co">#&gt; &lt;cache_mem&gt; &lt;cachem&gt;</span></span>
-<span><span class="co">#&gt;   Methods:</span></span>
-<span><span class="co">#&gt;     get(key, missing = missing_)</span></span>
-<span><span class="co">#&gt;     set(key, value)</span></span>
-<span><span class="co">#&gt;     exists(key)</span></span>
-<span><span class="co">#&gt;     keys()</span></span>
-<span><span class="co">#&gt;     remove(key)</span></span>
-<span><span class="co">#&gt;     reset()</span></span>
-<span><span class="co">#&gt;     prune()</span></span>
-<span><span class="co">#&gt;     size()</span></span>
-<span><span class="co">#&gt;     info()</span></span>
-<span><span class="co">#&gt; $rxclass_base_url</span></span>
-<span><span class="co">#&gt; [1] "https://rxnav.nlm.nih.gov/REST/rxclass"</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; $version_check_interval</span></span>
-<span><span class="co">#&gt; [1] 900</span></span></code></pre></div>
-<p>The default in-memory response cache is version-aware: cache keys incorporate reported release identifiers and server URLs where supported. Version metadata is refreshed every 15 minutes by default; explicit provenance checks always refresh it. RxClass requests without identifiable cache versions are not reused from the response cache. Bulk lists share the configured cache and may use substantial memory. Use the cache management helpers to inspect, clear or persist responses:</p>
+<div class="section level3">
+<h3 id="running-a-large-job">Running a large job<a class="anchor" aria-label="anchor" href="#running-a-large-job"></a>
+</h3>
+<p>The default memory cache lasts for the R session. To reuse eligible responses across sessions, enable the disk cache <strong>before</strong> the first lookup in each session. After an interruption, rerun the same script. Cached responses can save requests, but you still need to save your results separately.</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/rxref_cache.html">rxref_cache_info</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/rxref_cache.html">rxref_cache_use_disk</a></span><span class="op">(</span><span class="op">)</span>  <span class="co"># Optional: retain eligible responses across sessions</span></span>
-<span><span class="fu"><a href="reference/rxref_cache.html">rxref_cache_clear</a></span><span class="op">(</span><span class="op">)</span>     <span class="co"># Clear the currently configured cache, when needed</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://www.stevenmsmith.org/rxref/">rxref</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="reference/rxref_cache.html">rxref_cache_use_disk</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/rxref_cache.html">rxref_cache_info</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p>Cache keys include server URLs and reported release identifiers where available. Version metadata refreshes every 15 minutes by default. Explicit provenance checks refresh it immediately. RxClass responses without identifiable cache versions are excluded from reuse.</p>
+<p>Bulk status lists share the configured cache and can require substantial memory. If a bulk download fails, mapping stops. To avoid bulk downloads, set <code>status_method = "individual"</code> and allow time for more requests.</p>
+</div>
+<div class="section level3">
+<h3 id="timeouts-and-retries">Timeouts and retries<a class="anchor" aria-label="anchor" href="#timeouts-and-retries"></a>
+</h3>
+<p>Starting in 0.7.0, each HTTP attempt has a 60-second timeout by default. For transient failures, rxref makes up to three attempts in total. Retries use exponential backoff and honor a valid Retry-After header. If the server requests a wait longer than 300 seconds, the request fails without another attempt.</p>
+<p>For example, allow up to two minutes per attempt on a slow connection.</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/rxref_conf.html">rxref_conf</a></span><span class="op">(</span>timeout <span class="op">=</span> <span class="fl">120</span>, max_tries <span class="op">=</span> <span class="fl">3L</span>, retry_messages <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p>Keep the default rate delay of 0.1 seconds in mind when planning a run. Follow the <a href="https://lhncbc.nlm.nih.gov/RxNav/TermsofService.html" class="external-link">NLM terms of service</a> when sharing an IP address across jobs.</p>
+</div>
+<div class="section level3">
+<h3 id="progress-and-request-statistics">Progress and request statistics<a class="anchor" aria-label="anchor" href="#progress-and-request-statistics"></a>
+</h3>
+<p>With <code>Rscript</code>, set <code>show_progress = TRUE</code> for progress messages on standard error. Longer stages report completed inputs at most once per minute between start and completion. Slow requests can delay updates. Retry messages are controlled separately by <code>retry_messages</code>.</p>
+<p>Progress counts include cached inputs. To measure network activity for one operation in 0.7.0, reset the session counters before the call. This preserves cached responses.</p>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="reference/rxref_stats.html">rxref_stats_reset</a></span><span class="op">(</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">historical</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/map_rxcui_to_ndc.html">map_rxcui_to_ndc</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"314077"</span>, <span class="st">"998673"</span><span class="op">)</span>,</span>
+<span>  history <span class="op">=</span> <span class="st">"all"</span>,</span>
+<span>  show_progress <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="reference/rxref_stats.html">rxref_stats</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/select.html" class="external-link">select</a></span><span class="op">(</span><span class="va">service</span>, <span class="va">endpoint</span>, <span class="va">request_type</span>, <span class="va">cache_hits</span>,</span>
+<span>                <span class="va">http_calls</span>, <span class="va">http_attempts</span>, <span class="va">http_retries</span>, <span class="va">http_failures</span><span class="op">)</span></span></code></pre></div>
+<p>A logical HTTP call can take several attempts. A successful retry increases <code>http_retries</code> without increasing <code>http_failures</code>. Version checks and bulk cache lookups appear separately. A bulk cache hit can supply both status lists.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="reproducibility-and-data-provenance">Reproducibility and data provenance<a class="anchor" aria-label="anchor" href="#reproducibility-and-data-provenance"></a>
 </h2>
-<p>RxNorm concepts and NDC mappings can change over time. Capture provenance before querying the API, check the observed versions before saving, and retain both the provenance and the medication-definition tables.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">provenance</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/rxref_provenance.html">rxref_provenance</a></span><span class="op">(</span><span class="op">)</span></span>
+<p>RxNorm concepts and NDC mappings can change over time. Researchers may wish to apture provenance before querying the API, check the observed versions before saving, and retain both the provenance and the medication-definition tables.</p>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">settings</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"314077"</span>, history <span class="op">=</span> <span class="st">"all"</span>, status_method <span class="op">=</span> <span class="st">"auto"</span><span class="op">)</span></span>
+<span><span class="va">provenance</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/rxref_provenance.html">rxref_provenance</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">ndcs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">map_rxcui_to_ndc</span>, <span class="va">settings</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">ndcs</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/map_rxcui_to_ndc.html">map_rxcui_to_ndc</a></span><span class="op">(</span></span>
-<span>  <span class="st">"314077"</span>,</span>
-<span>  history <span class="op">=</span> <span class="st">"all"</span>,</span>
-<span>  status_method <span class="op">=</span> <span class="st">"auto"</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="reference/rxref_check_version.html">rxref_check_version</a></span><span class="op">(</span><span class="va">provenance</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">study</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
+<span>  settings <span class="op">=</span> <span class="va">settings</span>,</span>
+<span>  ndcs <span class="op">=</span> <span class="va">ndcs</span>,</span>
+<span>  provenance <span class="op">=</span> <span class="va">provenance</span></span>
 <span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="reference/rxref_check_version.html">rxref_check_version</a></span><span class="op">(</span><span class="va">provenance</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>ndcs <span class="op">=</span> <span class="va">ndcs</span>, provenance <span class="op">=</span> <span class="va">provenance</span><span class="op">)</span>, <span class="st">"medication-list.rds"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">saveRDS</a></span><span class="op">(</span><span class="va">study</span>, <span class="st">"medication-list.rds"</span><span class="op">)</span></span></code></pre></div>
 <p>Use <code><a href="reference/rxnorm_version.html">rxnorm_version()</a></code> and <code><a href="reference/rxclass_version.html">rxclass_version()</a></code> to inspect reported versions independently. For a class-based workflow, pass all relevant RxClass sources (e.g., <code>rela_sources = c("ATC", "MEDRT")</code>) to <code><a href="reference/rxref_provenance.html">rxref_provenance()</a></code>. Sources without a comparable version identifier cannot be verified. A successful check is not a guarantee of a frozen API release or reproducible future queries; retain the actual study inputs, settings and outputs.</p>
 </div>
 <div class="section level2">

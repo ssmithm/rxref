@@ -19,9 +19,11 @@ map_ndc_to_rxcui(x, show_progress = interactive())
 
 - show_progress:
 
-  Logical; if `TRUE`, show a progress bar for vectorized mapping
-  operations. Defaults to
-  [`interactive()`](https://rdrr.io/r/base/interactive.html).
+  Logical. Show interactive progress bars or, in scripts, progress
+  messages when explicitly enabled. Defaults to
+  [`interactive()`](https://rdrr.io/r/base/interactive.html). For at
+  least five inputs, scripts report the start, elapsed time and
+  completion, with intermediate updates at most once per minute.
 
 ## Value
 

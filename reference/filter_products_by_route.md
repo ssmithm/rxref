@@ -38,22 +38,25 @@ filter_products_by_route(
 
 - include_historical:
 
-  Logical. If `TRUE`, use RxCUI history status metadata as a fallback
-  for RxCUIs that do not return active clinical attributes. This is
-  useful for obsolete, remapped, quantified, or otherwise non-current
-  RxCUIs found in historical prescribing data. If `products` contains a
-  `concept_status` column with non-`"active"` value, historical lookup
-  is enabled automatically.
+  If `TRUE`, allow
+  [`get_clinical_attributes()`](https://www.stevenmsmith.org/rxref/reference/get_clinical_attributes.md)
+  to use historical records for incomplete clinical attributes. This
+  fallback is also enabled for the entire input if any nonmissing
+  `concept_status` differs from `"Active"` (case-sensitive).
 
 - show_progress:
 
-  Logical. Show a progress bar in interactive sessions. Progress is
-  shown only when at least 5 inputs are supplied.
+  Logical. Show interactive progress bars or, in scripts, progress
+  messages when explicitly enabled. Defaults to
+  [`interactive()`](https://rdrr.io/r/base/interactive.html). Progress
+  is shown only when at least 5 inputs are supplied.
 
 ## Value
 
 A tibble containing only rows whose `product_rxcui` has at least one
-matching route.
+matching route. When retained, the route and dose-form summaries include
+all observed values for each matching product, including routes outside
+the requested set.
 
 ## Examples
 
