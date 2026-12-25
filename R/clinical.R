@@ -14,10 +14,10 @@
 #' semicolon-delimited values, such as `"amlodipine; valsartan"`.
 #'
 #' @param rxcui Character vector of RxCUIs
-#' @param include_historical Logical. If `TRUE`, use RxCUI history status
-#'   metadata as a fallback for RxCUIs that do not return active clinical
-#'   attributes. This is useful for obsolete, remapped, quantified, or otherwise
-#'   non-current RxCUIs found in historical prescribing data.
+#' @param include_historical If `TRUE`, look up history when a row lacks a
+#'   related RxCUI, dose form, dose-form group, route or ingredient count.
+#'   A usable historical record replaces all active rows for that input
+#'   RxCUI. Otherwise, the original rows are retained.
 #' @param show_progress Logical. Show interactive progress bars or, in scripts,
 #'   progress messages when explicitly enabled. Defaults to `interactive()`.
 #'   Progress is shown only when at least 5 inputs are supplied.
@@ -25,7 +25,8 @@
 #' @return A tibble with columns:
 #'   \describe{
 #'     \item{rxcui}{Input RxCUI}
-#'     \item{related_rxcui}{Clinical drug RxCUI (SCD/SBD) used for attributes}
+#'     \item{related_rxcui}{Clinical drug RxCUI used for active attributes,
+#'       or the input RxCUI for a historical record.}
 #'     \item{name}{Clinical drug name}
 #'     \item{tty}{Term type (SCD/SBD, etc.)}
 #'     \item{strength}{Parsed strength string (e.g. "500 MG")}
@@ -43,7 +44,13 @@
 #'       products, multiple values are returned as semicolon-delimited strings.}
 #'     \item{is_multi_ingredient}{Logical; TRUE if >1 ingredient}
 #'     \item{suppress}{Raw RxNorm suppress flag from properties}
-#'     \item{status}{Simple status derived from suppress: "ACTIVE" vs "INACTIVE"}
+#'     \item{status}{For active lookups, "ACTIVE" or "INACTIVE" from the
+#'       suppress flag when available. Historical rows use the reported
+#'       RxNorm concept status instead.}
+#'     \item{history_status}{Reported concept status when the historical
+#'       fallback runs. This column may be absent if no fallback runs.}
+#'     \item{history_is_current}{Character value of the historical response's
+#'       isCurrent field. This column may be absent if no fallback runs.}
 #'   }
 #' @examples
 #' \dontrun{

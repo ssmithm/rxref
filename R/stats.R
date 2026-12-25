@@ -56,13 +56,18 @@
 #' construction. All timing values are elapsed seconds, not CPU time.
 #' Statistics are local to the current R process and not persisted to disk.
 #'
-#' @return `rxref_stats()` returns a tibble with service, endpoint,
-#'   request type, cache hit/miss/read-error counts, HTTP call/success/failure
-#'   counts, and elapsed timings for HTTP, rate delay and cache reads.
-#'   `rxref_stats_reset()` returns `NULL` invisibly.
+#' @return `rxref_stats()` returns a tibble with one row per service, endpoint
+#'   and request type, with cache counts, logical HTTP calls, attempts,
+#'   retries, failures and elapsed seconds for cache reads, HTTP retrieval,
+#'   rate delays and retry waits. `rxref_stats_reset()` returns `NULL` invisibly.
+#' @seealso [rxref_conf()], [rxref_cache_info()]
 #' @examples
-#' rxref_stats_reset()
-#' rxref_stats()
+#' stats <- rxref_stats()
+#' sum(stats$http_attempts)
+#' sum(stats$http_retries)
+#'
+#' # To start a new measurement while preserving cached responses:
+#' # rxref_stats_reset()
 #' @export
 rxref_stats <- function() {
   columns <- c("service", "endpoint", "request_type",

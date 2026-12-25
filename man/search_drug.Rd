@@ -21,12 +21,13 @@ search_drug(
 \item{return}{One of \code{c("rxcui","ndc","both")}. Note that \code{"both"} will return a list
 with both an rxcui tibble and an ndc tibble.}
 
-\item{ndc_status}{Optional character vector to filter NDCs. Options are "ACTIVE",
-"OBSOLETE", "UNSPECIFIED" (the API may also return no value, which will appear as NA).}
+\item{ndc_status}{Optional filter on current NDC status. The search
+retrieves only active NDC associations. Filtering by status cannot
+recover historical associations.}
 
-\item{ttys}{Character vector of TTYs to include in product search.
-Defaults to \code{.rxref_default_ttys}. Other prespecified option is \code{.rxref_extended_ttys}
-or a character vector of explicit TTYs. Run \code{tty_catalogue()} to review options.}
+\item{ttys}{Character vector of product term types. See \code{\link[=product_ttys]{product_ttys()}}
+for the default set and \code{product_ttys("extended_product")} for a
+broader set. Use \code{\link[=tty_catalogue]{tty_catalogue()}} to inspect term types.}
 
 \item{route}{Optional character vector of routes to retain before returning
 products or mapping to NDCs. If \code{NULL}, no route filtering is performed.
@@ -47,11 +48,25 @@ to skip status assignment. \code{"none"} cannot be combined with a non-NULL
 \code{ndc_status} filter. Ignored when \code{return = "rxcui"}.}
 }
 \value{
-If \code{return="rxcui"}: tibble of products.
-If \code{"ndc"}: tibble of NDCs with \code{ingredient_rxcui}, \code{product_rxcui}, \code{ndc11}, \code{ndc_status}.
-If \code{"both"}: list(products=…, ndcs=…).
+A product tibble for \code{return = "rxcui"}, or a tibble with
+\code{ingredient_rxcui}, \code{product_rxcui}, \code{ndc11} and \code{ndc_status} for
+\code{return = "ndc"}. With \code{return = "both"}, the result is a list
+containing \code{products} and \code{ndcs}.
 }
 \description{
 High-level convenience: free text -> ingredient(s) (IN/PIN) -> verified product
 CUIs, and optionally expand to NDCs with status filtering.
+}
+\details{
+Only SCD, SBD, GPCK and BPCK products enter the NDC mapping
+step. Products without an NDC are omitted from the NDC table.
+For historical associations, pass product RxCUIs directly to
+\code{\link[=map_rxcui_to_ndc]{map_rxcui_to_ndc()}} with \code{history = "direct"} or \code{"all"}.
+}
+\examples{
+\dontrun{
+result <- search_drug("lisinopril", return = "both", route = "ORAL")
+head(result$products)
+head(result$ndcs)
+}
 }

@@ -10,10 +10,10 @@ rxref_stats()
 rxref_stats_reset()
 }
 \value{
-\code{rxref_stats()} returns a tibble with service, endpoint,
-request type, cache hit/miss/read-error counts, HTTP call/success/failure
-counts, and elapsed timings for HTTP, rate delay and cache reads.
-\code{rxref_stats_reset()} returns \code{NULL} invisibly.
+\code{rxref_stats()} returns a tibble with one row per service, endpoint
+and request type, with cache counts, logical HTTP calls, attempts,
+retries, failures and elapsed seconds for cache reads, HTTP retrieval,
+rate delays and retry waits. \code{rxref_stats_reset()} returns \code{NULL} invisibly.
 }
 \description{
 \code{rxref_stats()} returns cumulative endpoint-level request and cache
@@ -39,6 +39,13 @@ construction. All timing values are elapsed seconds, not CPU time.
 Statistics are local to the current R process and not persisted to disk.
 }
 \examples{
-rxref_stats_reset()
-rxref_stats()
+stats <- rxref_stats()
+sum(stats$http_attempts)
+sum(stats$http_retries)
+
+# To start a new measurement while preserving cached responses:
+# rxref_stats_reset()
+}
+\seealso{
+\code{\link[=rxref_conf]{rxref_conf()}}, \code{\link[=rxref_cache_info]{rxref_cache_info()}}
 }

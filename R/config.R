@@ -26,7 +26,10 @@
 #'   A valid Retry-After header takes precedence. If it exceeds 300 seconds,
 #'   the request fails without retrying. Parsing errors are not retried.
 #' @return A named list of current settings.
-#' @seealso [rxref_provenance()], [rxnorm_version()]
+#' @seealso [rxref_provenance()], [rxnorm_version()], [rxref_stats()]
+#' @examples
+#' settings <- rxref_conf()
+#' settings[c("timeout", "max_tries", "retry_messages")]
 #' @export
 rxref_conf <- function(base_url = getOption("rxref.base_url"),
                        rate_delay = getOption("rxref.rate_delay"),
@@ -113,14 +116,10 @@ rxref_conf <- function(base_url = getOption("rxref.base_url"),
 #' @examples
 #' rxref_cache_info()
 #'
-#' rxref_cache_clear()
-#'
-#' rxref_cache_use_memory()
-#'
-#' \dontrun{
-#' rxref_cache_use_disk()
-#' }
-#'
+#' # Optional changes to the current session:
+#' # rxref_cache_use_disk()
+#' # rxref_cache_use_memory()
+#' # rxref_cache_clear()
 #' @export
 rxref_cache <- function() {
   .rxref_get_cache()

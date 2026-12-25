@@ -55,6 +55,10 @@ include up to 1 second of jitter, capped at 30 seconds in total per wait.
 A valid Retry-After header takes precedence. If it exceeds 300 seconds,
 the request fails without retrying. Parsing errors are not retried.
 }
+\examples{
+settings <- rxref_conf()
+settings[c("timeout", "max_tries", "retry_messages")]
+}
 \seealso{
-\code{\link[=rxref_provenance]{rxref_provenance()}}, \code{\link[=rxnorm_version]{rxnorm_version()}}
+\code{\link[=rxref_provenance]{rxref_provenance()}}, \code{\link[=rxnorm_version]{rxnorm_version()}}, \code{\link[=rxref_stats]{rxref_stats()}}
 }

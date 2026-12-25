@@ -23,12 +23,10 @@ output of \code{\link[=products_for_ingredients]{products_for_ingredients()}}.}
 \item{keep_route_info}{Logical. If \code{TRUE} (default), append route, dose form, and
 dose-form group summaries to the returned table.}
 
-\item{include_historical}{Logical. If \code{TRUE}, use RxCUI history status
-metadata as a fallback for RxCUIs that do not return active clinical
-attributes. This is useful for obsolete, remapped, quantified, or otherwise
-non-current RxCUIs found in historical prescribing data. If \code{products}
-contains a \code{concept_status} column with non-\code{"active"} value, historical
-lookup is enabled automatically.}
+\item{include_historical}{If \code{TRUE}, allow \code{\link[=get_clinical_attributes]{get_clinical_attributes()}}
+to use historical records for incomplete clinical attributes. This
+fallback is also enabled for the entire input if any nonmissing
+\code{concept_status} differs from \code{"Active"} (case-sensitive).}
 
 \item{show_progress}{Logical. Show interactive progress bars or, in scripts,
 progress messages when explicitly enabled. Defaults to \code{interactive()}.
@@ -36,7 +34,9 @@ Progress is shown only when at least 5 inputs are supplied.}
 }
 \value{
 A tibble containing only rows whose \code{product_rxcui} has at least one
-matching route.
+matching route. When retained, the route and dose-form summaries
+include all observed values for each matching product, including
+routes outside the requested set.
 }
 \description{
 Filters a product-level rxref table using route information from
