@@ -343,6 +343,10 @@ get_clinical_attributes <- function(rxcui,
         is.na(.data$dose_form) |
         is.na(.data$dose_form_group) |
         is.na(.data$route) |
+        # A newly recognized active group must not suppress a history lookup
+        # that v0.7.0 would have made. Missing groups already qualify above.
+        (.data$dose_form_group == "Chewable Product" &
+           is.na(.rxref_route_single_group(.data$dose_form, .data$dose_form_group))) |
         is.na(.data$ingredient_count)
     ) |>
     dplyr::pull("rxcui") |>
@@ -519,6 +523,47 @@ get_clinical_attributes <- function(rxcui,
 #' @keywords internal
 #' @noRd
 .rxref_route_from_dose_form <- function(dose_form, dose_form_group) {
+  # Preserve established classifications, including dose-form text matches.
+  route <- .rxref_route_single_group(dose_form, dose_form_group)
+  if (!anyNA(route)) return(route)
+
+  # Supplement missing classifications without overriding text matches.
+  groups <- rep_len(dose_form_group, length(route))
+  forms <- rep_len(dose_form, length(route))
+  chewable <- is.na(route) & groups %in% "Chewable Product"
+  route[chewable] <- "ORAL"
+
+  # Exact RxNorm labels only, and only in the absence of group evidence.
+  # https://www.nlm.nih.gov/research/umls/rxnorm/docs/appendix3.html
+  blank <- is.na(route) & (is.na(groups) | groups == "")
+  oral <- c("Chewable Tablet", "Sublingual Tablet", "Extended Release Suspension")
+  injectable <- c("Injection", "Injectable Solution", "Prefilled Syringe")
+  route[blank & forms %in% oral] <- "ORAL"
+  route[blank & forms %in% injectable] <- "INJECTION"
+
+  # Historical records may store multiple groups in one field (semi-colon delimited).
+  # Infer a missing route only when every component independently agrees.
+  missing <- which(is.na(route) & grepl(";", groups, fixed = TRUE))
+  if (!length(missing)) return(route)
+
+  parts <- stringr::str_split(groups[missing], stringr::fixed(";"))
+  for (i in seq_along(parts)) {
+    labels <- trimws(parts[[i]])
+    if (any(!nzchar(labels))) next
+
+    # Disable text fallback here so unknown groups remain unknown.
+    mapped <- .rxref_route_single_group(rep(NA_character_, length(labels)), labels)
+    mapped[labels == "Chewable Product"] <- "ORAL"
+    if (!anyNA(mapped) && length(unique(mapped)) == 1L) {
+      route[missing[i]] <- mapped[1L]
+    }
+  }
+
+  route
+}
+
+# Keep the group dictionary and dose-form text rules in one place.
+.rxref_route_single_group <- function(dose_form, dose_form_group) {
   dplyr::case_when(
     dose_form_group %in% c(
       "Oral Product",
