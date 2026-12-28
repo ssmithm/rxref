@@ -13,6 +13,16 @@
 #' For combination products, ingredient-related columns may contain multiple
 #' semicolon-delimited values, such as `"amlodipine; valsartan"`.
 #'
+#' @details
+#' rxref derives `route` from the RxNorm dose-form group and dose-form text.
+#' The categories are broad. For example, `"ORAL"` includes sublingual and
+#' buccal products. Review `dose_form` and `dose_form_group` if your study
+#' requires a narrower definition.
+#'
+#' When a route is still missing, rxref can use a semicolon-separated list
+#' of groups if every group maps to the same category. Unresolved routes
+#' remain `NA`. See [rxref_routes] for the full mapping and rule order.
+#'
 #' @param rxcui Character vector of RxCUIs
 #' @param include_historical If `TRUE`, look up history when a row lacks a
 #'   related RxCUI, dose form, dose-form group, route or ingredient count.
@@ -31,7 +41,7 @@
 #'     \item{tty}{Term type (SCD/SBD, etc.)}
 #'     \item{strength}{Parsed strength string (e.g. "500 MG")}
 #'     \item{dose_form}{Parsed dose form (e.g. "Extended Release Oral Tablet")}
-#'     \item{route}{Route parsed from dose form / DFG (e.g. "ORAL", "INJECTION")}
+#'     \item{route}{Derived route category, or `NA` if unresolved. See Details.}
 #'     \item{dose_form_group}{Dose form group (DFG), if available}
 #'     \item{is_brand}{Logical; TRUE for branded clinical concepts (SBD/BPCK)}
 #'     \item{is_generic}{Logical; TRUE for generic clinical concepts (SCD/GPCK)}

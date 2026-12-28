@@ -44,6 +44,13 @@ Filters a product-level rxref table using route information from
 products across multiple routes, such as oral tablets, ophthalmic solutions,
 injectables, patches, or topical formulations.
 }
+\details{
+This function uses the derived categories described in
+\link{rxref_routes}. For example, filtering for \code{"ORAL"} can
+retain sublingual tablets. Products with only missing routes are excluded.
+To review unresolved routes before filtering, inspect the clinical
+attributes for the full set of product RxCUIs.
+}
 \examples{
 \dontrun{
 ing <- find_ingredients("metoprolol")
