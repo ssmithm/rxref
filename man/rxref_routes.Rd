@@ -39,8 +39,9 @@ Spray Product, Oral Strip Product, Flake Product, Granule Product,
 Pellet Product, Pill, Lozenge Product, Buccal Product, Sublingual
 Product, Wafer Product, Mouthwash Product, Toothpaste Product and
 Dental Product.
-\item \code{INJECTION} includes Injectable Product, Intraperitoneal Product,
-Intratracheal Product and Irrigation Product.
+\item \code{INJECTION} includes Injectable Product, Intraperitoneal Product
+and Intratracheal Product.
+\item \code{IRRIGATION} matches Irrigation Product.
 \item \code{INHALATION} includes Nasal Product and Inhalant Product.
 \item \code{TOPICAL} includes Topical Product, Transdermal Product, Mucosal
 Product, Medicated Pad or Tape, Shampoo Product and Soap Product.
@@ -76,6 +77,8 @@ They can match part of a word.
 \item \code{ORAL} includes Chewable Tablet, Sublingual Tablet and Extended
 Release Suspension.
 \item \code{INJECTION} includes Injection, Injectable Solution and Prefilled Syringe.
+\item \code{IRRIGATION} matches Irrigation Solution. Ophthalmic Irrigation Solution
+instead matches the earlier ophthalmic text rule when the group is absent.
 }
 
 For example, Extended Release Suspension qualifies when the group is

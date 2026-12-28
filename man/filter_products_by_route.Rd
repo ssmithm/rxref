@@ -17,7 +17,7 @@ filter_products_by_route(
 output of \code{\link[=products_for_ingredients]{products_for_ingredients()}}.}
 
 \item{route}{Character vector of routes to keep. Common values include
-\code{"ORAL"}, \code{"INJECTION"}, \code{"OPHTHALMIC"}, \code{"OTIC"}, \code{"INHALATION"},
+\code{"ORAL"}, \code{"INJECTION"}, \code{"IRRIGATION"}, \code{"OPHTHALMIC"}, \code{"OTIC"}, \code{"INHALATION"},
 \code{"TOPICAL"}, \code{"RECTAL"}, \code{"VAGINAL"}, \code{"URETHRAL"}, and \code{"IMPLANT"}.}
 
 \item{keep_route_info}{Logical. If \code{TRUE} (default), append route, dose form, and

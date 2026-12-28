@@ -33,8 +33,9 @@
 #'   Pellet Product, Pill, Lozenge Product, Buccal Product, Sublingual
 #'   Product, Wafer Product, Mouthwash Product, Toothpaste Product and
 #'   Dental Product.
-#' * `INJECTION` includes Injectable Product, Intraperitoneal Product,
-#'   Intratracheal Product and Irrigation Product.
+#' * `INJECTION` includes Injectable Product, Intraperitoneal Product
+#'   and Intratracheal Product.
+#' * `IRRIGATION` matches Irrigation Product.
 #' * `INHALATION` includes Nasal Product and Inhalant Product.
 #' * `TOPICAL` includes Topical Product, Transdermal Product, Mucosal
 #'   Product, Medicated Pad or Tape, Shampoo Product and Soap Product.
@@ -66,6 +67,8 @@
 #' * `ORAL` includes Chewable Tablet, Sublingual Tablet and Extended
 #'   Release Suspension.
 #' * `INJECTION` includes Injection, Injectable Solution and Prefilled Syringe.
+#' * `IRRIGATION` matches Irrigation Solution. Ophthalmic Irrigation Solution
+#'   instead matches the earlier ophthalmic text rule when the group is absent.
 #'
 #' For example, Extended Release Suspension qualifies when the group is
 #' absent. Suspension alone leaves the route unresolved.

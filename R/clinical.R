@@ -550,6 +550,8 @@ get_clinical_attributes <- function(rxcui,
   injectable <- c("Injection", "Injectable Solution", "Prefilled Syringe")
   route[blank & forms %in% oral] <- "ORAL"
   route[blank & forms %in% injectable] <- "INJECTION"
+  # Avoid a substring rule that would also match ophthalmic irrigation.
+  route[blank & forms %in% "Irrigation Solution"] <- "IRRIGATION"
 
   # Historical records may store multiple groups in one field (semi-colon delimited).
   # Infer a missing route only when every component independently agrees.
@@ -603,10 +605,10 @@ get_clinical_attributes <- function(rxcui,
     dose_form_group %in% c(
       "Injectable Product",
       "Intraperitoneal Product",
-      "Intratracheal Product",
-      "Irrigation Product"
+      "Intratracheal Product"
     ) ~ "INJECTION",
 
+    dose_form_group == "Irrigation Product" ~ "IRRIGATION",
     dose_form_group == "Ophthalmic Product" ~ "OPHTHALMIC",
     dose_form_group == "Otic Product" ~ "OTIC",
     dose_form_group %in% c("Nasal Product", "Inhalant Product") ~ "INHALATION",

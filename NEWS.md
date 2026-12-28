@@ -1,3 +1,13 @@
+# rxref 0.7.1
+
+* Route classification now assigns `Irrigation Product` to `"IRRIGATION"`
+  instead of `"INJECTION"`. The exact dose form `Irrigation Solution` also
+  maps to `"IRRIGATION"` when the group is absent. Ophthalmic irrigation
+  solutions with an ophthalmic group remain `"OPHTHALMIC"`. To match a query
+  from v0.7.0 or before for injectable products (which would have included both
+  injections and irrigation products), select both categories by using
+  `route = c("INJECTION", "IRRIGATION")` in `filter_products_by_route()`.
+
 # rxref 0.7.0
 
 ## Changes to historical NDC mapping
