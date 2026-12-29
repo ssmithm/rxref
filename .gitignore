@@ -73,6 +73,6 @@ inst/doc
 .Rhistory
 .Ruserdata
 .DS_Store
-.Rcheck/
+*.Rcheck/
 docs
 .positai
