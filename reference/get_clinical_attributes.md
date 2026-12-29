@@ -65,7 +65,7 @@ A tibble with columns:
 
 - route:
 
-  Route parsed from dose form / DFG (e.g. "ORAL", "INJECTION")
+  Derived route category, or `NA` if unresolved. See Details.
 
 - dose_form_group:
 
@@ -135,6 +135,17 @@ parsed.
 
 For combination products, ingredient-related columns may contain
 multiple semicolon-delimited values, such as `"amlodipine; valsartan"`.
+
+rxref derives `route` from the RxNorm dose-form group and dose-form
+text. The categories are broad. For example, `"ORAL"` includes
+sublingual and buccal products. Review `dose_form` and `dose_form_group`
+if your study requires a narrower definition.
+
+When a route is still missing, rxref can use a semicolon-separated list
+of groups if every group maps to the same category. Unresolved routes
+remain `NA`. See
+[rxref_routes](https://www.stevenmsmith.org/rxref/reference/rxref_routes.md)
+for the full mapping and rule order.
 
 ## Examples
 

@@ -13,7 +13,7 @@ injectables, patches, or topical formulations."><meta property="og:image" conten
 
     <a class="navbar-brand me-2" href="../index.html">rxref</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.7.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -41,7 +41,7 @@ injectables, patches, or topical formulations."><meta property="og:image" conten
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Filter RxNorm product concepts by route of administration.</h1>
-      <small class="dont-index">Source: <a href="https://github.com/ssmithm/rxref/blob/v0.7.0/R/route.R" class="external-link"><code>R/route.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/ssmithm/rxref/blob/main/R/route.R" class="external-link"><code>R/route.R</code></a></small>
       <div class="d-none name"><code>filter_products_by_route.Rd</code></div>
     </div>
 
@@ -74,7 +74,7 @@ output of <code><a href="products_for_ingredients.html">products_for_ingredients
 
 <dt id="arg-route">route<a class="anchor" aria-label="anchor" href="#arg-route"></a></dt>
 <dd><p>Character vector of routes to keep. Common values include
-<code>"ORAL"</code>, <code>"INJECTION"</code>, <code>"OPHTHALMIC"</code>, <code>"OTIC"</code>, <code>"INHALATION"</code>,
+<code>"ORAL"</code>, <code>"INJECTION"</code>, <code>"IRRIGATION"</code>, <code>"OPHTHALMIC"</code>, <code>"OTIC"</code>, <code>"INHALATION"</code>,
 <code>"TOPICAL"</code>, <code>"RECTAL"</code>, <code>"VAGINAL"</code>, <code>"URETHRAL"</code>, and <code>"IMPLANT"</code>.</p></dd>
 
 
@@ -102,6 +102,14 @@ Progress is shown only when at least 5 inputs are supplied.</p></dd>
 matching route. When retained, the route and dose-form summaries
 include all observed values for each matching product, including
 routes outside the requested set.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>This function uses the derived categories described in
+<a href="rxref_routes.html">rxref_routes</a>. For example, filtering for <code>"ORAL"</code> can
+retain sublingual tablets. Products with only missing routes are excluded.
+To review unresolved routes before filtering, inspect the clinical
+attributes for the full set of product RxCUIs.</p>
     </div>
 
     <div class="section level2">

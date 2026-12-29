@@ -28,8 +28,9 @@ filter_products_by_route(
 - route:
 
   Character vector of routes to keep. Common values include `"ORAL"`,
-  `"INJECTION"`, `"OPHTHALMIC"`, `"OTIC"`, `"INHALATION"`, `"TOPICAL"`,
-  `"RECTAL"`, `"VAGINAL"`, `"URETHRAL"`, and `"IMPLANT"`.
+  `"INJECTION"`, `"IRRIGATION"`, `"OPHTHALMIC"`, `"OTIC"`,
+  `"INHALATION"`, `"TOPICAL"`, `"RECTAL"`, `"VAGINAL"`, `"URETHRAL"`,
+  and `"IMPLANT"`.
 
 - keep_route_info:
 
@@ -57,6 +58,15 @@ A tibble containing only rows whose `product_rxcui` has at least one
 matching route. When retained, the route and dose-form summaries include
 all observed values for each matching product, including routes outside
 the requested set.
+
+## Details
+
+This function uses the derived categories described in
+[rxref_routes](https://www.stevenmsmith.org/rxref/reference/rxref_routes.md).
+For example, filtering for `"ORAL"` can retain sublingual tablets.
+Products with only missing routes are excluded. To review unresolved
+routes before filtering, inspect the clinical attributes for the full
+set of product RxCUIs.
 
 ## Examples
 

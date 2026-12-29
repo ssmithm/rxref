@@ -89,6 +89,8 @@ strength, dose form, route, and route-specific product filtering.
 
 - [`get_clinical_attributes()`](https://www.stevenmsmith.org/rxref/reference/get_clinical_attributes.md)
   : Clinical attributes from the concept (SCD/SBD) or related SCD/SBD
+- [`rxref_routes`](https://www.stevenmsmith.org/rxref/reference/rxref_routes.md)
+  : How rxref assigns route categories
 
 ## Product filtering
 
