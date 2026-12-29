@@ -1,5 +1,14 @@
 # rxref 0.7.1
 
+* `get_clinical_attributes()` now fills missing routes when all components
+  of a semicolon-separated dose-form group are recognized and agree.
+  Conflicting or unrecognized components cannot supply a missing route.
+* Additional rules recognize 'Chewable Product.' Selected exact dose-form
+  labels can supply a route when group information is absent. This can affect which
+  products and associated NDCs appear in route-filtered lists. Recheck
+  saved lists if your study relies on route filtering.
+* See `?rxref_routes` for the category definitions, matching order and
+  limitations of the derived route field.
 * Route classification now assigns `Irrigation Product` to `"IRRIGATION"`
   instead of `"INJECTION"`. The exact dose form `Irrigation Solution` also
   maps to `"IRRIGATION"` when the group is absent. Ophthalmic irrigation
