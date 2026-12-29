@@ -17,7 +17,7 @@ filter_products_by_route(
 output of \code{\link[=products_for_ingredients]{products_for_ingredients()}}.}
 
 \item{route}{Character vector of routes to keep. Common values include
-\code{"ORAL"}, \code{"INJECTION"}, \code{"OPHTHALMIC"}, \code{"OTIC"}, \code{"INHALATION"},
+\code{"ORAL"}, \code{"INJECTION"}, \code{"IRRIGATION"}, \code{"OPHTHALMIC"}, \code{"OTIC"}, \code{"INHALATION"},
 \code{"TOPICAL"}, \code{"RECTAL"}, \code{"VAGINAL"}, \code{"URETHRAL"}, and \code{"IMPLANT"}.}
 
 \item{keep_route_info}{Logical. If \code{TRUE} (default), append route, dose form, and
@@ -43,6 +43,13 @@ Filters a product-level rxref table using route information from
 \code{\link[=get_clinical_attributes]{get_clinical_attributes()}}. Useful when a drug or class includes
 products across multiple routes, such as oral tablets, ophthalmic solutions,
 injectables, patches, or topical formulations.
+}
+\details{
+This function uses the derived categories described in
+\link{rxref_routes}. For example, filtering for \code{"ORAL"} can
+retain sublingual tablets. Products with only missing routes are excluded.
+To review unresolved routes before filtering, inspect the clinical
+attributes for the full set of product RxCUIs.
 }
 \examples{
 \dontrun{

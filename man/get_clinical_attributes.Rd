@@ -32,7 +32,7 @@ or the input RxCUI for a historical record.}
 \item{tty}{Term type (SCD/SBD, etc.)}
 \item{strength}{Parsed strength string (e.g. "500 MG")}
 \item{dose_form}{Parsed dose form (e.g. "Extended Release Oral Tablet")}
-\item{route}{Route parsed from dose form / DFG (e.g. "ORAL", "INJECTION")}
+\item{route}{Derived route category, or \code{NA} if unresolved. See Details.}
 \item{dose_form_group}{Dose form group (DFG), if available}
 \item{is_brand}{Logical; TRUE for branded clinical concepts (SBD/BPCK)}
 \item{is_generic}{Logical; TRUE for generic clinical concepts (SCD/GPCK)}
@@ -68,6 +68,15 @@ There may be edge cases that are not correctly parsed.
 
 For combination products, ingredient-related columns may contain multiple
 semicolon-delimited values, such as \code{"amlodipine; valsartan"}.
+
+rxref derives \code{route} from the RxNorm dose-form group and dose-form text.
+The categories are broad. For example, \code{"ORAL"} includes sublingual and
+buccal products. Review \code{dose_form} and \code{dose_form_group} if your study
+requires a narrower definition.
+
+When a route is still missing, rxref can use a semicolon-separated list
+of groups if every group maps to the same category. Unresolved routes
+remain \code{NA}. See \link{rxref_routes} for the full mapping and rule order.
 }
 \examples{
 \dontrun{

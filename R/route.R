@@ -5,10 +5,17 @@
 #' products across multiple routes, such as oral tablets, ophthalmic solutions,
 #' injectables, patches, or topical formulations.
 #'
+#' @details
+#' This function uses the derived categories described in
+#' [rxref_routes]. For example, filtering for `"ORAL"` can
+#' retain sublingual tablets. Products with only missing routes are excluded.
+#' To review unresolved routes before filtering, inspect the clinical
+#' attributes for the full set of product RxCUIs.
+#'
 #' @param products A tibble containing a `product_rxcui` column, such as the
 #'   output of [products_for_ingredients()].
 #' @param route Character vector of routes to keep. Common values include
-#'   `"ORAL"`, `"INJECTION"`, `"OPHTHALMIC"`, `"OTIC"`, `"INHALATION"`,
+#'   `"ORAL"`, `"INJECTION"`, `"IRRIGATION"`, `"OPHTHALMIC"`, `"OTIC"`, `"INHALATION"`,
 #'   `"TOPICAL"`, `"RECTAL"`, `"VAGINAL"`, `"URETHRAL"`, and `"IMPLANT"`.
 #' @param keep_route_info Logical. If `TRUE` (default), append route, dose form, and
 #'   dose-form group summaries to the returned table.

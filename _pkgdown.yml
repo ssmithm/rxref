@@ -82,6 +82,7 @@ reference:
     dose form, route, and route-specific product filtering.
   contents:
   - get_clinical_attributes
+  - rxref_routes
 
 - title: "Product filtering"
   desc: >

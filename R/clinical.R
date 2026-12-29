@@ -13,6 +13,16 @@
 #' For combination products, ingredient-related columns may contain multiple
 #' semicolon-delimited values, such as `"amlodipine; valsartan"`.
 #'
+#' @details
+#' rxref derives `route` from the RxNorm dose-form group and dose-form text.
+#' The categories are broad. For example, `"ORAL"` includes sublingual and
+#' buccal products. Review `dose_form` and `dose_form_group` if your study
+#' requires a narrower definition.
+#'
+#' When a route is still missing, rxref can use a semicolon-separated list
+#' of groups if every group maps to the same category. Unresolved routes
+#' remain `NA`. See [rxref_routes] for the full mapping and rule order.
+#'
 #' @param rxcui Character vector of RxCUIs
 #' @param include_historical If `TRUE`, look up history when a row lacks a
 #'   related RxCUI, dose form, dose-form group, route or ingredient count.
@@ -31,7 +41,7 @@
 #'     \item{tty}{Term type (SCD/SBD, etc.)}
 #'     \item{strength}{Parsed strength string (e.g. "500 MG")}
 #'     \item{dose_form}{Parsed dose form (e.g. "Extended Release Oral Tablet")}
-#'     \item{route}{Route parsed from dose form / DFG (e.g. "ORAL", "INJECTION")}
+#'     \item{route}{Derived route category, or `NA` if unresolved. See Details.}
 #'     \item{dose_form_group}{Dose form group (DFG), if available}
 #'     \item{is_brand}{Logical; TRUE for branded clinical concepts (SBD/BPCK)}
 #'     \item{is_generic}{Logical; TRUE for generic clinical concepts (SCD/GPCK)}
@@ -343,6 +353,10 @@ get_clinical_attributes <- function(rxcui,
         is.na(.data$dose_form) |
         is.na(.data$dose_form_group) |
         is.na(.data$route) |
+        # A newly recognized active group must not suppress a history lookup
+        # that v0.7.0 would have made. Missing groups already qualify above.
+        (.data$dose_form_group == "Chewable Product" &
+           is.na(.rxref_route_single_group(.data$dose_form, .data$dose_form_group))) |
         is.na(.data$ingredient_count)
     ) |>
     dplyr::pull("rxcui") |>
@@ -519,6 +533,49 @@ get_clinical_attributes <- function(rxcui,
 #' @keywords internal
 #' @noRd
 .rxref_route_from_dose_form <- function(dose_form, dose_form_group) {
+  # Preserve established classifications, including dose-form text matches.
+  route <- .rxref_route_single_group(dose_form, dose_form_group)
+  if (!anyNA(route)) return(route)
+
+  # Supplement missing classifications without overriding text matches.
+  groups <- rep_len(dose_form_group, length(route))
+  forms <- rep_len(dose_form, length(route))
+  chewable <- is.na(route) & groups %in% "Chewable Product"
+  route[chewable] <- "ORAL"
+
+  # Exact RxNorm labels only, and only in the absence of group evidence.
+  # https://www.nlm.nih.gov/research/umls/rxnorm/docs/appendix3.html
+  blank <- is.na(route) & (is.na(groups) | groups == "")
+  oral <- c("Chewable Tablet", "Sublingual Tablet", "Extended Release Suspension")
+  injectable <- c("Injection", "Injectable Solution", "Prefilled Syringe")
+  route[blank & forms %in% oral] <- "ORAL"
+  route[blank & forms %in% injectable] <- "INJECTION"
+  # Avoid a substring rule that would also match ophthalmic irrigation.
+  route[blank & forms %in% "Irrigation Solution"] <- "IRRIGATION"
+
+  # Historical records may store multiple groups in one field (semi-colon delimited).
+  # Infer a missing route only when every component independently agrees.
+  missing <- which(is.na(route) & grepl(";", groups, fixed = TRUE))
+  if (!length(missing)) return(route)
+
+  parts <- stringr::str_split(groups[missing], stringr::fixed(";"))
+  for (i in seq_along(parts)) {
+    labels <- trimws(parts[[i]])
+    if (any(!nzchar(labels))) next
+
+    # Disable text fallback here so unknown groups remain unknown.
+    mapped <- .rxref_route_single_group(rep(NA_character_, length(labels)), labels)
+    mapped[labels == "Chewable Product"] <- "ORAL"
+    if (!anyNA(mapped) && length(unique(mapped)) == 1L) {
+      route[missing[i]] <- mapped[1L]
+    }
+  }
+
+  route
+}
+
+# Keep the group dictionary and dose-form text rules in one place.
+.rxref_route_single_group <- function(dose_form, dose_form_group) {
   dplyr::case_when(
     dose_form_group %in% c(
       "Oral Product",
@@ -548,10 +605,10 @@ get_clinical_attributes <- function(rxcui,
     dose_form_group %in% c(
       "Injectable Product",
       "Intraperitoneal Product",
-      "Intratracheal Product",
-      "Irrigation Product"
+      "Intratracheal Product"
     ) ~ "INJECTION",
 
+    dose_form_group == "Irrigation Product" ~ "IRRIGATION",
     dose_form_group == "Ophthalmic Product" ~ "OPHTHALMIC",
     dose_form_group == "Otic Product" ~ "OTIC",
     dose_form_group %in% c("Nasal Product", "Inhalant Product") ~ "INHALATION",
